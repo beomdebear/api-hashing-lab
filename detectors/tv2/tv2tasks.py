@@ -83,9 +83,9 @@ TASKS = [
      ]},
     {"id": "G3-TV2-03", "folder": "evidence/G3/TV2/G3-TV2-03", "title": "Kiểm tra cuối và review PoC TV1", "status": CHECKED,
      "have": ["`tv2/G3-TV2-03/tv1-review.md`", "`evidence/G3/TV2/G3-TV2-03/final-check.md`", "`tv2/G2-TV2-03/rule-changelog.md`"],
-     "missing": ["TV1 chưa phản hồi các điểm review.", "`tv2/G3-TV2-03/tv1-review.md` chưa cập nhật theo commit `c6c7a7a` của TV1.", "Cần chạy lại kiểm tra cuối sau khi có ảnh."],
+     "missing": ["TV1 chưa phản hồi các điểm review.", "Thành viên TV2 chưa quyết định phê duyệt G1-TV1-02 và G1-TV1-03.", "Cần chạy lại kiểm tra cuối sau khi có ảnh."],
      "steps": [
-         step("G3-TV2-03.01", "Review PoC trên binary", DONE, "Source, docs TV1, Ghidra", "`tv2/G3-TV2-03/tv1-review.md`", "Checklist review", "Đối chiếu lệnh trong binary", "`tv2/G3-TV2-03/tv1-review.md`", "TV1 chưa phản hồi; tài liệu review chưa cập nhật theo commit `c6c7a7a`", "TV1", "Cập nhật review rồi gửi TV1", "Mỗi điểm có bằng chứng"),
+         step("G3-TV2-03.01", "Review PoC trên binary", DONE, "Source, docs TV1, Ghidra", "`tv2/G3-TV2-03/tv1-review.md`", "Checklist review", "Đối chiếu lệnh trong binary", "`tv2/G3-TV2-03/tv1-review.md`", "TV1 chưa phản hồi; chưa quyết định phê duyệt G1-TV1-02, G1-TV1-03", "TV1, người dùng", "Gửi review (theo `c6c7a7a`) cho TV1", "Mỗi điểm có bằng chứng"),
          step("G3-TV2-03.02", "Kiểm tra phiên bản và liên kết", DONE, "Tài liệu, lock, run", "`detectors/tv2/tv2linkcheck.py`", "`final-check.md`", "Link checker", "`final-check.md`", "Chạy lại sau khi thêm ảnh", "Các task trên", "Chạy lại khi có thay đổi", "Không thiếu file, cùng phiên bản"),
      ]},
 ]

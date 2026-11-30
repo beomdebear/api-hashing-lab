@@ -1,12 +1,12 @@
 # Kiểm tra cuối phần TV2
 
-Thời điểm: 2026-11-30T13:24:11+07:00. Sinh bởi `detectors/tv2/tv2linkcheck.py`.
+Thời điểm: 2026-11-30T13:28:52+07:00. Sinh bởi `detectors/tv2/tv2linkcheck.py`.
 
 | Mục | Kết quả |
 |---|---|
 | Tài liệu đã quét | 43 |
-| Liên kết nội bộ đã kiểm | 100 |
-| Đường dẫn trong mã đã kiểm | 265 |
+| Liên kết nội bộ đã kiểm | 98 |
+| Đường dẫn trong mã đã kiểm | 299 |
 | Run phiên bản hiện tại | `R-20261118T031326Z-dev-1.0.1`, `R-20261118T031327Z-test-1.0.1`, `R-20261118T031328Z-probe-1.0.1` |
 | Lock hiện tại | `configs/tv2/locks/rule-lock-1.0.1.json` |
 | Commit khóa | `1befa67` chứa đúng các tệp của lock |
