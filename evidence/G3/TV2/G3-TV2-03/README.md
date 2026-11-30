@@ -17,6 +17,7 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 ## Còn thiếu
 
 - TV1 chưa phản hồi các điểm review.
+- `tv2/G3-TV2-03/tv1-review.md` chưa cập nhật theo commit `c6c7a7a` của TV1.
 - Cần chạy lại kiểm tra cuối sau khi có ảnh.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.
