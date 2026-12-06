@@ -1,0 +1,23 @@
+﻿{
+  "task_id": "G2-TV3-01",
+  "sample_id": "P1",
+  "pid": 8356,
+  "thread_id": 1992,
+  "module": "kernel32.dll",
+  "module_base": "0x00007FFD3D140000",
+  "api_addresses": [
+    {
+      "api": "CreateFileW",
+      "returned_address": "0x00007FFD3D1970B0",
+      "rva": "0x570B0",
+      "indirect_call_address": "0x00007FF7A2FD15B1",
+      "call_target_verified": true
+    }
+  ],
+  "evidence_source": "G1-TV3-03 x64dbg screenshots",
+  "limitations": [
+    "Addresses belong to P1 debug session PID 8356",
+    "No raw memory snapshot collected",
+    "Only CreateFileW indirect call verified"
+  ]
+}
