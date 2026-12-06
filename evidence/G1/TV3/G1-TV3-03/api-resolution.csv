@@ -1,0 +1,2 @@
+﻿sample_id,pid,thread_id,api,module,module_base,returned_address,rva,indirect_call_address,call_target_verified
+P1,8356,1992,CreateFileW,kernel32.dll,0x00007FFD3D140000,0x00007FFD3D1970B0,0x570B0,0x00007FF7A2FD15B1,true
