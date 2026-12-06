@@ -1,0 +1,5 @@
+﻿sample_id,debug_pid,api,module,module_base,api_address,rva,indirect_call_verified,evidence_task
+B2,8560,CreateFileW,kernel32.dll,0x00007FF8252C0000,0x00007FF8253170B0,0x570B0,not_verified,G1-TV3-02
+B2,8560,WriteFile,kernel32.dll,0x00007FF8252C0000,0x00007FF825317580,0x57580,not_verified,G1-TV3-02
+B2,8560,CloseHandle,kernel32.dll,0x00007FF8252C0000,0x00007FF825316E00,0x56E00,not_verified,G1-TV3-02
+P1,8356,CreateFileW,kernel32.dll,0x00007FFD3D140000,0x00007FFD3D1970B0,0x570B0,true,G1-TV3-03
