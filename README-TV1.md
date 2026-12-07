@@ -15,12 +15,14 @@ Có 9 mẫu: B1, B2, P1, P2, P3, P4, P5, E1, E2. B3–B6 thuộc phần phối h
 ## Trạng thái xác minh (cập nhật sau kiểm thử trên Windows VM)
 
 - Linux (2026-10-31): đã test vector/hash C/Python; `docs/TV1-VALIDATION.txt` phản ánh đúng phạm vi Linux lịch sử, không phải xác minh Windows.
-- Windows 10 x64 VM, MSVC x64: B1, B2, P1 đã build và chạy checker v2 thành công (mỗi mẫu 1 run), exit code 0, marker tồn tại và đúng nội dung. Chi tiết build ID, run ID và SHA trong `evidence/G1/TV1/G1-TV1-02/README.md` và `G1-TV1-03/README.md`.
-- Audit DJB2 trên Windows: 3 API đúng tên/địa chỉ, matches=1; exit 0. Manifest của **audit** xác nhận MSVC 19.51.36260.0, x64.
-- B1/B2 imports đã quan sát qua dumpbin theo bằng chứng terminal trước đó. Chưa xác minh strings đầy đủ, Windows full build/snapshot và compiler version riêng của từng build B1/B2/P1 trong lần cập nhật này.
+- B1, B2, P1 của TV1 có mỗi mẫu một run lịch sử với exit 0 và marker đúng. Xem build ID, run ID và SHA-256 trong `evidence/G1/TV1/G1-TV1-02/README.md` và `evidence/G1/TV1/G1-TV1-03/README.md`.
+- Manifest cục bộ của ba mẫu và audit ghi MSVC 19.51.36260.0, x64. Phiên bản Windows của VM, SDK và snapshot còn cần minh chứng.
+- CSV audit DJB2 ghi ba dòng đúng tên và địa chỉ, mỗi dòng có một kết quả khớp. Mã thoát của tiến trình audit còn cần log riêng.
+- Đã tìm thấy log dumpbin imports B1/B2, build log và run log cục bộ. Xem [phản hồi review](docs/TV1-REVIEW-RESPONSE.md) để biết đường dẫn và phần minh chứng còn thiếu.
 - `collector_status=not_collected`: **chưa có dynamic API trace độc lập**, TV3 sẽ thực hiện.
 - Binaries/manifest/log/marker gốc ở `artifacts/` (Git ignore); TV1 cần xác nhận còn file trên VM và đối chiếu nguồn commit tại thời điểm build.
-- TV3 nhận binary hoặc tự build theo `docs/TV1-TV3-HANDOFF.md`.
+- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đang chờ gói và manifest để đối chiếu SHA-256. Xem [bàn giao](docs/TV1-TV3-HANDOFF.md).
+
 Đây là bộ mã hỗ trợ triển khai. Minh chứng phải là kết quả bạn thực sự chạy; không dùng tài liệu này
 để thay thế ảnh, log hay kết quả đánh giá. Không tắt phần mềm bảo mật để ép mẫu chạy. Nếu bị chặn,
 ghi nhận lần chạy bị chặn để điều tra, không xem đó là kết quả detector của nhóm.
