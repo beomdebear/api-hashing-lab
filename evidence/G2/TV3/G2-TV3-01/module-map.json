@@ -1,0 +1,31 @@
+﻿{
+    "task_id":  "G2-TV3-01",
+    "sample_id":  "B2",
+    "pid":  8560,
+    "source":  "x64dbg screenshots from G1-TV3-02",
+    "module":  "kernel32.dll",
+    "module_base":  "0x00007FF8252C0000",
+    "api_addresses":  [
+                          {
+                              "api":  "CreateFileW",
+                              "returned_address":  "0x00007FF8253170B0",
+                              "rva":  "0x570B0"
+                          },
+                          {
+                              "api":  "WriteFile",
+                              "returned_address":  "0x00007FF825317580",
+                              "rva":  "0x57580"
+                          },
+                          {
+                              "api":  "CloseHandle",
+                              "returned_address":  "0x00007FF825316E00",
+                              "rva":  "0x56E00"
+                          }
+                      ],
+    "limitations":  [
+                        "Addresses belong to B2 debug session PID 8560",
+                        "No raw memory snapshot collected",
+                        "WriteFile and CloseHandle indirect calls not verified",
+                        "Additional independent run required for ASLR comparison"
+                    ]
+}
