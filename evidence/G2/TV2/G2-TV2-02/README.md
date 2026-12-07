@@ -17,6 +17,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 ## Còn thiếu
 
 - Ảnh Ghidra từ GUI.
-- TV4 chưa xác nhận TV2C-B3..B6 là B3–B6 chính thức.
+- Tin hoặc ảnh gốc của TV4 đồng ý TV2C-B3..B6 (người dùng báo nhóm đồng ý ngày 07/12/2026).
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

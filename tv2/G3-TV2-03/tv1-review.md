@@ -11,8 +11,8 @@ TV1 ghi reviewer là TV2 (chưa phê duyệt) ở hai task dưới đây. Đây 
 
 | Task | Đề xuất | Lý do |
 |---|---|---|
-| G1-TV1-02 | Chưa phê duyệt | Số liệu khớp CSV. Còn thiếu log imports/strings, build/run log và source commit (R5, R8). |
-| G1-TV1-03 | Chưa phê duyệt | Số liệu và audit khớp. Còn thiếu source commit, build log của P1 và log exit của audit (R5). |
+| G1-TV1-02 | Chưa phê duyệt | Số liệu khớp CSV. Còn thiếu kết quả chạy trên bộ binary chung và log imports/strings (R8). |
+| G1-TV1-03 | Chưa phê duyệt | Số liệu và audit khớp. Còn thiếu kết quả chạy P1 trên bộ binary chung và log exit của audit. |
 
 ## Đối chiếu mô tả với binary
 
@@ -56,26 +56,29 @@ TV1 ghi reviewer là TV2 (chưa phê duyệt) ở hai task dưới đây. Đây 
 | R2 | Nên sửa | `docs/TV1-HUONG-DAN.md:87` | Câu GetProcAddress nhận TÊN đúng với PoC nhưng chưa đủ với API. | Ghi: API nhận tên hoặc ordinal; PoC truyền tên đã tìm được. | Còn mở |
 | R3 | Nên sửa | `README-TV1.md:15` | Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit. | Không cần thêm. | Đã sửa ở `c6c7a7a` |
 | R4 | Nên sửa | `evidence/G1/TV1/G1-TV1-03/README.md` | README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả. | Không cần thêm. | Đã sửa ở `c6c7a7a` |
-| R5 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `DDFB2A29…`, của TV2 là `0277D53B…`. Hai bản không được trộn địa chỉ. | TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác. | Sửa một phần |
+| R5 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `DDFB2A29…`, của TV2 là `0277D53B…`. Hai bản không được trộn địa chỉ. | TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
 | R6 | Ghi nhận | `scripts/tv1-build.ps1:49` | Trường `build_flags` trong manifest bỏ sót `/utf-8` và `/INCREMENTAL:NO` đang được dùng. | Ghi đủ cờ để tái lập. | Còn mở |
 | R7 | Ghi nhận | `samples/common/tv1_program.h` | Với E1, MSVC báo C4702 (6 cảnh báo) và vẫn sinh đoạn mã không chạy tới. Công cụ quét tuyến tính sẽ thấy các lời gọi gián tiếp trong đoạn đó. | Nêu trong báo cáo khi so sánh công cụ. | Còn mở |
 | R8 | Nên sửa | `evidence/G1/TV1/G1-TV1-02/README.md` | Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02. | Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng. | Mới |
 | R9 | Nên sửa | `README-TV1.md:18` | Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64. | TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động. | Mới |
-| R10 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là 2026-11-18T02:49:59Z, trùng lúc build `20261118-094956` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`. | Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới. | Mới |
-| R11 | Cần phối hợp | `docs/TV1-HUONG-DAN.md:185` | Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3. | Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary. | Mới |
+| R10 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là 2026-11-18T02:49:59Z, trùng lúc build `20261118-094956` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`. | Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
+| R11 | Cần phối hợp | `docs/TV1-HUONG-DAN.md:185` | Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3. | Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
 | R12 | Ghi nhận | `evidence/G1/TV1/G1-TV1-03/audit-djb2.csv` | Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi. | Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng. | Mới |
 | R13 | Ghi nhận | `README-TV1.md:24` | Thiếu dòng trống sau danh sách, nên đoạn văn bị nối vào gạch đầu dòng cuối khi hiển thị Markdown. | Thêm một dòng trống. | Mới |
 
 ## Danh sách lỗi đã sửa
 
-| Mã | Lỗi | Nơi sửa |
+| Mã | Lỗi | Cách xử lý |
 |---|---|---|
-| R3 | Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit. | `README-TV1.md:15` tại `c6c7a7a` |
-| R4 | README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả. | `evidence/G1/TV1/G1-TV1-03/README.md` tại `c6c7a7a` |
+| R3 | Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit. | Sửa `README-TV1.md:15` tại `c6c7a7a` |
+| R4 | README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả. | Sửa `evidence/G1/TV1/G1-TV1-03/README.md` tại `c6c7a7a` |
+| R5 | TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `DDFB2A29…`, của TV2 là `0277D53B…`. Hai bản không được trộn địa chỉ. | Quyết định nhóm 07/12/2026, xem `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` |
+| R10 | Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là 2026-11-18T02:49:59Z, trùng lúc build `20261118-094956` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`. | Quyết định nhóm 07/12/2026, xem `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` |
+| R11 | Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3. | Quyết định nhóm 07/12/2026, xem `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` |
 
 ## Binary của các thành viên
 
-Không ghép địa chỉ, ảnh hoặc log giữa các cột. Nhóm cần chốt một bộ.
+Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 (nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`)).
 
 | Mẫu | TV1 | TV2 | TV3 | So sánh |
 |---|---|---|---|---|

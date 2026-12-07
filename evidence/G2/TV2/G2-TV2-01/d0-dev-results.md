@@ -1,6 +1,6 @@
 # Kết quả D0 trên tập phát triển
 
-Run: `R-20261118T031326Z-dev-1.0.1`. Nhãn là đề xuất của TV2, chỉ evaluator đọc.
+Run: `R-20261118T031326Z-dev-1.0.1`. Nhãn do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Chỉ evaluator đọc nhãn.
 
 | Mẫu | Sample ID | SHA-256 | Nhãn đề xuất | Kết luận | KQ | Lý do | Bằng chứng đầu | ms |
 |---|---|---|---|---|---|---|---|---|

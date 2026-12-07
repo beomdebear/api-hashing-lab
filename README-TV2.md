@@ -73,6 +73,6 @@ Không cần chạy mẫu để phân tích tĩnh. Các lệnh trên không th�
 
 ## Giới hạn
 
-- Build, nhãn, split và `TV2C-*` là sản phẩm hoặc đề xuất của TV2, chưa được nhóm duyệt.
+- Build, nhãn, split và `TV2C-*` do TV2 đề xuất. Nhóm đồng ý dùng chung ngày 2026-12-07, xem `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`.
 - Ảnh GUI Ghidra và bảng D0/D1 chưa có.
 - Kết quả hiện tại không phải đánh giá held-out chính thức.

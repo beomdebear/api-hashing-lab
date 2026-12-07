@@ -20,7 +20,7 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 
 ## Còn thiếu
 
-- Giao diện D1 thật và lịch mốc tuần 7 của nhóm chưa có.
+- Định dạng đầu vào D1 (TV4 tích hợp) và ngày kết thúc tuần 7 chưa chốt.
 
 ## Các bước
 
@@ -28,6 +28,6 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 |---|---|---|---|
 | G2-TV2-03.01 | Trích đặc trưng và schema | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-03.02 | Ví dụ thiếu bằng chứng | Hoàn thành và đã kiểm chứng | Không |
-| G2-TV2-03.03 | Adapter đề xuất cho D1 | Hoàn thành và đã kiểm chứng | D1 thật chưa có |
+| G2-TV2-03.03 | Adapter đề xuất cho D1 | Hoàn thành và đã kiểm chứng | TV4 tích hợp D1; định dạng đầu vào và cách xử lý null chưa chốt |
 | G2-TV2-03.04 | Khóa rule bằng checksum | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-03.05 | Commit khóa | Hoàn thành và đã kiểm chứng | Không |

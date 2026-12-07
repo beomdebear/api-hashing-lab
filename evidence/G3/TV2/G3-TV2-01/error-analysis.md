@@ -1,6 +1,6 @@
 # Phân tích kết quả và lỗi
 
-Nhãn và split là đề xuất của TV2, chưa được TV4 duyệt. Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.
+Nhãn và split do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.
 
 ## Tổng hợp
 

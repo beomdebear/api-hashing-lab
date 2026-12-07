@@ -1,6 +1,6 @@
 # Báo cáo phần static detector
 
-Trạng thái: **bản thảo**. Thiếu ảnh GUI Ghidra và số liệu D1. Nhãn, split và các mẫu `TV2C-*` là đề xuất của TV2, chưa được nhóm duyệt.
+Trạng thái: **bản thảo**. Thiếu ảnh GUI Ghidra và số liệu D1. Bộ binary, nhãn, split và các mẫu `TV2C-*` do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`).
 
 ## 1. Mục tiêu
 
@@ -21,12 +21,12 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 ## 4. Rule
 
 - **D0** ([chi tiết](../G2-TV2-01/d0-rule.md)): import `GetProcAddress`, có vòng giống hash, có lời gọi gián tiếp ngoài IAT. Rule chỉ xét đồng xuất hiện.
-- **Static-only** (định nghĩa làm việc của TV2): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
+- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
 - Danh sách đặc trưng ở [features.md](../G2-TV2-03/features.md). Lịch sử thay đổi ở [rule-changelog.md](../G2-TV2-03/rule-changelog.md).
 
 ## 5. Dữ liệu và quy trình
 
-- Build `20261118-094956`, MSVC `/Od /MD`, cây nguồn có thay đổi chưa commit. Provenance ở `evidence/TV2-shared/build/20261118-094956/build-manifest.json`.
+- Build `20261118-094956`, MSVC `/Od /MD`, là bộ binary chung của nhóm. Lúc build cây nguồn có thay đổi chưa commit; đối chiếu sau đó cho thấy cả 17 tệp source giống nội dung commit `dc9887b`. Provenance ở `evidence/TV2-shared/build/20261118-094956/build-manifest.json`.
 - Tập phát triển: B1, B2, P1, TV2C-B3, TV2C-B4. Tập test: P2–P5, E1, E2, TV2C-B5, TV2C-B6. Năm mẫu probe chỉ dùng để quan sát compiler.
 - Rule được khóa trước khi chạy test. Lock hiện tại `1.0.1`, tạo lúc `2026-11-18T10:13:26+07:00`, gồm checksum code, config, schema và manifest.
 - Commit `1befa67` do người dùng tạo chứa đúng các tệp của lock này; đã đối chiếu từng SHA-256.
@@ -59,7 +59,7 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** Repository chưa có D1 hay kết quả D1, nên không có số liệu để so. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Đầu vào đề xuất cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+**Chưa lập được.** D1 do TV4 tích hợp và chưa có kết quả, nên không có số liệu để so. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Đầu vào đề xuất cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
 
 ## 8. Ví dụ demo theo kết quả thực đo
 

@@ -16,7 +16,7 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 ## Còn thiếu
 
 - Ảnh Ghidra của FP từ GUI.
-- TV4 chưa duyệt nhãn, split và phần phân tích chung.
+- Tin hoặc ảnh gốc của TV4 đồng ý nhãn, split và bảng lỗi (người dùng báo ngày 07/12/2026).
 
 ## Các bước
 
@@ -25,4 +25,4 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 | G3-TV2-01.01 | Chạy dev, test, probe theo lock | Hoàn thành và đã kiểm chứng | Không |
 | G3-TV2-01.02 | Phân tích lỗi | Hoàn thành và đã kiểm chứng | Không |
 | G3-TV2-01.03 | Chụp ảnh FP | Bị chặn ở phần cụ thể | Ảnh GUI Ghidra: cần người dùng chạy [`scripts/tv2-capture-gui.ps1`](../../scripts/tv2-capture-gui.ps1) (xem [`tv2/HUONG-DAN-CHUP-ANH.md`](../HUONG-DAN-CHUP-ANH.md)) |
-| G3-TV2-01.04 | Đối chiếu cùng TV4 | Bị chặn ở phần cụ thể | Nhãn, split, dữ liệu TV4 |
+| G3-TV2-01.04 | Đối chiếu cùng TV4 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Tin hoặc ảnh gốc của TV4; bản nhãn, split chính thức do TV4 công bố |

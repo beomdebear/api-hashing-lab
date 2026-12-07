@@ -22,6 +22,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- Giao diện D1 thật và lịch mốc tuần 7 của nhóm chưa có.
+- Định dạng đầu vào D1 (TV4 tích hợp) và ngày kết thúc tuần 7 chưa chốt.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

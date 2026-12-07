@@ -16,7 +16,7 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 ## Còn thiếu
 
 - Ảnh Ghidra từ GUI.
-- TV4 chưa xác nhận TV2C-B3..B6 là B3–B6 chính thức.
+- Tin hoặc ảnh gốc của TV4 đồng ý TV2C-B3..B6 (người dùng báo nhóm đồng ý ngày 07/12/2026).
 
 ## Các bước
 
@@ -25,4 +25,4 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 | G2-TV2-02.01 | Viết và build bốn mẫu đề xuất | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-02.02 | Phân tích bằng Ghidra và D0 | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-02.03 | Chụp ảnh Ghidra | Bị chặn ở phần cụ thể | Ảnh GUI Ghidra: cần người dùng chạy [`scripts/tv2-capture-gui.ps1`](../../scripts/tv2-capture-gui.ps1) (xem [`tv2/HUONG-DAN-CHUP-ANH.md`](../HUONG-DAN-CHUP-ANH.md)) |
-| G2-TV2-02.04 | TV4 xác nhận mẫu | Bị chặn ở phần cụ thể | Xác nhận của TV4 |
+| G2-TV2-02.04 | TV4 xác nhận mẫu | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Tin hoặc ảnh gốc của TV4 |

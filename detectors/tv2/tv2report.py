@@ -34,6 +34,8 @@ RELATIONS = ("rel.export_names_enumerated", "rel.export_name_to_hash", "rel.hash
 SHORT = {"verified": "đã xác minh", "heuristic": "gợi ý", "absent": "không thấy", "unknown": "chưa xác định",
          "analysis_error": "lỗi phân tích"}
 FILE_APIS = ("CreateFileW", "WriteFile", "CloseHandle")
+TEAM_FILE = "evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md"
+TEAM_OK = f"nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`{TEAM_FILE}`)"
 
 
 def rows(path):
@@ -264,7 +266,7 @@ RESULT_HEAD = ["Mẫu", "Sample ID", "SHA-256", "Nhãn đề xuất", "Kết lu�
 
 def d0_dev(data):
     selected = [r for r in data.results["dev"] if r["detector"] == "D0"]
-    out = ["# Kết quả D0 trên tập phát triển", "", f"Run: `{selected[0]['run_id']}`. Nhãn là đề xuất của TV2, chỉ evaluator đọc.", "",
+    out = ["# Kết quả D0 trên tập phát triển", "", f"Run: `{selected[0]['run_id']}`. Nhãn do TV2 đề xuất, {TEAM_OK}. Chỉ evaluator đọc nhãn.", "",
            table(RESULT_HEAD, [result_row(r) for r in selected]), "", "## Vị trí bằng chứng của P1", ""]
     prediction = load(data.runs["dev"] / "predictions" / "d0" / f"{data.manifest['P1']['sample_id']}.json")
     evidence = [(c["id"], c["feature"], hx(e["rva"]), f"`{e['text']}`", e["note"]) for c in prediction["conditions"] for e in c["evidence"]]
@@ -292,7 +294,7 @@ def controls(data):
                      SHORT[f["rel.export_names_enumerated"]["status"]], SHORT[f["rel.export_name_to_hash"]["status"]],
                      f"{d0['verdict']} ({d0['outcome']})", f"{static['verdict']} ({static['outcome']})"))
     out = ["# Dấu hiệu và kết quả ban đầu của các mẫu đối chứng đề xuất", "",
-           "`TV2C-B3..B6` là mẫu do TV2 đề xuất cho vai trò B3–B6. **TV4 chưa xác nhận**, nên đây chưa phải B3–B6 chính thức.", "",
+           f"`TV2C-B3..B6` là mẫu do TV2 đề xuất cho vai trò B3–B6. Dùng làm B3–B6: {TEAM_OK}.", "",
            table(["Mẫu", "Vai trò đề xuất", "SHA-256", "Import GetProcAddress", "Vòng giống hash", "Gọi gián tiếp ngoài IAT",
                   "Duyệt tên export", "Tên export → hash", "D0", "Static-only"], body), "",
            "## FP/FN ban đầu của D0", "",
@@ -398,7 +400,7 @@ def analysis(data):
     e1 = data.features("E1")["features"]
     crt_common = data.features("B1")["features"]["f.code.non_import_indirect_calls"]["value"]
     out = ["# Phân tích kết quả và lỗi", "",
-           "Nhãn và split là đề xuất của TV2, chưa được TV4 duyệt. Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.", "",
+           f"Nhãn và split do TV2 đề xuất, {TEAM_OK}. Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.", "",
            "## Tổng hợp", "", table(head, metrics), "",
            f"Lượt test với lock 1.0.0 và 1.0.1 có {changed}/{total} kết luận khác nhau. Runs 1.0.0 được giữ nguyên trong thư mục `runs/`.", "",
            "## Lỗi của tập test", "",
@@ -551,18 +553,19 @@ def tv1_review(data):
     tv2_sha = {s: data.manifest[s]["sha256"] for s in ("B1", "B2", "P1")}
     stamp = pe_timestamp(ROOT / data.manifest["B1"]["binary"])
     fixed, partial, still, new = f"Đã sửa ở `{TV1_COMMIT}`", "Sửa một phần", "Còn mở", "Mới"
+    settled = "Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026"
     findings = [
         ("R1", "Nên sửa", "`samples/common/tv1_resolver.h:8`", "Chú thích nói chỉ chấp nhận system DLL hợp lệ, nhưng mã chỉ kiểm tra cấu trúc PE. Việc dùng kernel32 do nơi gọi quyết định.", "Sửa chú thích thành điều kiện thực tế của tham số.", still),
         ("R2", "Nên sửa", "`docs/TV1-HUONG-DAN.md:87`", "Câu GetProcAddress nhận TÊN đúng với PoC nhưng chưa đủ với API.", "Ghi: API nhận tên hoặc ordinal; PoC truyền tên đã tìm được.", still),
         ("R3", "Nên sửa", "`README-TV1.md:15`", "Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit.", "Không cần thêm.", fixed),
         ("R4", "Nên sửa", "`evidence/G1/TV1/G1-TV1-03/README.md`", "README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả.", "Không cần thêm.", fixed),
-        ("R5", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `{claims['P1']['sha256'][:8]}…`, của TV2 là `{tv2_sha['P1'][:8]}…`. Hai bản không được trộn địa chỉ.", "TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác.", partial),
+        ("R5", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `{claims['P1']['sha256'][:8]}…`, của TV2 là `{tv2_sha['P1'][:8]}…`. Hai bản không được trộn địa chỉ.", "TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác.", settled),
         ("R6", "Ghi nhận", "`scripts/tv1-build.ps1:49`", "Trường `build_flags` trong manifest bỏ sót `/utf-8` và `/INCREMENTAL:NO` đang được dùng.", "Ghi đủ cờ để tái lập.", still),
         ("R7", "Ghi nhận", "`samples/common/tv1_program.h`", f"Với E1, MSVC báo C4702 ({e1_log.count('C4702')} cảnh báo) và vẫn sinh đoạn mã không chạy tới. Công cụ quét tuyến tính sẽ thấy các lời gọi gián tiếp trong đoạn đó.", "Nêu trong báo cáo khi so sánh công cụ.", still),
         ("R8", "Nên sửa", "`evidence/G1/TV1/G1-TV1-02/README.md`", "Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02.", "Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng.", new),
         ("R9", "Nên sửa", "`README-TV1.md:18`", "Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64.", "TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động.", new),
-        ("R10", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là {stamp}, trùng lúc build `{BUILD}` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`.", "Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới.", new),
-        ("R11", "Cần phối hợp", "`docs/TV1-HUONG-DAN.md:185`", "Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3.", "Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary.", new),
+        ("R10", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là {stamp}, trùng lúc build `{BUILD}` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`.", "Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới.", settled),
+        ("R11", "Cần phối hợp", "`docs/TV1-HUONG-DAN.md:185`", "Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3.", "Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary.", settled),
         ("R12", "Ghi nhận", "`evidence/G1/TV1/G1-TV1-03/audit-djb2.csv`", "Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi.", "Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng.", new),
         ("R13", "Ghi nhận", "`README-TV1.md:24`", "Thiếu dòng trống sau danh sách, nên đoạn văn bị nối vào gạch đầu dòng cuối khi hiển thị Markdown.", "Thêm một dòng trống.", new),
     ]
@@ -591,16 +594,17 @@ def tv1_review(data):
             "## Kết luận đề xuất", "",
             "TV1 ghi reviewer là TV2 (chưa phê duyệt) ở hai task dưới đây. Đây là đề xuất của AI, quyết định thuộc về thành viên TV2.", "",
             table(["Task", "Đề xuất", "Lý do"], [
-                ("G1-TV1-02", "Chưa phê duyệt", "Số liệu khớp CSV. Còn thiếu log imports/strings, build/run log và source commit (R5, R8)."),
-                ("G1-TV1-03", "Chưa phê duyệt", "Số liệu và audit khớp. Còn thiếu source commit, build log của P1 và log exit của audit (R5)."),
+                ("G1-TV1-02", "Chưa phê duyệt", "Số liệu khớp CSV. Còn thiếu kết quả chạy trên bộ binary chung và log imports/strings (R8)."),
+                ("G1-TV1-03", "Chưa phê duyệt", "Số liệu và audit khớp. Còn thiếu kết quả chạy P1 trên bộ binary chung và log exit của audit."),
             ]), "",
             "## Đối chiếu mô tả với binary", "", table(["Mô tả được kiểm", "Nguồn", "Bằng chứng trên binary", "Kết quả"], checks), "",
             f"## Đối chiếu tài liệu mới của TV1 (`{TV1_COMMIT}`)", "", table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], claim_rows), "",
             "## Điểm đề nghị TV1 xem", "", table(["Mã", "Mức", "Vị trí", "Nhận xét", "Đề xuất", "Tình trạng"], findings), "",
             "## Danh sách lỗi đã sửa", "",
-            table(["Mã", "Lỗi", "Nơi sửa"], [(f[0], f[3], f"{f[2]} tại `{TV1_COMMIT}`") for f in findings if f[5] == fixed]), "",
+            table(["Mã", "Lỗi", "Cách xử lý"], [(f[0], f[3], f"Sửa {f[2]} tại `{TV1_COMMIT}`" if f[5] == fixed else f"Quyết định nhóm 07/12/2026, xem `{TEAM_FILE}`")
+                                         for f in findings if f[5] in (fixed, settled)]), "",
             "## Binary của các thành viên", "",
-            "Không ghép địa chỉ, ảnh hoặc log giữa các cột. Nhóm cần chốt một bộ.", "",
+            f"Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 ({TEAM_OK}).", "",
             table(["Mẫu", "TV1", "TV2", "TV3", "So sánh"], builds), "",
             "## Đối chiếu sơ bộ với bằng chứng động của TV3", "",
             "Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và dạng lệnh, không so RVA trong mã.", "",
@@ -627,7 +631,7 @@ def static_report(data):
     lock_commit = load(CFG / "locks" / "lock-commits.json")[VERSION]["commit"]
     text = f"""# Báo cáo phần static detector
 
-Trạng thái: **bản thảo**. Thiếu ảnh GUI Ghidra và số liệu D1. Nhãn, split và các mẫu `TV2C-*` là đề xuất của TV2, chưa được nhóm duyệt.
+Trạng thái: **bản thảo**. Thiếu ảnh GUI Ghidra và số liệu D1. Bộ binary, nhãn, split và các mẫu `TV2C-*` do TV2 đề xuất, {TEAM_OK}.
 
 ## 1. Mục tiêu
 
@@ -648,12 +652,12 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 ## 4. Rule
 
 - **D0** ([chi tiết](../G2-TV2-01/d0-rule.md)): import `GetProcAddress`, có vòng giống hash, có lời gọi gián tiếp ngoài IAT. Rule chỉ xét đồng xuất hiện.
-- **Static-only** (định nghĩa làm việc của TV2): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
+- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
 - Danh sách đặc trưng ở [features.md](../G2-TV2-03/features.md). Lịch sử thay đổi ở [rule-changelog.md](../G2-TV2-03/rule-changelog.md).
 
 ## 5. Dữ liệu và quy trình
 
-- Build `{BUILD}`, MSVC `/Od /MD`, cây nguồn có thay đổi chưa commit. Provenance ở `evidence/TV2-shared/build/{BUILD}/build-manifest.json`.
+- Build `{BUILD}`, MSVC `/Od /MD`, là bộ binary chung của nhóm. Lúc build cây nguồn có thay đổi chưa commit; đối chiếu sau đó cho thấy cả 17 tệp source giống nội dung commit `dc9887b`. Provenance ở `evidence/TV2-shared/build/{BUILD}/build-manifest.json`.
 - Tập phát triển: B1, B2, P1, TV2C-B3, TV2C-B4. Tập test: P2–P5, E1, E2, TV2C-B5, TV2C-B6. Năm mẫu probe chỉ dùng để quan sát compiler.
 - Rule được khóa trước khi chạy test. Lock hiện tại `{lock['lock_version']}`, tạo lúc `{lock['created_at']}`, gồm checksum code, config, schema và manifest.
 - Commit `{lock_commit[:7]}` do người dùng tạo chứa đúng các tệp của lock này; đã đối chiếu từng SHA-256.
@@ -672,7 +676,7 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `{data.rel_path(dat
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** Repository chưa có D1 hay kết quả D1, nên không có số liệu để so. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Đầu vào đề xuất cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+**Chưa lập được.** D1 do TV4 tích hợp và chưa có kết quả, nên không có số liệu để so. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Đầu vào đề xuất cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
