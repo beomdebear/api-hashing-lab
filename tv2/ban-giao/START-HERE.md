@@ -1,11 +1,11 @@
 # START HERE — TV2 API Hashing Lab
 
-- Cập nhật: 2026-11-30T13:28:51+07:00
+- Cập nhật: 2026-12-07T08:31:21+07:00
 - Dự án: API Hashing Lab. Phạm vi: 9 task TV2 (G1, G2, G3).
 - Prompt: `prompt-claude/PROMPT-CLAUDE-TV2.md`. PDF: `prompt-claude/API-Hashing.pdf`.
 - Tài liệu theo task: `tv2/README.md`. Đặc tả: `tv2/EXECUTION-SPEC.md`. Tracker: `tv2/TASK-TRACKER.md`.
 - Nhánh `TV2`. Xem commit hiện tại bằng `git log -1`. Commit chứa đúng rule lock 1.0.1 là `1befa67`.
-- Báo cáo hợp lệ mới nhất: [30-11-2026_13-28.md](30-11-2026_13-28.md) (cập nhật review TV1).
+- Báo cáo hợp lệ mới nhất: [07-12-2026_08-31.md](07-12-2026_08-31.md) (gói binary chung theo đề xuất A).
 
 ## Thứ tự đọc
 
@@ -20,6 +20,7 @@
 - **Đã có và đã kiểm tra:** sơ đồ và ghi chú PE, phân tích Ghidra headless 13 mẫu, chuỗi bằng chứng P1, D0, static-only, features, lock 1.0.1 và commit chứa đúng lock, kết quả dev/test/probe, phân tích lỗi, review TV1.
 - **Chưa task nào đạt đủ nghiệm thu.** G1-TV2-01 và G3-TV2-03 còn chờ phản hồi của TV1. Bảy task còn lại bị chặn ở ảnh GUI, D1, mốc tuần 7 hoặc xác nhận của TV4.
 - **Gộp nhánh 30/11/2026:** `TV2` đã chứa `origin/dev` (`8078f69`) và `origin/tv3/g1-tv3-02` (`d40ebf3`); đã push tại `eff5b8d`. Tệp của TV1/TV3 đã về đúng bản gốc.
+- **Bộ binary chung (07/12/2026):** TV1 chọn phương án A (dùng build `20261118-094956` của TV2), xem `evidence/TV2-shared/team/2026-12-07-tv1-chon-phuong-an-A.md`. TV3, TV4 chưa trả lời. Gói gửi nhóm ở `artifacts/handoff/tv2-binaries-20261118-094956.zip`, không có trong Git.
 - **Trở ngại:** lệnh tự mở GUI Ghidra bị từ chối; chưa có D1.
 
 ## Bước tiếp tục chính xác
