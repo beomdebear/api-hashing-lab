@@ -1,6 +1,6 @@
 # Minh chứng G1-TV1-01
 
-Trạng thái: R9 `pending`. Đã xem bốn ảnh VM hiện tại do TV1 cung cấp. Snapshot và trạng thái ngắt mạng còn thiếu minh chứng.
+Trạng thái: R9 `pending`, hồ sơ môi trường chưa nghiệm thu. Đã xem bốn ảnh VM hiện tại. Theo xác nhận của TV1, snapshot chưa được tạo. Cách ly mạng chưa xác nhận và correctness trên bộ chung chưa thực hiện.
 
 ## Môi trường lịch sử
 
@@ -17,7 +17,7 @@ Trạng thái: R9 `pending`. Đã xem bốn ảnh VM hiện tại do TV1 cung c�
 | CPU | Cài đặt hypervisor hiển thị `Processors: 4`. Guest hiển thị 2 core và 2 logical processors. Cần ảnh đối chiếu từ cùng phiên và snapshot để chốt cấu hình. | `02-msinfo32.png`, `03-vm-settings.png` |
 | PowerShell | Windows PowerShell Desktop `5.1.19041.6456`. | `04-powershell.png` |
 | Mạng | Adapter hiển thị NAT. Chưa có minh chứng adapter đã disconnect hoặc guest mất kết nối trong phiên dự kiến chạy bộ chung. | `03-vm-settings.png` |
-| Snapshot | `missing`: chưa có ảnh Snapshot Manager, tên và thời điểm snapshot. | — |
+| Snapshot | Chưa được tạo theo xác nhận của TV1. TV1 chưa có điểm khôi phục để quay về cùng trạng thái VM, nên khả năng khôi phục và tái lập môi trường của riêng TV1 còn hạn chế. | Xác nhận của TV1 |
 | Toolchain và runtime | `missing`: ảnh hiện tại chưa xác nhận MSVC, SDK hay Visual C++ runtime của guest. | — |
 
 Tệp ảnh gốc nằm trong `current-vm/` và được lưu cục bộ vì có thông tin nhận diện. Bảng trên ghi lại các trường liên quan đến môi trường. Các ảnh thuộc VM hiện tại. Hồ sơ các run lịch sử ở mục riêng.

@@ -14,10 +14,10 @@
 
 ## Evidence đã commit
 - `B1-correctness-summary.csv`, `B2-correctness-summary.csv`: exit=0, timeout=False, marker đúng nội dung.
-- Đã đối chiếu imports qua dumpbin trong lần làm trước: B1 có CreateFileW, WriteFile, CloseHandle; B2 có LoadLibraryW và GetProcAddress. Ảnh/log gốc imports cần bổ sung nếu reviewer yêu cầu.
+- Đã bổ sung log dumpbin imports lịch sử dạng bản công bố đã che đường dẫn cho [B1](publication-redacted/B1/build/20261102-071051-495/imports.txt) và [B2](publication-redacted/B2/build/20261103-075931-423/imports.txt). B1 có CreateFileW, WriteFile và CloseHandle. B2 có LoadLibraryW và GetProcAddress. Log strings B1/B2 vẫn thiếu.
 
 ## Vị trí log / marker thực tế trên VM (không commit trong Git)
-Gốc repo: `C:\Users\quyng\Downloads\api-hashing-lab`.
+Đường dẫn tính từ gốc repo.
 - B1 binary: `artifacts/builds/tv1/20261102-071051-495/B1/B1.exe`
 - B1 build log: `artifacts/builds/tv1/20261102-071051-495/B1/build.log`
 - B1 manifest: `artifacts/builds/tv1/20261102-071051-495/build-manifest.csv`
@@ -29,7 +29,7 @@ Gốc repo: `C:\Users\quyng\Downloads\api-hashing-lab`.
 - B2 run folder: `artifacts/runs/tv1/20261103-080051-392/20261103-080051-392-B2-1/`: `stdout.txt`, `stderr.txt`, `run-metadata.json`, `marker.txt`
 - B2 run summary: `artifacts/runs/tv1/20261103-080051-392/correctness-summary.csv`
 
-Các đường dẫn trên được dựng từ build/run ID thực trong CSV và script checker v2. TV1 phải đối chiếu file thật trên VM; **chưa xác nhận toàn bộ artifacts còn tồn tại**.
+Binary và log lịch sử tại các đường dẫn này đã được đối chiếu trên bản cục bộ. Correctness của B1/B2 trên bộ chung vẫn chưa thực hiện. G1-TV1-02 chưa nghiệm thu.
 
 ## Giới hạn và TV3
 - `collector_status=not_collected` trong CSV: correctness không phải dynamic API trace.

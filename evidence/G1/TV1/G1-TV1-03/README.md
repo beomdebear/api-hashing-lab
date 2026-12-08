@@ -1,6 +1,6 @@
 ﻿# Minh chứng G1-TV1-03 - P1 DJB2
 
-**Trạng thái:** P1 correctness PASS (1 run) và audit DJB2 PASS; hồ sơ **chờ review**. Chưa có independent dynamic API trace.
+**Trạng thái:** P1 lịch sử có một run correctness PASS. CSV audit DJB2 xác nhận ba dòng kiểm tra. Hồ sơ **chờ nghiệm thu**. Correctness trên bộ chung và independent dynamic API trace chưa có trong hồ sơ này.
 
 - Người thực hiện: TV1; reviewer: TV2 (chưa phê duyệt), TV3 nhận mẫu để thu runtime trace.
 - Source: `samples/api_hashing/P1_djb2/main.c`, `samples/common/tv1_hash.h`, `tv1_resolver.h`, `tv1_program.h`.
@@ -15,7 +15,7 @@
 - Audit build ID: `20261103-082456-391`.
 - `audit-djb2.csv`: CreateFileW 0xEB96C610; WriteFile 0x663CECB0; CloseHandle 0x3870CA07.
 - Cả 3 dòng: `matches=1`, `name_equal=1`, `address_equal=1`, `status=0`.
-- Audit process exit=0 theo terminal đã lưu trong bàn giao TV1.
+- Exit 0 của tiến trình audit từng được TV1 ghi nhận trong bàn giao trước. Log exit code hoặc transcript gốc chưa tìm thấy. `status=0` trong CSV là kết quả từng dòng và log exit 0 của P1 là của checker mẫu P1.
 - Files đã commit: `P1-correctness-summary.csv`, `audit-djb2.csv`, `audit-build-manifest.csv`, `audit-djb2-build.log`.
 - Manifest **audit** ghi MSVC compiler version 19.51.36260.0, kiến trúc x64, flags `/Od /MD /W4 /TC; no PDB`. Không suy ra version compiler chính xác của P1 trước khi đọc manifest P1.
 - `matches=1` chỉ áp dụng cho ba hash mục tiêu trên module của lần kiểm tra; không chứng minh toàn bộ thuật toán không collision.
@@ -36,4 +36,4 @@
 - Chưa xác minh đầy đủ strings P1 trên binary, 3 repeats hoặc Windows build/snapshot.
 - Audit kiểm correctness tên/địa chỉ, không được dùng làm detector input.
 - Marker chuẩn là 16 byte ASCII `D08 LAB MARKER\r\n`.
-- Hướng dẫn gửi binary hoặc rebuild: `docs/TV1-TV3-HANDOFF.md`.
+- Bàn giao bộ binary chung theo phương án A: `docs/TV1-TV3-HANDOFF.md`.

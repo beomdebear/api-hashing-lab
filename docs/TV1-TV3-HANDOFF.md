@@ -2,7 +2,7 @@
 
 Ngày 07/12/2026, nhóm chốt phương án A dùng nguyên 13 EXE của TV2, build `20261118-094956`. Biên bản `origin/TV2:evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` ghi lựa chọn của TV1 và xác nhận của TV3, TV4 do TV2 báo lại. Tin gốc của TV3 và TV4 còn thiếu.
 
-TV1 đang chờ gói. Chưa có minh chứng nhận gói, đối chiếu SHA-256 hoặc correctness trên bộ chung. Xem [quy trình tiếp nhận](TV1-NEXT-STEPS.md).
+TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Correctness trên bộ chung chưa thực hiện. Xem [quy trình VM](TV1-NEXT-STEPS.md).
 
 | Thành viên | Bàn giao |
 |---|---|

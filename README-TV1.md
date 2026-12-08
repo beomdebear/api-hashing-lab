@@ -21,7 +21,7 @@ Có 9 mẫu: B1, B2, P1, P2, P3, P4, P5, E1, E2. B3–B6 thuộc phần phối h
 - Đã tìm thấy log dumpbin imports B1/B2, build log và run log cục bộ. Xem [phản hồi review](docs/TV1-REVIEW-RESPONSE.md) để biết đường dẫn và phần minh chứng còn thiếu.
 - `collector_status=not_collected`: **chưa có dynamic API trace độc lập**, TV3 sẽ thực hiện.
 - Binaries/manifest/log/marker gốc ở `artifacts/` (Git ignore); TV1 cần xác nhận còn file trên VM và đối chiếu nguồn commit tại thời điểm build.
-- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đang chờ gói và manifest để đối chiếu SHA-256. Xem [bàn giao](docs/TV1-TV3-HANDOFF.md).
+- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đã nhận gói và [xác minh SHA-256](docs/TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung chưa thực hiện.
 
 Đây là bộ mã hỗ trợ triển khai. Minh chứng phải là kết quả bạn thực sự chạy; không dùng tài liệu này
 để thay thế ảnh, log hay kết quả đánh giá. Không tắt phần mềm bảo mật để ép mẫu chạy. Nếu bị chặn,
