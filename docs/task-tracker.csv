@@ -1,0 +1,10 @@
+week,task_id,target_date,independent,waiting_for,unblock_condition,deliverable
+1,G1-TV4-01,2026-12-07,"Đã có cấu trúc, quy ước, manifest 13 binary tham chiếu, nhãn, tracker và sơ đồ","TV1 + TV2 + TV3","Chốt bộ binary dùng chung và đối chiếu SHA-256 trên artifact khi nhận bàn giao","docs/overview.md, evaluation/manifest.csv, evaluation/ground-truth.csv, docs/architecture.md"
+2,G1-TV4-02,2026-12-08,"Runner, cấu hình timeout, kiểm tra bằng chương trình thử vô hại","TV1 + TV3","Có B1/B2 đúng SHA-256 và quyền sử dụng VM hoặc log runner do TV3 bàn giao","Log B1/B2, log timeout và giải thích"
+3,G1-TV4-03,2026-12-09,"Schema hồ sơ và evidence index theo run_id","TV1 + TV2 + TV3","P1 có cùng SHA-256, TV2 gửi static, TV3 gửi trace và marker đúng lần chạy","Hồ sơ P1, manifest cập nhật và biên bản ghép"
+4-5,G2-TV4-01,2026-12-09,"Evaluator, kiểm metric, khung chia theo họ và bảng nhãn riêng","TV2 + TV1","TV2 xác nhận B3–B6 và kết quả đã xem, TV1 xác nhận nhóm biến thể/build","Evaluator đã kiểm và split chính thức có giải thích"
+6,G2-TV4-02,2026-12-10,"Schema prediction, quy tắc trạng thái, xử lý thiếu dữ liệu","TV2 + TV3","TV2 xác nhận đầu ra static, TV3 có telemetry dynamic/memory đủ để ghép","D1 và một hồ sơ chạy kèm bằng chứng"
+7,G2-TV4-03,2026-12-11,"Mẫu biên bản khóa, mẫu bảng FP/FN và đề xuất cách gộp lượt","TV2 + TV3","Có kết quả dev để chốt ngưỡng, quy tắc gộp và phiên bản collector","Commit/tag, cấu hình, danh sách SHA-256 và bảng lỗi"
+8,G3-TV4-01,2026-12-12,"Chuẩn bị bảng 4 chế độ, giây phân tích, tỷ lệ thu log và mẫu báo cáo lỗi","TV2 + TV3 + mốc tuần 7","Đã khóa cấu hình, có prediction và telemetry thật theo cùng bộ test","Kết quả theo mẫu, metrics, biểu đồ và giới hạn"
+9,G3-TV4-02,2026-12-12,"Khung README, báo cáo, danh mục minh chứng và kịch bản demo 10 phút","TV3 + TV1 + TV2","TV3 tái lập trên VM sạch, TV1/TV2 bàn giao phần hình và nội dung","README hoàn chỉnh, bản thử, demo và video dự phòng"
+10,G3-TV4-03,2026-12-13,"Checklist nghiệm thu, khung danh sách SHA-256 và slide","TV1 + TV2 + TV3","Nhóm review, xác nhận demo và bàn giao các đầu ra cùng phiên bản","Bộ nộp, SHA-256, biên bản chốt và slide"
