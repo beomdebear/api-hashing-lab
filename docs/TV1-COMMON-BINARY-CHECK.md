@@ -36,7 +36,7 @@ SHA-256 tính từ nội dung Git, thử LF và CRLF, khớp 12/12 tệp nguồn
 
 Sau thực nghiệm, checker ghi stdout, stderr, `run-metadata.json`, marker nếu có, và `correctness-summary.csv` theo batch dưới `artifacts/runs/tv1/`. Trường `build_id` của run lấy từ CSV gốc và sẽ là **build con** `20261118-094958-476`. Ghi build chung `20261118-094956` trong hồ sơ batch riêng để liên kết với manifest TV4. Xem [checklist VM và minh chứng G1/G2](TV1-NEXT-STEPS.md).
 
-Phiên này chỉ kiểm tra tĩnh. TV1 chưa tạo snapshot và chưa xác nhận cách ly mạng. Correctness bộ chung chưa thực hiện. Xem [hồ sơ VM của TV1](../evidence/G1/TV1/G1-TV1-01/README.md).
+Phiên này chỉ kiểm tra tĩnh. TV1 chưa tạo snapshot và chưa xác nhận cách ly mạng. Kết quả thực nghiệm sau phiên kiểm tra tĩnh đạt 27/27 PASS. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md). Xem [hồ sơ VM của TV1](../evidence/G1/TV1/G1-TV1-01/README.md).
 
 ## Đối chiếu lại với các nhánh sau fetch
 

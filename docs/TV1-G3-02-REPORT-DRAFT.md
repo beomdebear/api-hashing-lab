@@ -29,7 +29,7 @@ flowchart LR
 | P4 | Đổi seed DJB2. |
 | P5 | Đổi thứ tự tìm địa chỉ, giữ tác vụ ghi marker. |
 
-E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừng khi không tìm thấy tên phù hợp. E2 mặc định dừng trước bước resolve. Hai mẫu vẫn mang nhãn có mã API hashing theo quy ước bộ mẫu. Kỳ vọng mặc định E1 exit 10 và E2 exit 20, cả hai không có marker. Các mã này là tiêu chí thiết kế, chưa có kết quả thực nghiệm bộ chung.
+E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừng khi không tìm thấy tên phù hợp. E2 mặc định dừng trước bước resolve. Hai mẫu vẫn mang nhãn có mã API hashing theo quy ước bộ mẫu. Kỳ vọng mặc định E1 exit 10 và E2 exit 20, cả hai không có marker. Batch bộ chung xác nhận cả sáu lượt E1/E2 khớp mã thoát và trạng thái marker dự kiến.
 
 ## Marker, correctness và detector
 
@@ -41,11 +41,11 @@ E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừn
 
 - B1/B2/P1 lịch sử có mỗi mẫu một run PASS trên các SHA-256 riêng. Log imports B1/B2 và CSV audit DJB2 đã có. Log strings lịch sử và transcript ghi exit của tiến trình audit vẫn thiếu. CSV audit chỉ cho biết kết quả từng dòng trên các mục đã kiểm.
 - ZIP và 13 EXE của bộ chung đã khớp SHA-256 với manifest trong gói. Các tệp nguồn TV1 được liệt kê khớp `0620b59`. Cây build có thay đổi chưa commit, nên đối chiếu chỉ bao phủ danh sách input đã ghi.
-- TV1 chưa tạo snapshot, chưa xác nhận cách ly mạng và chưa chạy correctness của bộ chung. Nhật ký lịch sử và kết quả xác minh checksum không xác nhận hành vi trên build này.
+- Batch `20261209-091442-620` có 27/27 PASS, 0 FAIL, 0 timeout và 0 lỗi runner ghi nhận. R9 vẫn thiếu hồ sơ snapshot và cách ly mạng của phiên chạy. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
-| Phần chờ dữ liệu | Nội dung sẽ điền khi có minh chứng |
+| Hạng mục | Tình trạng minh chứng |
 |---|---|
-| Correctness bộ chung | — Chờ log TV1 với SHA-256, run ID, exit và marker từng mẫu. |
+| Correctness bộ chung | 27/27 PASS, ba lượt mỗi mẫu. B1/B2/P1–P5 exit 0 và marker đúng. E1 exit 10, E2 exit 20, cả hai vắng marker. |
 | Runtime/module map | — Chờ TV3 cung cấp trace và collector status trên cùng SHA-256. |
 | D1 và số liệu đánh giá | — Chờ TV4 xác nhận manifest/split, prediction và kết quả evaluator. |
 | Ảnh và video demo | — Chờ hình từ phiên demo thật, kèm đúng build và run ID. |
@@ -54,7 +54,7 @@ E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừn
 
 1. Mở bằng mục tiêu và sơ đồ ba cơ chế. Hiện build ID chung và checksum đã xác minh để xác định bộ mẫu.
 2. So sánh B1, B2 rồi P1 theo bảng. Dùng log imports đã công bố của B1/B2 như minh chứng **lịch sử**, ghi đúng build trên hình. Giải thích vì sao cùng một marker vẫn có thể tương ứng ba cơ chế khác nhau.
-3. Trình bày P4 hoặc P5 để minh họa biến thể, rồi E1/E2 để giải thích điều kiện dừng và tiêu chí correctness. Khi có phiên VM thực nghiệm đã xác nhận, trình bày các log đúng SHA-256 theo thứ tự này và lưu video thử. Hiện có thể tập trình bày bằng sơ đồ và hồ sơ hiện có.
+3. Trình bày P4 hoặc P5 để minh họa biến thể, rồi E1/E2 để giải thích điều kiện dừng và tiêu chí correctness. Trình bày log batch mới theo thứ tự này. Ảnh và video thử còn cần bổ sung.
 4. Chốt bằng ba câu hỏi độc lập: binary có đúng phiên bản, mẫu có thực hiện đúng kịch bản và detector có dự đoán đúng cơ chế. Bổ sung bảng runtime/D1 khi nhóm có số liệu.
 
 ## Câu hỏi phản biện dự kiến
@@ -72,6 +72,10 @@ Căn cứ nội dung: [hướng dẫn TV1](TV1-HUONG-DAN.md), [phản hồi revi
 
 ## Minh chứng đã xác minh cho phần trình bày
 
-Trong lần trình bày tài liệu, dùng B1/B2/P1 lịch sử để minh họa marker và trình bày manifest để định danh bộ chung. Dùng bảng TV2 để minh họa khác biệt giữa dự đoán kỹ thuật và hành vi mẫu. D0 có một FP trên B5 và không có FN trong tám mẫu test do TV2 báo cáo. Các dự đoán này nhận diện kỹ thuật API hashing, với phạm vi đánh giá giới hạn ở bộ mẫu công bố. D1 vẫn chờ số liệu TV4. [Đầu ra đối chiếu](TV1-TV3-HANDOFF.md)
+Dùng log batch mới để minh họa marker, kèm run ID và manifest định danh bộ chung. Dùng bảng TV2 để minh họa khác biệt giữa dự đoán kỹ thuật và hành vi mẫu. D0 có một FP trên B5 và không có FN trong tám mẫu test do TV2 báo cáo. Các dự đoán này nhận diện kỹ thuật API hashing, với phạm vi đánh giá giới hạn ở bộ mẫu công bố. D1 vẫn chờ số liệu TV4. [Đầu ra đối chiếu](TV1-TV3-HANDOFF.md)
 
-Luồng diễn giải: **B1** import có sẵn → ghi marker. **B2** tìm theo tên → ghi marker. **P1** chọn API theo hash → ghi marker. Với E1/E2, điều kiện dừng và việc marker vắng mặt thuộc tiêu chí correctness dự kiến. Chỉ đưa ảnh và video thực nghiệm vào bản cuối sau khi đối chiếu run ID, build, SHA-256 và phạm vi VM. Các nguồn log hiện có ghi rõ phiên bản lịch sử hoặc phạm vi static.
+Luồng diễn giải: **B1** import có sẵn → ghi marker. **B2** tìm theo tên → ghi marker. **P1** chọn API theo hash → ghi marker. Với E1/E2, điều kiện dừng và việc marker vắng mặt thuộc tiêu chí correctness dự kiến. Chỉ đưa ảnh và video thực nghiệm vào bản cuối sau khi đối chiếu run ID, build, SHA-256 và phạm vi VM. Log checker bộ chung ghi rõ build con, SHA-256 và run ID.
+
+## Kết quả correctness và trạng thái demo
+
+Tỷ lệ PASS là **100% (27/27)**. Cả 27 lượt ghi `collector_status=not_collected`. Kết quả D1, ảnh và video demo vẫn chờ minh chứng. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

@@ -1,6 +1,6 @@
 # Minh chứng G1-TV1-01
 
-Trạng thái: R9 `pending`, hồ sơ môi trường chưa nghiệm thu. Đã xem bốn ảnh VM hiện tại. Theo xác nhận của TV1, snapshot chưa được tạo. Cách ly mạng chưa xác nhận và correctness trên bộ chung chưa thực hiện.
+Trạng thái: R9 `pending`, hồ sơ môi trường chưa nghiệm thu. Đã xem bốn ảnh VM hiện tại. Theo xác nhận của TV1, snapshot chưa được tạo. Hồ sơ chưa xác nhận cách ly mạng của phiên chạy. Correctness trên bộ chung đạt 27/27 PASS. [Báo cáo correctness](../../../G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 ## Môi trường lịch sử
 
@@ -41,4 +41,4 @@ TV1 cần bổ sung ảnh Snapshot Manager và trạng thái adapter đã ngắt
 
 ## Trạng thái nghiệm thu
 
-**BLOCKED.** Bốn ảnh cục bộ đã được tóm tắt ở trên. Còn thiếu đối chiếu CPU, xác nhận toolchain/runtime và hồ sơ một lượt thử trong môi trường dùng cho bộ chung. Hoãn bổ sung minh chứng snapshot và cách ly mạng theo yêu cầu TV1. R9 chờ TV2 chấp thuận ngoại lệ nếu dùng hồ sơ hiện tại để nghiệm thu. Điều kiện vận hành VM cô lập áp dụng cho mọi lượt thực nghiệm.
+**BLOCKED.** Bốn ảnh cục bộ đã được tóm tắt ở trên. Còn thiếu đối chiếu CPU, xác nhận toolchain/runtime và hồ sơ môi trường gắn với batch checker đã xác minh. Hoãn bổ sung minh chứng snapshot và cách ly mạng theo yêu cầu TV1. R9 chờ TV2 chấp thuận ngoại lệ nếu dùng hồ sơ hiện tại để nghiệm thu. Điều kiện vận hành VM cô lập áp dụng cho mọi lượt thực nghiệm.

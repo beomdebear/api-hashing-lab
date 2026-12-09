@@ -8,7 +8,7 @@
 
 TV1 đã nhận ZIP và xác minh tĩnh 13 EXE trên máy hiện tại ngày 08/12/2026. [Báo cáo SHA-256](TV1-COMMON-BINARY-CHECK.md) ghi từng mẫu và đối chiếu với manifest đề xuất ở PR #12. Các bước dưới đây áp dụng khi chuyển gói qua VM và chuẩn bị thực nghiệm.
 
-VM của TV1 chưa có snapshot, nên khả năng khôi phục và tái lập môi trường của riêng TV1 còn hạn chế. Cách ly mạng chưa được xác nhận. R9 vẫn `pending`, môi trường chưa nghiệm thu và correctness bộ chung chưa thực hiện.
+Batch `20261209-091442-620` đã đạt 27/27 PASS. Hồ sơ môi trường gắn với phiên chạy còn thiếu xác nhận snapshot và cách ly mạng. R9 vẫn `pending`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 1. Nhận `tv2-binaries-20261118-094956.zip` qua kênh nhóm. Theo `origin/TV2:tv2/ban-giao/07-12-2026_08-31.md`, SHA-256 ZIP là `9B3E511707870102A36C5562C5CB185318B1C665B673E382E48593E798F19769`. Đối chiếu với TV2 nếu bản gửi khác. Tính bằng `Get-FileHash -Algorithm SHA256 -LiteralPath $zip`, với `$zip` là đường dẫn gói nhận được.
 2. Chuyển gói và bản manifest đối chiếu vào Windows VM x64. Dùng snapshot sạch, ngắt mạng cho phiên thực nghiệm và giải nén vào thư mục lab mới. Lưu ZIP, `SHA256SUMS.csv`, `build-manifest.csv`, `build-manifest.json`, README và build logs nguyên bản.
@@ -40,7 +40,8 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 - [ ] Trước thực nghiệm, chốt snapshot sạch và chụp Snapshot Manager, ngắt adapter và lưu ảnh trạng thái ngắt mạng. Đối chiếu số CPU của guest và hypervisor trong cùng phiên, ghi toolchain/SDK hoặc runtime nếu có. Với môi trường lịch sử, phục hồi ảnh hoặc thông tin gốc nếu còn.
 - [x] Lưu và đối chiếu bản sao nguyên byte của các log lịch sử đã tìm thấy. Xem [phản hồi review](TV1-REVIEW-RESPONSE.md).
 - [ ] Kiểm tra nơi lưu hồ sơ lịch sử khác nếu còn để tìm log strings B1/B2, log exit audit và nguồn/snapshot build lịch sử. Xem [checklist ảnh và môi trường VM](../evidence/G1/TV1/G1-TV1-01/README.md).
-- [ ] Sau khi chuyển gói vào VM, xác minh lại SHA-256. Kiểm 27 run trong VM và chụp ảnh checker, marker hợp lệ và thư mục E1/E2 không có marker. Giữ bảo vệ hệ thống. Nếu mẫu bị chặn, lưu lỗi và dừng để xử lý. Lưu bảng đối chiếu, log và kết quả theo hai build ID, SHA-256 và run ID.
+- [x] Đối chiếu 27 lượt, hai build ID và SHA-256 của batch mới. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+- [ ] Bổ sung ảnh checker, marker hợp lệ và thư mục E1/E2 vắng marker, gắn với run ID.
 - [ ] Đối chiếu audit collision trên DLL thật của VM khi có tool audit phù hợp và hồ sơ riêng. Ghi DLL/Windows build, exit của audit và phạm vi ba hash mục tiêu. Không đưa audit vào dữ liệu chấm detector.
 - [ ] Gửi kết quả đã có và lỗi phát hiện cho TV2, TV3 và TV4 kèm ID chung và SHA-256. Cập nhật checklist sau khi có minh chứng.
 
@@ -52,18 +53,15 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 | TV3 | Runtime trên đúng bộ chung và hồ sơ VM, module base EXE, trace, dynamic features và tình trạng collector. Cung cấp tin xác nhận gốc cho hồ sơ nhóm nếu còn. |
 | TV4 | [PR #12](https://github.com/beomdebear/api-hashing-lab/pull/12) còn mở. 13 SHA-256 trong manifest đề xuất đã khớp ZIP. Chờ TV4 công bố manifest, nhãn và split chính thức và tích hợp D1/evaluator. |
 
-## Minh chứng cần thu cho G1/G2
+## Minh chứng còn thiếu cho G1/G2
 
-| Hạng mục | Minh chứng cần thu |
+| Hạng mục | Minh chứng còn thiếu |
 |---|---|
-| G1-TV1-01 | Ảnh guest và hypervisor, snapshot và ngắt mạng, thông tin toolchain/runtime. Ghi thời gian và phiên VM. |
-| G1-TV1-02 | Build log TV2, source tham chiếu, SHA-256 và log checker theo từng run B1/B2. Thu log imports/strings theo SHA-256 một cách riêng biệt với log B1/B2 lịch sử. |
-| G1-TV1-03 | Run P1 trên bộ chung và log audit riêng nếu có công cụ audit phù hợp. Ghi snapshot, module, kết quả từng dòng và mã thoát tiến trình audit. |
-| G2-TV1-01 và G2-TV1-02 | Hồ sơ run P2–P5, E1/E2, marker với P2–P5, bằng chứng không có marker với E1/E2, cấu hình/biến thể và audit riêng theo checklist. |
-| G2-TV1-03 | CSV đủ 27 run, SHA-256, hai build ID, bằng chứng kiểm tra không ghi đè riêng nếu thực hiện, và hồ sơ ngoại lệ hoặc timeout nếu có. |
+| G1-TV1-01 | Hồ sơ snapshot, cách ly mạng, CPU guest/hypervisor và runtime hoặc toolchain cùng phiên. |
+| G1-TV1-02 | Ảnh marker cùng run ID, strings và source commit lịch sử theo R8. |
+| G1-TV1-03 | Exit tiến trình audit gốc và hồ sơ kiểm tra đường lỗi. |
+| G2-TV1-01 | Log chạy audit FNV-1a/CRC32 và phạm vi DLL/Windows build. |
+| G2-TV1-02 | Ảnh thực nghiệm và trace nếu trình bày quan sát thứ tự resolve P5. |
+| G2-TV1-03 | Audit collision, kiểm tra không ghi đè riêng và ký nhận bàn giao. |
 
-Phiên tiếp nhận đã xác minh byte của bộ chung bằng checksum. Chưa chạy EXE hoặc sinh kết quả correctness.
-
-## Trạng thái thực nghiệm hiện tại
-
-Đã tìm thấy ZIP ở Downloads và xác minh lại 13 SHA-256. Trong workspace chưa có batch correctness của bộ chung. Tạm hoãn bổ sung ảnh snapshot và minh chứng cách ly mạng. Chỉ thực hiện quy trình ở trên khi đã xác nhận đủ điều kiện Windows VM cô lập theo nhóm. Giữ bảo vệ hệ thống hoạt động. Nếu runner bị chặn hoặc timeout, bảo toàn thư mục run và ghi nhận trạng thái thực tế. R9 vẫn chờ nghiệm thu hoặc ngoại lệ do TV2 chấp thuận.
+Biên bản preflight ghi điều kiện Ethernet và tuyến mặc định IPv4 của lần kiểm tra trước batch. Hồ sơ batch hiện có xác nhận kết quả checker. TV2 vẫn cần review R8/R9. [Biên bản preflight](../evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md)

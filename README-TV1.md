@@ -21,7 +21,7 @@ Có 9 mẫu: B1, B2, P1, P2, P3, P4, P5, E1, E2. B3–B6 thuộc phần phối h
 - Đã tìm thấy log dumpbin imports B1/B2, build log và run log cục bộ. Xem [phản hồi review](docs/TV1-REVIEW-RESPONSE.md) để biết đường dẫn và phần minh chứng còn thiếu.
 - `collector_status=not_collected`: **chưa có dynamic API trace độc lập**, TV3 sẽ thực hiện.
 - Binaries/manifest/log/marker gốc ở `artifacts/` (Git ignore); TV1 cần xác nhận còn file trên VM và đối chiếu nguồn commit tại thời điểm build.
-- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đã nhận gói và [xác minh SHA-256](docs/TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung chưa thực hiện.
+- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đã nhận gói và [xác minh SHA-256](docs/TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung đã đạt 27/27 PASS.
 
 Đây là bộ mã hỗ trợ triển khai. Minh chứng phải là kết quả bạn thực sự chạy; không dùng tài liệu này
 để thay thế ảnh, log hay kết quả đánh giá. Không tắt phần mềm bảo mật để ép mẫu chạy. Nếu bị chặn,
@@ -46,4 +46,8 @@ Việc dùng header chứa code giúp bộ mẫu ban đầu dễ build từ mộ
 
 ## Theo dõi nghiệm thu
 
-[Tracker TV1](docs/TV1-TASK-TRACKER.md) tổng hợp chín nhiệm vụ và tiêu chí review. Correctness bộ chung hiện có 0/27 lượt được xác minh. Telemetry TV3 có sẵn trên SHA-256 khác. R8 còn thiếu ba mục lịch sử, R9 chưa nghiệm thu. [Đối chiếu bàn giao](docs/TV1-TV3-HANDOFF.md) · [Phản hồi review](docs/TV1-REVIEW-RESPONSE.md)
+[Tracker TV1](docs/TV1-TASK-TRACKER.md) tổng hợp chín nhiệm vụ và tiêu chí review. Correctness bộ chung đạt **27/27 PASS** trên batch Windows VM `20261209-091442-620`. Telemetry TV3 có sẵn trên SHA-256 khác. R8 còn thiếu ba mục lịch sử, R9 chưa nghiệm thu. [Đối chiếu bàn giao](docs/TV1-TV3-HANDOFF.md) · [Phản hồi review](docs/TV1-REVIEW-RESPONSE.md)
+
+## Correctness trên bộ binary chung
+
+Build chung `20261118-094956`, build con `20261118-094958-476`. Mỗi mẫu đạt 3/3 PASS, 0 timeout và 0 lỗi runner ghi nhận trên toàn batch. E1 exit 10, E2 exit 20, cả hai vắng marker. Collector chưa thu dữ liệu. Hồ sơ môi trường của phiên chạy còn thiếu xác nhận snapshot và cách ly mạng. [Báo cáo correctness](evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

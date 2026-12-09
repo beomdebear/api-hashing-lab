@@ -2,7 +2,7 @@
 
 Ngày 07/12/2026, nhóm chốt phương án A dùng nguyên 13 EXE của TV2, build `20261118-094956`. Biên bản `origin/TV2:evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` ghi lựa chọn của TV1 và xác nhận của TV3, TV4 do TV2 báo lại. Tin gốc của TV3 và TV4 còn thiếu.
 
-TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Correctness trên bộ chung chưa thực hiện. Xem [quy trình VM](TV1-NEXT-STEPS.md).
+TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Correctness trên bộ chung đạt 27/27 PASS. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) Xem [quy trình VM](TV1-NEXT-STEPS.md).
 
 | Thành viên | Bàn giao |
 |---|---|
@@ -32,3 +32,7 @@ Mỗi mẫu có một run PASS với `collector_status=not_collected`. SHA-256 c
 | TV4, PR #12 `2e04bbc`, tuần 2 `0775ff2` | Manifest/ground truth tuần 1 khớp ZIP. Runner tuần 2 có kết quả fixture. Hai tệp `evaluation/split.json` và `evaluation/evaluate.py` ở nhánh tuần 2 đều rỗng. TV2 có adapter và năm bản ghi static đầu vào D1 dành cho tập phát triển. Chưa thấy D1 hoặc kết quả evaluator của TV4 trên bộ chung. Split theo biên bản TV2 dùng B1/B2/P1/B3/B4 cho phát triển và giữ P2–P5/E1/E2/B5/B6 cho test. [PR #12](https://github.com/beomdebear/api-hashing-lab/pull/12) |
 
 Ghép bản ghi theo SHA-256 đầy đủ và theo run ID khi cùng phiên thu. Ground truth và split thuộc luồng đánh giá. `role`, `variant` và `group` phục vụ quản lý danh mục. Giữ nguyên detector khi báo cáo kết quả test.
+
+## Sau thực nghiệm 09/12/2026
+
+Batch `20261209-091442-620` có 27/27 PASS và ghi `collector_status=not_collected` ở mọi lượt. TV3 cần bàn giao trace và collector status theo SHA-256 bộ chung. TV4 còn chốt manifest, split và evaluator. [Kết quả theo run](../evidence/G2/TV1/G2-TV1-03/correctness/20261209-091442-620/correctness-summary.csv)

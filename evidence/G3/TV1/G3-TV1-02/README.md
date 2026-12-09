@@ -1,6 +1,6 @@
 # Minh chứng G3-TV1-02
 
-**IN_PROGRESS.** Tài liệu chuẩn bị đã có. Điền biểu mẫu sau khi có minh chứng thực tế.
+**IN_PROGRESS.** Đã đưa kết quả batch mới vào bản thảo báo cáo và kịch bản demo.
 
 - Người làm / review:
 - Ngày:
@@ -17,4 +17,8 @@
 
 ## Sản phẩm hiện có
 
-Bản thảo giải thích ba cơ chế và kịch bản trình bày, kèm giới hạn sử dụng kết quả tĩnh, correctness lịch sử và runtime TV3. Còn thiếu ảnh, video thử đúng SHA-256 và review. [Bản thảo báo cáo](../../../../docs/TV1-G3-02-REPORT-DRAFT.md)
+Bản thảo giải thích ba cơ chế và kịch bản trình bày, kèm giới hạn sử dụng kết quả tĩnh, correctness bộ chung và runtime TV3. Còn thiếu ảnh, video thử đúng SHA-256 và review. [Bản thảo báo cáo](../../../../docs/TV1-G3-02-REPORT-DRAFT.md)
+
+## Kết quả thực nghiệm
+
+Batch `20261209-091442-620` đạt 27/27 PASS. Có CSV và log theo run để trình bày. Còn thiếu ảnh, video demo và review. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
