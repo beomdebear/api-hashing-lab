@@ -24,7 +24,7 @@ Tất cả các dòng dưới đây khớp `SHA256SUMS.csv`, `build-manifest.jso
 | TV2C-B5 | `controls/TV2C-B5/TV2C-B5.exe` | 10752 | `EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38` |
 | TV2C-B6 | `controls/TV2C-B6/TV2C-B6.exe` | 11264 | `6E7DCBA2D1CAAA8E7DBB0A20FA2C44F9CE0ED5D14951D3AC266075675EFEC5F7` |
 
-Gói gồm chín mẫu TV1 và bốn đối chứng TV2. Năm probe chỉ có trong manifest JSON của gói gồm `VAR-P1-MSVC-O2`, `VAR-P3-MSVC-O2`, `VAR-B6-MSVC-O2`, `VAR-P1-GCC-O2`, `VAR-B6-GCC-O2`. Build ID chung là `20261118-094956`. Build ID con của chín mẫu TV1 là `20261118-094958-476`, MSVC `19.44.35221.0`, x64. PR #12 (`quyen-week1` → `dev`, commit `31e2d42`) còn mở. Manifest đề xuất dùng `build_key` để ánh xạ bốn mẫu đối chứng sang B3–B6. TV4 quản lý việc công bố manifest, nhãn và split chính thức.
+Gói gồm chín mẫu TV1 và bốn đối chứng TV2. Năm probe chỉ có trong manifest JSON của gói gồm `VAR-P1-MSVC-O2`, `VAR-P3-MSVC-O2`, `VAR-B6-MSVC-O2`, `VAR-P1-GCC-O2`, `VAR-B6-GCC-O2`. Build ID chung là `20261118-094956`. Build ID con của chín mẫu TV1 là `20261118-094958-476`, MSVC `19.44.35221.0`, x64. PR #12 (`quyen-week1` → `dev`) còn mở. Lần đối chiếu đầu dùng `31e2d42`. Kết quả kiểm tra head `2e04bbc` được ghi ở cuối tài liệu. Manifest đề xuất dùng `build_key` để ánh xạ bốn mẫu đối chứng sang B3–B6. TV4 quản lý việc công bố manifest, nhãn và split chính thức.
 
 ## Đối chiếu source
 
@@ -37,3 +37,9 @@ SHA-256 tính từ nội dung Git, thử LF và CRLF, khớp 12/12 tệp nguồn
 Sau thực nghiệm, checker ghi stdout, stderr, `run-metadata.json`, marker nếu có, và `correctness-summary.csv` theo batch dưới `artifacts/runs/tv1/`. Trường `build_id` của run lấy từ CSV gốc và sẽ là **build con** `20261118-094958-476`. Ghi build chung `20261118-094956` trong hồ sơ batch riêng để liên kết với manifest TV4. Xem [checklist VM và minh chứng G1/G2](TV1-NEXT-STEPS.md).
 
 Phiên này chỉ kiểm tra tĩnh. TV1 chưa tạo snapshot và chưa xác nhận cách ly mạng. Correctness bộ chung chưa thực hiện. Xem [hồ sơ VM của TV1](../evidence/G1/TV1/G1-TV1-01/README.md).
+
+## Đối chiếu lại với các nhánh sau fetch
+
+ZIP được tìm thấy ở thư mục cha của repo trong Downloads. Kiểm tra trực tiếp trên stream ZIP. Chưa tìm thấy thư mục giải nén của build này trong workspace hoặc Downloads.
+
+Manifest mới nhất của TV4 tại `2e04bbc` khớp 13/13 SHA-256, ID dạng `S-<10 ký tự đầu SHA-256>`, role, build key, build chung, build con và `handoff_path`. Ground truth khớp SHA-256 từng mẫu, E1/E2 đã đổi thành `positive`. JSON có 18 dòng gồm 13 binary bàn giao và 5 probe ngoài ZIP. CSV con có 9 dòng, cả chín khớp SHA-256 và sub-build. Bốn đối chứng dùng sub-build `20261118-094956`. Provenance vẫn giới hạn ở các input đã kê ở trên. [Manifest TV4](https://github.com/beomdebear/api-hashing-lab/blob/2e04bbc/evaluation/manifest.csv)

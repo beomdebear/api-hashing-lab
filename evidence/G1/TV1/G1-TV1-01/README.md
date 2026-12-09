@@ -38,3 +38,7 @@ TV1 cần bổ sung ảnh Snapshot Manager và trạng thái adapter đã ngắt
 - Giải thích minh chứng:
 - Lỗi hoặc giới hạn:
 - Kết luận review:
+
+## Trạng thái nghiệm thu
+
+**BLOCKED.** Bốn ảnh cục bộ đã được tóm tắt ở trên. Còn thiếu đối chiếu CPU, xác nhận toolchain/runtime và hồ sơ một lượt thử trong môi trường dùng cho bộ chung. Hoãn bổ sung minh chứng snapshot và cách ly mạng theo yêu cầu TV1. R9 chờ TV2 chấp thuận ngoại lệ nếu dùng hồ sơ hiện tại để nghiệm thu. Điều kiện vận hành VM cô lập áp dụng cho mọi lượt thực nghiệm.

@@ -43,3 +43,7 @@ ghi nhận lần chạy bị chặn để điều tra, không xem đó là kết
 
 Việc dùng header chứa code giúp bộ mẫu ban đầu dễ build từ một `main.c`. Khi nhóm tách thành
 `.c/.h` riêng, giữ các kiểm tra và tránh liên kết thêm nhánh/thuật toán không dùng vào mỗi mẫu.
+
+## Theo dõi nghiệm thu
+
+[Tracker TV1](docs/TV1-TASK-TRACKER.md) tổng hợp chín nhiệm vụ và tiêu chí review. Correctness bộ chung hiện có 0/27 lượt được xác minh. Telemetry TV3 có sẵn trên SHA-256 khác. R8 còn thiếu ba mục lịch sử, R9 chưa nghiệm thu. [Đối chiếu bàn giao](docs/TV1-TV3-HANDOFF.md) · [Phản hồi review](docs/TV1-REVIEW-RESPONSE.md)

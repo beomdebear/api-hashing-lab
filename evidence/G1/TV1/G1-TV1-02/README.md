@@ -1,4 +1,4 @@
-﻿# Minh chứng G1-TV1-02 - B1/B2
+# Minh chứng G1-TV1-02 - B1/B2
 
 **Trạng thái:** Đã xác minh correctness trên Windows VM x64 (mỗi mẫu 1 lần); **chờ review** hồ sơ. Chưa có independent dynamic API trace.
 
@@ -37,3 +37,7 @@ Binary và log lịch sử tại các đường dẫn này đã được đối 
 - Chưa xác minh Windows full build, snapshot, 3 repeats, và strings đầy đủ trên binary.
 - Trong checker v2 marker chuẩn là 16 byte ASCII `D08 LAB MARKER\r\n`.
 - Bản Linux `docs/TV1-VALIDATION.txt` chỉ là kết quả thử hash tại lúc tạo kit, không phải kiểm thử MSVC.
+
+## Đối chiếu bộ chung
+
+Hai run trên đây là lịch sử. B1/B2 bộ chung đã khớp SHA-256 và build con `20261118-094958-476` theo [hồ sơ checksum](../../../../docs/TV1-COMMON-BINARY-CHECK.md). TV2 có phân tích imports/strings cho phiên bản riêng của bộ chung. Hai strings log lịch sử và source commit lịch sử vẫn thiếu theo [R8](../../../../docs/TV1-REVIEW-RESPONSE.md). Còn thiếu 3 run bộ chung mỗi mẫu và ảnh marker gắn với run phục vụ nghiệm thu.

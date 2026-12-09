@@ -1,6 +1,6 @@
 # Phản hồi TV1 cho review R1–R13
 
-TV1 (dquydeptraivcl) phản hồi `origin/TV2:tv2/G3-TV2-03/tv1-review.md`. Theo phản hồi TV2 do TV1 cung cấp sau [PR #11](https://github.com/beomdebear/api-hashing-lab/pull/11), TV2 đồng ý 11 mục `resolved`. R8 và R9 vẫn mở. TV1 đã nhận và [xác minh tĩnh gói](TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung chưa thực hiện.
+TV1 phản hồi `origin/TV2:tv2/G3-TV2-03/tv1-review.md`. Theo phản hồi TV2 do TV1 cung cấp sau [PR #11](https://github.com/beomdebear/api-hashing-lab/pull/11), TV2 đồng ý 11 mục `resolved`. R8 và R9 vẫn mở. TV1 đã nhận và [xác minh tĩnh gói](TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung chưa thực hiện.
 
 | Mã | Trạng thái | Phản hồi và bằng chứng |
 |---|---|---|
@@ -39,3 +39,9 @@ Git lưu 18 tệp lịch sử nguyên byte tại [G1-TV1-02/historical](../evide
 - **Strings B1/B2: `missing`.** Kiểm kê lại toàn bộ `artifacts/`, kể cả tệp ẩn và bị Git ignore. Chỉ có `imports.txt` cho kiểm tra tĩnh B1/B2. Không có bản xuất strings. Chưa rõ log từng được lưu ở nơi khác hay chưa từng xuất.
 - **Mã thoát tiến trình audit: `missing`.** Nhánh artifacts của audit chứa manifest build, build logs và CSV DJB2 với trạng thái từng dòng. Không có run metadata hay transcript ghi mã thoát audit. Exit 0 của run P1 thuộc checker mẫu P1.
 - **Source commit TV1 lúc build: `missing`.** Build log từng mẫu chỉ ghi `main.c`. Manifest cục bộ thiếu commit và các build TV1 lịch sử có trước commit đưa kit vào Git `0620b59`. Bộ TV2 lưu build logs riêng tại `origin/TV2:evidence/TV2-shared/build/20261118-094956/`.
+
+## Đối chiếu bổ sung R8 và R9
+
+TV2 đồng ý 11/13 mục theo phản hồi đã lưu ở trên. R8 vẫn `pending`. Đã kiểm kê cây artifacts kể cả file ignore, hồ sơ lịch sử trong evidence, kit TV1 đã giải nén và danh mục ZIP của kit TV1 và TV2 ở Downloads. Ba mục vẫn `missing`: strings B1/B2 lịch sử, source commit lúc build lịch sử, log exit tiến trình audit lịch sử. Build logs và static outputs TV2 thuộc bộ chung. ZIP TV2 không chứa hồ sơ audit lịch sử. Phạm vi tìm chưa gồm các ổ hoặc bản sao lưu nằm ngoài workspace và Downloads.
+
+R9 vẫn `pending` và chưa nghiệm thu. Tạm hoãn bổ sung ảnh snapshot và minh chứng cách ly mạng theo quyết định TV1. Nếu nghiệm thu khi thiếu hai minh chứng này, cần TV2 chấp thuận ngoại lệ. Phiên thực nghiệm vẫn phải đáp ứng quy trình Windows VM cô lập đã được nhóm phê duyệt.

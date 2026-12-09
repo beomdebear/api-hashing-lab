@@ -63,3 +63,7 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 | G2-TV1-03 | CSV đủ 27 run, SHA-256, hai build ID, bằng chứng kiểm tra không ghi đè riêng nếu thực hiện, và hồ sơ ngoại lệ hoặc timeout nếu có. |
 
 Phiên tiếp nhận đã xác minh byte của bộ chung bằng checksum. Chưa chạy EXE hoặc sinh kết quả correctness.
+
+## Trạng thái thực nghiệm hiện tại
+
+Đã tìm thấy ZIP ở Downloads và xác minh lại 13 SHA-256. Trong workspace chưa có batch correctness của bộ chung. Tạm hoãn bổ sung ảnh snapshot và minh chứng cách ly mạng. Chỉ thực hiện quy trình ở trên khi đã xác nhận đủ điều kiện Windows VM cô lập theo nhóm. Giữ bảo vệ hệ thống hoạt động. Nếu runner bị chặn hoặc timeout, bảo toàn thư mục run và ghi nhận trạng thái thực tế. R9 vẫn chờ nghiệm thu hoặc ngoại lệ do TV2 chấp thuận.

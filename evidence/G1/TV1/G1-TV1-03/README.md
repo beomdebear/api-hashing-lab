@@ -1,4 +1,4 @@
-﻿# Minh chứng G1-TV1-03 - P1 DJB2
+# Minh chứng G1-TV1-03 - P1 DJB2
 
 **Trạng thái:** P1 lịch sử có một run correctness PASS. CSV audit DJB2 xác nhận ba dòng kiểm tra. Hồ sơ **chờ nghiệm thu**. Correctness trên bộ chung và independent dynamic API trace chưa có trong hồ sơ này.
 
@@ -37,3 +37,7 @@
 - Audit kiểm correctness tên/địa chỉ, không được dùng làm detector input.
 - Marker chuẩn là 16 byte ASCII `D08 LAB MARKER\r\n`.
 - Bàn giao bộ binary chung theo phương án A: `docs/TV1-TV3-HANDOFF.md`.
+
+## Đối chiếu bộ chung
+
+P1 bộ chung có SHA-256 `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787`, build con `20261118-094958-476`. Chưa có run correctness trên SHA này. Trace P1 debugger của TV3 có SHA-256 `B8C61E6461F768D32717E3C3CD8B6BE29254527DE1B784379F05C2B6B2F757A4`. CSV audit lịch sử có ba dòng khớp. Mã thoát tiến trình audit và hồ sơ kiểm tra đường lỗi còn thiếu. [Hồ sơ checksum](../../../../docs/TV1-COMMON-BINARY-CHECK.md) · [Trace P1 TV3](https://github.com/beomdebear/api-hashing-lab/blob/d55a18e/evidence/G1/TV3/G1-TV3-03/README.md)
