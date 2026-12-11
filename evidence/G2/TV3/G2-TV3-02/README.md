@@ -4,6 +4,8 @@ Windows 11 x64 trên VMware, batch `trace_batch_20261206-050015` ngày 06/12/202
 
 ## Nguồn kết quả
 
+Ba lượt của bộ chung TV2 build `20261118-094956` có [báo cáo riêng](tv2-common-13/README.md). Phần bên dưới ghi nguồn và quy trình của batch lịch sử 9 mẫu.
+
 - [run-summary.csv](run-summary.csv) là runner summary trước đối soát, với `pending_verification` trên chín run.
 - [coverage.csv](coverage.csv) là đối soát lịch sử reviewer đã kiểm tra. File giữ nguyên cách viết đường dẫn lịch sử.
 - [verified-run-summary.csv](verified-run-summary.csv) là kết quả cuối cùng có thể tạo lại từ runner summary và [batch-procmon.CSV](batch-procmon.CSV). [batch-procmon.PML](batch-procmon.PML) là trace native. Cả hai đường dẫn trong bảng mới tính từ repo root.
@@ -38,7 +40,7 @@ python -B "$task/test_reconcile_coverage.py"
 1. Tạo thư mục cha riêng cho ba lượt. Chuẩn bị thư mục binary có cấu trúc `<sample>\<sample>.exe` và manifest cột `sample_id,sha256`.
 2. Trong Procmon, tạm dừng capture và xóa màn hình. Áp dụng bộ lọc Process Name trong config, giữ các loại event đã liệt kê, tắt Drop Filtered Events. Lưu PMC qua File > Export Configuration. Ghi phiên bản/hash Procmon, SHA PMC, Windows build, múi giờ và runner hash. Cố định chúng cho ba lượt.
 3. Bật capture, chạy lệnh dưới đây với đường dẫn batch mới, rồi dừng capture sau khi runner hoàn tất. Lưu **All events** ở native `batch-procmon.PML`. Dùng cùng bộ lọc để Save **Events displayed using current filter** thành `batch-procmon.CSV`, giữ cột và thứ tự sự kiện. Dùng giao diện thời gian AM/PM tiếng Anh và tránh chạy qua nửa đêm để CSV Time of Day có thể đối chiếu với timestamp runner.
-4. Chạy đối soát cho từng lượt. Lưu PML, CSV, summary, config và manifest của từng lượt. So sánh theo sample và SHA-256, tính số run success chia số run đã thử và báo riêng incomplete/analysis_failed. Kết quả ba lượt `requires_vm_capture`.
+4. Chạy đối soát cho từng lượt. Lưu PML, CSV, summary, config và manifest của từng lượt. So sánh theo sample và SHA-256, tính số run success chia số run đã thử và báo riêng incomplete/analysis_failed.
 
 ```powershell
 $batch = 'C:\APIHashingLab\runs\tv3-repeat\batch-01'
