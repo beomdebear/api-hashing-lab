@@ -37,10 +37,24 @@ Chế độ batch mới chỉ tạo `dynamic-features.csv`. Debugger lịch sử
 
 | Hạng mục nghiệm thu | Trạng thái | Đầu vào | Đầu ra | Phụ trách |
 |---|---|---|---|---|
-| Ba capture độc lập | `requires_vm_capture` | VM Windows, manifest và binary đã đối chiếu SHA, runner PR #7 | Ba PML/CSV, runner summary, verified summary và export riêng | TV3 |
-| Collector khóa | `requires_vm_capture` | Phiên bản Procmon, config replay và PMC xuất từ VM | PMC, SHA PMC, SHA Procmon và runner, ghi cấu hình cho từng lượt | TV3 |
-| Repeatability và tỷ lệ success | `requires_vm_capture` | Ba verified summary dùng chung build và cấu hình | Bảng theo batch và sample/SHA, số success trên số lượt thử, phân bố event count và nguyên nhân lỗi | TV3 |
+| Ba capture độc lập của bộ chung TV2 | `lifecycle_verified` | Ba CSV và runner summary được đối soát ở PR #7 | 39 feature record trong file riêng | TV3 |
+| Collector khóa | `not_verified` | PMC lưu sau capture | PMC và SHA PMC ở PR #7 | TV3 |
+| Repeatability lifecycle và Exit Status | `verified` | Ba batch cùng build, đối soát theo run/PID/SHA | 39/39 lifecycle, 13/13 cặp sample/SHA có Exit Status nhất quán | TV3 |
 | Kiểu dữ liệu và enum D1 | `blocked` | Schema draft và hai export mẫu | Quyết định có ghi nhận về key, version, enum và cách dùng feature | TV4 |
 | Phạm vi memory features bổ sung | `needs_reviewer` | Module map hiện có và counter Process Exit nếu dùng | Danh sách phép đo được TV4 chọn và provenance cần thu | TV3/TV4 |
 
-Repo có một batch chứng minh lifecycle 9/9. Hai ảnh batch runner cũ chỉ ghi kết quả kiểm tra runner và thiếu cặp minh chứng độc lập cần cho repeatability.
+## Bộ chung TV2 · 39 lượt
+
+[dynamic-features-tv2-common-13.csv](dynamic-features-tv2-common-13.csv) dùng schema `0.2.0-draft` với trạng thái `needs_reviewer` của TV4. Bảng chứa 13 mẫu mỗi batch cho `batch-03`, `batch-04` và `batch-05`. Batch lịch sử 9 mẫu vẫn ở [dynamic-features.csv](dynamic-features.csv) và hồ sơ x64dbg vẫn ở [debug-reference.csv](debug-reference.csv).
+
+- `run_status` ánh xạ từ Exit Status đã đối soát trong Procmon vì runner ghi `completed` và enum dự thảo yêu cầu `exit_zero` hoặc `exit_nonzero`. Có 33 lượt `exit_zero` và 6 lượt `exit_nonzero`. `exit_code` là trường runner và giữ `missing` ở cả 39 lượt. Số Exit Status gốc nằm ở `trace_exit_code` trong bảng đối soát PR #7.
+- `collector_status=success` biểu thị vòng đời đã xác minh. `marker_write_events=missing` ở 13 lượt batch-03 vì CSV không có `WriteFile`. `marker_created` lấy từ runner và được đối chiếu sự hiện diện của marker trong archive. Các trường API, indirect call, module map và memory snapshot là `not_measured`.
+- Đường dẫn `source_path`, `trace_path` và `trace_csv_path` tính từ gốc `TV3-13samples-3runs.zip` được ghim SHA-256 trong `provenance.json` ở PR #7. `source_commit=missing` vì archive nằm ngoài Git. `build_commit=missing` vì manifest ghi cây nguồn có thay đổi. Tham chiếu nguồn `0620b59` và HEAD ghi trong manifest được lưu riêng trong provenance.
+
+Tái lập từ thư mục audit `tv2-common-13` của PR #7. Exporter kiểm tra SHA-256 của `reconciled-runs.csv` theo `provenance.json`.
+
+```powershell
+$task = 'evidence/G2/TV3/G2-TV3-03'
+$audit = '.tv3-review/pr7/evidence/G2/TV3/G2-TV3-02/tv2-common-13'
+python -B "$task/export_features.py" --tv2-common $audit --check
+```
