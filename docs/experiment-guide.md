@@ -4,12 +4,18 @@ Kế hoạch theo tuần gốc và phụ thuộc nhóm nằm trong [task-tracker
 
 ## Lượt chạy và minh chứng
 
-Dùng PowerShell 7 trong Windows VM cô lập của nhóm. Trước khi chạy, tắt mạng VM, tạo snapshot sạch theo quy trình nhóm và xác nhận B1/B2 đúng SHA-256 ghi trong `evaluation/manifest.csv`. Lệnh Week 2 mặc định kiểm tra đủ cả hai binary và SHA-256 trước khi chạy mẫu nào.
+Dùng Windows PowerShell 5.1 hoặc PowerShell 7+ trong Windows VM cô lập của nhóm. Trước khi chạy, tắt mạng VM, tạo snapshot sạch theo quy trình nhóm và xác nhận B1/B2 đúng SHA-256 ghi trong `evaluation/manifest.csv`. Lệnh Week 2 mặc định kiểm tra đủ cả hai binary và SHA-256 trước khi chạy mẫu nào.
 
-TV1 đã chọn bộ binary chung phương án A do TV2 đóng gói (build ID `20261118-094956`). SHA B1/B2 trong manifest này khớp với manifest provisional của TV2. Gói ZIP được lưu dưới `artifacts/handoff/` và không nằm trong Git; TV2 báo SHA-256 ZIP là `9B3E511707870102A36C5562C5CB185318B1C665B673E382E48593E798F19769`. Lấy gói từ TV2, xác minh SHA trên rồi giải nén đúng các đường dẫn `binary_path` trong manifest trước khi chạy. TV3 đã có trace B1/B2 trên build khác, vì vậy không ghép trace cũ với các run mới nếu SHA khác. Để ghép evidence, TV3 cần dùng đúng binary chung và ghi run ID/SHA mới.
+TV1 đã chọn bộ binary chung phương án A do TV2 đóng gói (build ID `20261118-094956`) và xác nhận correctness 27/27 PASS. SHA B1/B2 trong manifest này khớp với manifest provisional của TV2. Gói ZIP được lưu dưới `artifacts/handoff/` và không nằm trong Git; TV2 báo SHA-256 ZIP là `9B3E511707870102A36C5562C5CB185318B1C665B673E382E48593E798F19769`. Lấy gói từ TV2, xác minh SHA trên rồi giải nén đúng các đường dẫn `binary_path` trong manifest trước khi chạy. TV3 đã có trace B1/B2 trên build khác, vì vậy không ghép trace cũ với các run mới nếu SHA khác. Để ghép evidence, TV3 cần dùng đúng binary chung và ghi run ID/SHA mới.
 
 ```powershell
-pwsh -File scripts/run-week2.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-week2.ps1
+```
+
+Để kiểm thử tái lập luồng runner (fixture exited, preflight SHA-256 mismatch và controlled timeout) không cần binary mẫu:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-week2-runner.ps1 -SaveEvidence
 ```
 
 Thông số mặc định nằm trong `configs/tv4/week2-run.json`. Có thể ghi đè bằng `-TimeoutSeconds`, `-SampleIds B1` hoặc `-SampleIds B2`; đường dẫn cấu hình, manifest và output cũng có tham số tương ứng. Mỗi lượt tạo thư mục riêng dưới `artifacts/runs/tv4/week2/<run_id>/`, lưu `run.json`, `stdout.log`, `stderr.log` và SHA-256 của marker nếu mẫu tạo ra. `timed_out` xác nhận runner đã yêu cầu dừng tiến trình và chờ tiến trình kết thúc; lưu `run.json` làm log timeout và ghi thời lượng, timeout cấu hình cùng trạng thái trong biên bản. `exited` cần đọc kèm exit code và marker kỳ vọng.

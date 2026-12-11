@@ -1,7 +1,7 @@
-#Requires -Version 7.0
+﻿#Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string]$ConfigPath = (Join-Path $PSScriptRoot '../configs/tv4/week2-run.json'),
+    [string]$ConfigPath = '',
 
     [string]$ManifestPath,
 
@@ -14,6 +14,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $ConfigPath) {
+    $ConfigPath = Join-Path $PSScriptRoot '../configs/tv4/week2-run.json'
+}
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
 if ($config.schema -ne 'tv4-week2-run-config/1.0') {
