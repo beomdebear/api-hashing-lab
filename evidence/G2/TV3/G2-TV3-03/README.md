@@ -4,7 +4,7 @@
 
 ## Schema đề xuất
 
-[dynamic-features-schema.json](dynamic-features-schema.json) mô tả schema CSV `0.1.0-draft`, thứ tự cột, kiểu và enum. `origin/dev` tại `d90769da59f84426b3a48214c7e3facc94d00987` có placeholder rỗng `schemas/features.schema.json`, `schemas/telemetry.schema.json` và `schemas/prediction.schema.json`. Nhánh `origin/TV2` tại `dc9887b638fde0d7825d5056927a6c338e41550f` có `schemas/tv2/d1-static-input-1.0.schema.json` với `sha256`, `analysis_id`, `features_content_sha256`, `analysis_status`, `values` và mảng `missing`. Đó là đề xuất đầu vào tĩnh. Chưa tìm thấy schema động được TV4 duyệt. Trạng thái đề xuất TV3 là `needs_reviewer`. TV4 cần chốt cách nối SHA-256 với phân tích tĩnh, giữ `run_id` để phân biệt nhiều lượt động, ánh xạ token thiếu sang `null` và lý do trong JSON, cùng quy tắc sử dụng record collector lỗi.
+[dynamic-features-schema.json](dynamic-features-schema.json) mô tả schema CSV `0.2.0-draft`, thứ tự cột, kiểu và enum. `origin/dev` tại `d90769da59f84426b3a48214c7e3facc94d00987` có placeholder rỗng `schemas/features.schema.json`, `schemas/telemetry.schema.json` và `schemas/prediction.schema.json`. Nhánh `origin/TV2` tại `dc9887b638fde0d7825d5056927a6c338e41550f` có `schemas/tv2/d1-static-input-1.0.schema.json` với `sha256`, `analysis_id`, `features_content_sha256`, `analysis_status`, `values` và mảng `missing`. Đó là đề xuất đầu vào tĩnh. Chưa tìm thấy schema động được TV4 duyệt. Trạng thái đề xuất TV3 là `needs_reviewer`. TV4 cần chốt cách nối SHA-256 với phân tích tĩnh, giữ `run_id` để phân biệt nhiều lượt động, ánh xạ token thiếu sang `null` và lý do trong JSON, cùng quy tắc sử dụng record collector lỗi.
 
 - `missing` dùng khi trường hoặc tài liệu dự kiến còn thiếu.
 - `not_measured` dùng khi nguồn chưa đo đặc trưng.
@@ -13,6 +13,8 @@
 - `false` dành cho giá trị boolean âm tính có nguồn. Ô số có token `missing` chỉ khi schema cột cho phép.
 
 Procmon cung cấp vòng đời tiến trình và hoạt động file. Raw CSV còn chứa thống kê bộ nhớ tiến trình trong Process Exit, nhưng export hiện chưa trích các counter đó. Quan sát Memory Map x64dbg cung cấp tên module, base và RVA cho các API được ghi. Snapshot bytes, chuỗi trong bộ nhớ và nội dung vùng nhớ ở các PID batch chưa đo. Nhãn sample, marker và trường thiếu telemetry không dùng để suy ra API hashing.
+
+Mốc P1 PID 8356 lúc `2026-12-06T04:16` lấy từ ảnh GetProcAddress theo đồng hồ VM. `process_created_utc=2026-12-06T12:10:44.7649092Z` lấy từ bảng process của PML lịch sử ở PR #7. PID 8356 chạy image P1 dưới parent 8188 là `x64dbg.exe` và có kernel32 base trùng ảnh. `timestamp_path` trỏ đến ảnh. `process_metadata_path` và commit tương ứng trỏ tới PML. PML ghi lúc tạo tiến trình. Ảnh ghi quan sát API. Batch Procmon lịch sử dùng P1 PID 8100 và phiên Procmon độc lập ở PR #5 dùng PID 8120.
 
 ## Nguồn và tái lập
 
@@ -31,7 +33,7 @@ Với batch VM mới, dùng runner, cấu hình replay và quy trình capture tr
 python -B "$task/export_features.py" --verified-summary "$batch/verified-run-summary.csv" --batch-id 'batch-01' --build-id $buildId --output-dir $batch
 ```
 
-Dùng đúng batch ID khi chạy PR #7 với `--trace-prefix`. Với batch local mới, các đường dẫn tính từ thư mục cha của batch và `source_commit=missing` cho đến khi minh chứng thuộc một commit. Nếu đã xác nhận source commit của build, truyền `--build-commit`.
+Chế độ batch mới chỉ tạo `dynamic-features.csv`. Debugger lịch sử chỉ xuất qua chế độ mặc định. Nếu thư mục output của batch mới có sẵn `debug-reference.csv`, exporter báo lỗi và giữ file đó. Dùng thư mục output riêng nếu cần giữ bản export cũ. `--batch-id` phải khớp tên thư mục chứa summary và tên thư mục batch trên VM. Đặt `batch-procmon.PML` và `batch-procmon.CSV` cạnh summary với đúng chữ hoa/thường. Dùng đúng batch ID khi chạy PR #7 với `--trace-prefix`. Export ghi `run_status` riêng với `collector_status`, và nhận token `missing` cho exit code hoặc marker khi runner thiếu dữ liệu. Với batch local mới, các đường dẫn tính từ thư mục cha của batch và `source_commit=missing` cho đến khi minh chứng thuộc một commit. Nếu đã xác nhận source commit của build, truyền `--build-commit`.
 
 | Hạng mục nghiệm thu | Trạng thái | Đầu vào | Đầu ra | Phụ trách |
 |---|---|---|---|---|

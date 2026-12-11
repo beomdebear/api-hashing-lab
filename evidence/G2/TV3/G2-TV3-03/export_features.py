@@ -4,7 +4,7 @@ import csv
 from datetime import datetime
 import io
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import subprocess
 
@@ -29,6 +29,8 @@ def rows_from_git(commit, path):
 def index_runs(rows):
     by_run = {}
     for row in rows:
+        if None in row or None in row.values():
+            raise ValueError("Malformed CSV run record")
         run_id = row["run_id"]
         if not run_id or run_id in by_run:
             raise ValueError(f"Missing or repeated run ID: {run_id}")
@@ -36,6 +38,17 @@ def index_runs(rows):
     if not by_run:
         raise ValueError("No runs to export")
     return by_run
+
+
+def read_verified_summary(path, batch_id):
+    if path.parent.name != batch_id:
+        raise ValueError("The verified summary must be in the directory named by --batch-id")
+    filenames = {entry.name for entry in path.parent.iterdir() if entry.is_file()}
+    for name in (path.name, "batch-procmon.PML", "batch-procmon.CSV"):
+        if name not in filenames:
+            raise ValueError(f"Missing batch input with exact filename: {name}")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return index_runs(csv.DictReader(stream, strict=True))
 
 
 def make_dynamic_rows(batch, version, verified_summary=None):
@@ -55,22 +68,28 @@ def make_dynamic_rows(batch, version, verified_summary=None):
             yield dynamic_row(run, observed, batch, version)
         return
 
-    with verified_summary.open(encoding="utf-8-sig", newline="") as stream:
-        verified = index_runs(csv.DictReader(stream, strict=True))
+    batch_id = batch["batch_id"]
+    verified = read_verified_summary(verified_summary, batch_id)
+    trace = f"{batch_id}/batch-procmon.PML"
+    trace_csv = f"{batch_id}/batch-procmon.CSV"
+    provenance = batch | {"trace": trace, "trace_csv": trace_csv}
     for row in verified.values():
+        directory = PureWindowsPath(row["run_directory"])
+        if (directory.name != row["run_id"] or directory.parent.name != batch_id
+                or row["trace_path"] != trace or row["csv_path"] != trace_csv):
+            raise ValueError(f"Evidence paths disagree with batch {batch_id}: {row['run_id']}")
         run = row | {"exit_code": row["runner_exit_code"], "marker_created": row["runner_marker_created"]}
         observed = row | {"event_count": row["event_count_pid"]}
-        provenance = batch | {"trace": row["trace_path"], "trace_csv": row["csv_path"]}
         yield dynamic_row(run, observed, provenance, version)
 
 
 def dynamic_row(run, observed, batch, version):
-    boolean = {"true": "true", "false": "false"}[run["marker_created"].casefold()]
+    boolean = run["marker_created"].casefold()
     return {
         "schema_version": version, "batch_id": batch["batch_id"],
         "run_id": run["run_id"], "sample_id": run["sample_id"], "sha256": run["sha256"],
         "pid": observed["pid"], "start_time": run["start_time"], "end_time": run["end_time"],
-        "exit_code": run["exit_code"], "marker_created": boolean,
+        "exit_code": run["exit_code"], "marker_created": boolean, "run_status": run["run_status"],
         "event_count": observed["event_count"], "marker_write_events": observed["marker_write_events"],
         "collector_status": observed["collector_status"], "telemetry_source": "procmon",
         "api_resolution_status": "not_measured", "indirect_call_status": "not_measured",
@@ -118,6 +137,11 @@ def debug_row(sample_id, pid, ref, session, data, version):
     timestamp_commit = session.get("timestamp_commit", ref["commit"])
     timestamp_path = session.get("timestamp_path", path)
     git_file(timestamp_commit, timestamp_path)
+    process_created = session.get("process_created_utc", "missing")
+    process_commit = session.get("process_metadata_commit", "missing")
+    process_path = session.get("process_metadata_path", "missing")
+    if process_created != "missing":
+        git_file(process_commit, process_path)
     return {
         "schema_version": version, "telemetry_source": "x64dbg", "sample_id": sample_id,
         "run_id": ref["run_id"], "debug_pid": pid, "observed_at": session["observed_at"],
@@ -130,6 +154,8 @@ def debug_row(sample_id, pid, ref, session, data, version):
         "indirect_call_status": status, "source_commit": ref["commit"],
         "evidence_path": path, "observation_path": observation, "call_evidence_path": call,
         "timestamp_commit": timestamp_commit, "timestamp_path": timestamp_path,
+        "process_created_utc": process_created, "process_metadata_commit": process_commit,
+        "process_metadata_path": process_path,
     }
 
 
@@ -181,17 +207,22 @@ def main():
         parser.error("--verified-summary requires --build-id and --batch-id")
     if args.verified_summary and args.output_dir.resolve() == HERE:
         parser.error("Set --output-dir to the new batch directory for a new capture")
-    inputs = read_json("source-references.json")
     schema = read_json("dynamic-features-schema.json")
     version = schema["schema_version"]
-    batch = inputs["batch"]
     if args.verified_summary:
+        if any(path.name.casefold() == "debug-reference.csv" for path in args.output_dir.iterdir()):
+            parser.error("The batch output directory already contains a debug reference. Choose a separate output directory.")
         batch = {"batch_id": args.batch_id, "build_id": args.build_id, "build_commit": args.build_commit,
                  "commit": "missing", "summary": f"{args.batch_id}/{args.verified_summary.name}"}
-    exports = (
-        ("dynamic-features.csv", make_dynamic_rows(batch, version, args.verified_summary), "dynamic_features"),
-        ("debug-reference.csv", make_debug_rows(inputs["debug"], version), "debug_reference"),
-    )
+        exports = [
+            ("dynamic-features.csv", make_dynamic_rows(batch, version, args.verified_summary), "dynamic_features")
+        ]
+    else:
+        inputs = read_json("source-references.json")
+        exports = [
+            ("dynamic-features.csv", make_dynamic_rows(inputs["batch"], version), "dynamic_features"),
+            ("debug-reference.csv", make_debug_rows(inputs["debug"], version), "debug_reference"),
+        ]
     rendered = {filename: render_csv(rows, schema[key]) for filename, rows, key in exports}
     for filename, content in rendered.items():
         path = args.output_dir / filename

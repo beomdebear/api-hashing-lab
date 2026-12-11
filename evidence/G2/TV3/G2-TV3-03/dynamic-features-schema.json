@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0-draft",
+  "schema_version": "0.2.0-draft",
   "approval_status": "needs_reviewer",
   "status_meanings": {
     "missing": "Expected record or field was unavailable.",
@@ -11,7 +11,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "0.1.0-draft"
+        "0.2.0-draft"
       ]
     },
     "batch_id": {
@@ -41,10 +41,22 @@
       "format": "date-time"
     },
     "exit_code": {
-      "type": "integer"
+      "type": "integer",
+      "null_token": "missing"
     },
     "marker_created": {
-      "type": "boolean"
+      "type": "boolean",
+      "null_token": "missing"
+    },
+    "run_status": {
+      "type": "string",
+      "enum": [
+        "exit_zero",
+        "exit_nonzero",
+        "launch_error",
+        "timeout",
+        "runner_error"
+      ]
     },
     "event_count": {
       "type": "integer",
@@ -119,7 +131,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "0.1.0-draft"
+        "0.2.0-draft"
       ]
     },
     "telemetry_source": {
@@ -139,13 +151,13 @@
       "minimum": 1
     },
     "observed_at": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
     },
     "time_kind": {
       "type": "string",
       "enum": [
-        "screen_clock_minute",
-        "process_creation_metadata"
+        "screen_clock_minute"
       ]
     },
     "binary_sha256_vm": {
@@ -216,9 +228,23 @@
       "type": "string"
     },
     "timestamp_commit": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
     },
     "timestamp_path": {
+      "type": "string"
+    },
+    "process_created_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,7})?Z$",
+      "null_token": "missing"
+    },
+    "process_metadata_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|missing)$"
+    },
+    "process_metadata_path": {
       "type": "string"
     }
   }

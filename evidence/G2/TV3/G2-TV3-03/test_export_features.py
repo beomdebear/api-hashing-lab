@@ -56,6 +56,57 @@ class FeatureExportTests(unittest.TestCase):
         self.assertEqual(separate["indirect_call_status"], "true")
         self.assertTrue(all(row["binary_sha256_vm"] == "not_verified" for row in rows))
         self.assertTrue(all(row["run_id"] == "missing" for row in rows))
+        p1 = indexed["P1", "8356", "CreateFileW"]
+        self.assertEqual(p1["observed_at"], "2026-12-06T04:16")
+        self.assertEqual(p1["time_kind"], "screen_clock_minute")
+        self.assertTrue(p1["timestamp_path"].endswith("/P1_GetProcAddress_CreateFileW.png"))
+        self.assertEqual(p1["process_created_utc"], "2026-12-06T12:10:44.7649092Z")
+        self.assertEqual(p1["process_metadata_commit"], "4da9605eaf6add9a73f25f6de4d1e3d6da905e4a")
+        self.assertTrue(p1["process_metadata_path"].endswith("/batch-procmon.PML"))
+
+    def test_batch_export_never_writes_historical_debug(self):
+        script = [sys.executable, "-B", str(HERE / "export_features.py")]
+        row = {
+            "run_id": "p1-fixture", "sample_id": "P1", "sha256": "A" * 64, "pid": "missing",
+            "start_time": "2026-12-06T05:00:15.1000000-08:00", "end_time": "2026-12-06T05:00:17.0000000-08:00",
+            "runner_exit_code": "missing", "runner_marker_created": "missing", "run_status": "launch_error",
+            "event_count_pid": "missing", "marker_write_events": "missing", "collector_status": "incomplete",
+            "run_directory": "C:/runs/batch-fixture/p1-fixture",
+            "trace_path": "batch-fixture/batch-procmon.PML", "csv_path": "batch-fixture/batch-procmon.CSV",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            batch = Path(tmp) / "batch-fixture"
+            batch.mkdir()
+            summary = batch / "verified-run-summary.csv"
+            with summary.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=row)
+                writer.writeheader()
+                writer.writerow(row)
+            (batch / "batch-procmon.PML").touch()
+            (batch / "batch-procmon.csv").touch()
+            args = [*script, "--verified-summary", str(summary), "--batch-id", batch.name,
+                    "--build-id", "fixture", "--output-dir", str(batch)]
+            bad_case = subprocess.run(args, capture_output=True, text=True)
+            self.assertNotEqual(bad_case.returncode, 0)
+            self.assertIn("exact filename: batch-procmon.CSV", bad_case.stderr)
+            (batch / "batch-procmon.csv").unlink()
+            (batch / "batch-procmon.CSV").touch()
+            subprocess.run(args, check=True)
+            subprocess.run([*args, "--check"], check=True)
+            debug = batch / "debug-reference.csv"
+            self.assertFalse(debug.exists())
+            exported, = csv_rows(batch / "dynamic-features.csv")
+            self.assertEqual(exported["telemetry_source"], "procmon")
+            self.assertEqual(exported["run_status"], "launch_error")
+            self.assertEqual(exported["exit_code"], "missing")
+            self.assertEqual(exported["collector_status"], "incomplete")
+            self.assertEqual(exported["source_path"], f"{batch.name}/{summary.name}")
+            self.assertEqual(exported["indirect_call_status"], "not_measured")
+            debug.write_bytes(b"previously exported history")
+            stale = subprocess.run(args, capture_output=True, text=True)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("already contains a debug reference", stale.stderr)
+            self.assertEqual(debug.read_bytes(), b"previously exported history")
 
     def test_deterministic_utf8_export(self):
         script = [sys.executable, "-B", str(HERE / "export_features.py")]

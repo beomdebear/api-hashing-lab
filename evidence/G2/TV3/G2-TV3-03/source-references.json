@@ -53,15 +53,18 @@
       "evidence_dir": "evidence/G1/TV3/G1-TV3-03/",
       "sessions": {
         "8356": {
-          "observed_at": "2026-12-06T12:10:44.7649092Z",
-          "time_kind": "process_creation_metadata",
-          "timestamp_commit": "4da9605eaf6add9a73f25f6de4d1e3d6da905e4a",
-          "timestamp_path": "evidence/G2/TV3/G2-TV3-02/batch-procmon.PML",
+          "observed_at": "2026-12-06T04:16",
+          "time_kind": "screen_clock_minute",
+          "timestamp_commit": "54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff",
+          "timestamp_path": "evidence/G1/TV3/G1-TV3-03/P1_GetProcAddress_CreateFileW.png",
           "evidence_path": "P1_kernel32_module_map.png",
           "observations": {
             "CreateFileW": "P1_CreateFileW_return.png"
           },
-          "indirect_call_evidence": "P1_call_target.png"
+          "indirect_call_evidence": "P1_call_target.png",
+          "process_created_utc": "2026-12-06T12:10:44.7649092Z",
+          "process_metadata_commit": "4da9605eaf6add9a73f25f6de4d1e3d6da905e4a",
+          "process_metadata_path": "evidence/G2/TV3/G2-TV3-02/batch-procmon.PML"
         }
       }
     }
