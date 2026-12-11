@@ -2,13 +2,13 @@
 
 ## Git và phạm vi
 
-`tv1` tại `c6c7a7a` trùng `origin/tv1`, là nền cho bản sửa TV1 vì đây là commit TV2 review và các tệp TV1 liên quan cũng có tại `origin/main`. Sau fetch, `origin/main` ở `d55a18e` (PR #9, gồm minh chứng TV3), `origin/dev` ở `d90769d` (PR #3, thiếu 22 commit so với main) và `origin/TV2` ở `4e2fa6a` (biên bản nhóm mới hơn main). Dùng `origin/main` khi đối chiếu minh chứng tích hợp TV3 và `origin/TV2` khi đọc hồ sơ chốt bộ chung. Hai file untracked ban đầu `REVIEW-TV1-PR4-8.md` và `complete_tv1_pr3.ps1` được giữ nguyên.
+Hồ sơ cập nhật trên `tv1` tại `1aadb9d`. Đối chiếu tài liệu TV2 tại `origin/TV2` (`3c87301`) và kết quả review trên PR #11. Hai batch và manifest được kiểm tra từ hiện vật đã lưu.
 
 ## Nhận và kiểm tra gói
 
 TV1 đã nhận ZIP và xác minh tĩnh 13 EXE trên máy hiện tại ngày 08/12/2026. [Báo cáo SHA-256](TV1-COMMON-BINARY-CHECK.md) ghi từng mẫu và đối chiếu với manifest đề xuất ở PR #12. Các bước dưới đây áp dụng khi chuyển gói qua VM và chuẩn bị thực nghiệm.
 
-Batch `20261209-091442-620` đã đạt 27/27 PASS. Hồ sơ môi trường gắn với phiên chạy còn thiếu xác nhận snapshot và cách ly mạng. R9 vẫn `pending`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Batch `20261209-091442-620` và `20261211-203259-830` đều đạt 27/27 PASS. Ảnh 11/12 ghi snapshot và adapter đã ngắt ở preflight. Đã đối chiếu hai ảnh PowerShell đọc lại CSV theo batch/run ID. R9 ở `WAITING_REVIEW`. Còn thiếu đầu ra tuyến mặc định đầy đủ và bằng chứng mạng gắn trực tiếp với lúc chạy. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
 
 1. Nhận `tv2-binaries-20261118-094956.zip` qua kênh nhóm. Theo `origin/TV2:tv2/ban-giao/07-12-2026_08-31.md`, SHA-256 ZIP là `9B3E511707870102A36C5562C5CB185318B1C665B673E382E48593E798F19769`. Đối chiếu với TV2 nếu bản gửi khác. Tính bằng `Get-FileHash -Algorithm SHA256 -LiteralPath $zip`, với `$zip` là đường dẫn gói nhận được.
 2. Chuyển gói và bản manifest đối chiếu vào Windows VM x64. Dùng snapshot sạch, ngắt mạng cho phiên thực nghiệm và giải nén vào thư mục lab mới. Lưu ZIP, `SHA256SUMS.csv`, `build-manifest.csv`, `build-manifest.json`, README và build logs nguyên bản.
@@ -35,13 +35,14 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 
 ## Checklist TV1 cần trực tiếp thực hiện
 
-- [ ] Với VM dùng cho bộ chung, ghi phiên bản hypervisor, Windows edition/version và full build, kiến trúc, ngày chạy, tên snapshot, Windows SDK và phiên bản MSVC hoặc runtime thực tế trong VM. Ghi tách khỏi môi trường build TV2 và môi trường TV3.
+- [x] Ghi Windows 10 Home 64-bit, build cơ sở 19045, ngày chạy, snapshot và runtime hiện diện trong guest. Bản vá Windows đầy đủ và phiên bản VMware cùng phiên còn thiếu.
 - [x] Thu ảnh `winver`, System Information, cấu hình VMware và PowerShell của VM hiện tại. Xem [hồ sơ G1-TV1-01](../evidence/G1/TV1/G1-TV1-01/README.md).
-- [ ] Trước thực nghiệm, chốt snapshot sạch và chụp Snapshot Manager, ngắt adapter và lưu ảnh trạng thái ngắt mạng. Đối chiếu số CPU của guest và hypervisor trong cùng phiên, ghi toolchain/SDK hoặc runtime nếu có. Với môi trường lịch sử, phục hồi ảnh hoặc thông tin gốc nếu còn.
+- [x] Lưu ảnh Snapshot Manager, adapter VMware, trạng thái mạng preflight và CPU/RAM VMware/guest. Hồ sơ R9 ghi phạm vi từng ảnh.
 - [x] Lưu và đối chiếu bản sao nguyên byte của các log lịch sử đã tìm thấy. Xem [phản hồi review](TV1-REVIEW-RESPONSE.md).
-- [ ] Kiểm tra nơi lưu hồ sơ lịch sử khác nếu còn để tìm log strings B1/B2, log exit audit và nguồn/snapshot build lịch sử. Xem [checklist ảnh và môi trường VM](../evidence/G1/TV1/G1-TV1-01/README.md).
-- [x] Đối chiếu 27 lượt, hai build ID và SHA-256 của batch mới. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
-- [ ] Bổ sung ảnh checker, marker hợp lệ và thư mục E1/E2 vắng marker, gắn với run ID.
+- [x] Ghi giới hạn R8 theo TV2. Strings B1/B2, source commit và log exit audit lịch sử vẫn `missing`. Xem [checklist ảnh và môi trường VM](../evidence/G1/TV1/G1-TV1-01/README.md).
+- [x] Đối chiếu 27 lượt mỗi batch, hai build ID và SHA-256 của bộ chung. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+- [x] Đối chiếu hai ảnh đọc lại CSV theo batch và đủ 27 run ID.
+- [ ] Tìm đầu ra đầy đủ về tuyến mặc định, bản ghi mạng gắn trực tiếp với thời điểm chạy và transcript console thực nghiệm nếu còn lưu.
 - [ ] Đối chiếu audit collision trên DLL thật của VM khi có tool audit phù hợp và hồ sơ riêng. Ghi DLL/Windows build, exit của audit và phạm vi ba hash mục tiêu. Không đưa audit vào dữ liệu chấm detector.
 - [ ] Gửi kết quả đã có và lỗi phát hiện cho TV2, TV3 và TV4 kèm ID chung và SHA-256. Cập nhật checklist sau khi có minh chứng.
 
@@ -49,7 +50,7 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 
 | Thành viên | Cần cung cấp hoặc xử lý |
 |---|---|
-| TV2 | ZIP và manifest đã nhận và đối chiếu. Snapshot/diff còn cần nếu phải tái lập đầy đủ cây build. Cung cấp static features theo cùng SHA-256 cho TV4. |
+| TV2 | Xem xét hồ sơ R9 và giới hạn về bằng chứng mạng. Bàn giao static features cùng SHA-256 cho TV4. Snapshot/diff cây build chỉ cần khi tái lập đầy đủ build. |
 | TV3 | Runtime trên đúng bộ chung và hồ sơ VM, module base EXE, trace, dynamic features và tình trạng collector. Cung cấp tin xác nhận gốc cho hồ sơ nhóm nếu còn. |
 | TV4 | [PR #12](https://github.com/beomdebear/api-hashing-lab/pull/12) còn mở. 13 SHA-256 trong manifest đề xuất đã khớp ZIP. Chờ TV4 công bố manifest, nhãn và split chính thức và tích hợp D1/evaluator. |
 
@@ -57,11 +58,11 @@ Checker chạy E2 với đối số mặc định, kiểm từng SHA-256 trướ
 
 | Hạng mục | Minh chứng còn thiếu |
 |---|---|
-| G1-TV1-01 | Hồ sơ snapshot, cách ly mạng, CPU guest/hypervisor và runtime hoặc toolchain cùng phiên. |
-| G1-TV1-02 | Ảnh marker cùng run ID, strings và source commit lịch sử theo R8. |
+| G1-TV1-01 | Đầu ra mạng đầy đủ và bằng chứng gắn trực tiếp với lúc chạy. Chờ TV2 review R9. |
+| G1-TV1-02 | Có ảnh bảng cờ marker theo run và marker gốc. Chưa có ảnh mở nội dung marker. Strings và commit lịch sử giữ `missing` theo R8. |
 | G1-TV1-03 | Exit tiến trình audit gốc và hồ sơ kiểm tra đường lỗi. |
 | G2-TV1-01 | Log chạy audit FNV-1a/CRC32 và phạm vi DLL/Windows build. |
 | G2-TV1-02 | Ảnh thực nghiệm và trace nếu trình bày quan sát thứ tự resolve P5. |
 | G2-TV1-03 | Audit collision, kiểm tra không ghi đè riêng và ký nhận bàn giao. |
 
-Biên bản preflight ghi điều kiện Ethernet và tuyến mặc định IPv4 của lần kiểm tra trước batch. Hồ sơ batch hiện có xác nhận kết quả checker. TV2 vẫn cần review R8/R9. [Biên bản preflight](../evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md)
+TV2 đã đồng ý đóng R8 với giới hạn. Ghi kết quả R9 theo quyết định review khi có. [Phản hồi R1–R15](TV1-REVIEW-RESPONSE.md) · [Preflight batch 09/12](../evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md)

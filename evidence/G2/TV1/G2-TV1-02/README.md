@@ -1,6 +1,6 @@
 # Minh chứng G2-TV1-02
 
-**IN_PROGRESS.** Đã xác minh tĩnh P4/P5/E1/E2 ở build chung `20261118-094956`, sub-build `20261118-094958-476`, nguồn TV1 `0620b59`. Cả bốn mẫu đạt 3/3 PASS mỗi mẫu. [SHA-256 và provenance](../../../../docs/TV1-COMMON-BINARY-CHECK.md)
+**IN_PROGRESS.** Đã xác minh tĩnh P4/P5/E1/E2 ở build chung `20261118-094956`, sub-build `20261118-094958-476`, nguồn TV1 `0620b59`. Cả bốn mẫu đạt 3/3 PASS mỗi mẫu trong từng batch. [SHA-256 và provenance](../../../../docs/TV1-COMMON-BINARY-CHECK.md)
 
 | Mẫu | Biến thể | Exit dự kiến và thực tế | Marker thực tế |
 |---|---|---:|---|
@@ -13,4 +13,4 @@ TV2 ghi C4702 trong build log E1. Đây là cảnh báo biên dịch. Còn thi�
 
 ## Kết quả bộ chung
 
-Batch `20261209-091442-620` có 12/12 PASS cho P4/P5/E1/E2. P4/P5 có exit 0 và marker đúng. E1 exit 10, E2 exit 20, cả hai vắng marker ở mọi lượt. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Hai batch `20261209-091442-620` và `20261211-203259-830` đều có 12/12 PASS cho P4/P5/E1/E2. P4/P5 có exit 0 và marker đúng. E1 exit 10, E2 exit 20, cả hai vắng marker ở mọi lượt. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

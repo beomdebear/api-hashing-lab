@@ -1,6 +1,6 @@
 # Minh chứng G1-TV1-02 - B1/B2
 
-**Trạng thái:** B1 và B2 đạt **3/3 PASS mỗi mẫu** trên bộ chung. Hồ sơ nghiệm thu đang hoàn thiện. Chưa có independent dynamic API trace.
+**Trạng thái:** B1 và B2 đạt **3/3 PASS mỗi mẫu trong từng batch** trên bộ chung. Hồ sơ nghiệm thu đang hoàn thiện. Chưa có independent dynamic API trace.
 
 - Người thực hiện: TV1; người review: TV2 (chưa phê duyệt).
 - Mẫu: B1 static imports, B2 dynamic name via GetProcAddress.
@@ -40,8 +40,8 @@ Binary và log lịch sử tại các đường dẫn này đã được đối 
 
 ## Đối chiếu bộ chung
 
-Hai run trên đây là lịch sử. B1/B2 bộ chung đã khớp SHA-256 và build con `20261118-094958-476` theo [hồ sơ checksum](../../../../docs/TV1-COMMON-BINARY-CHECK.md). TV2 có phân tích imports/strings cho phiên bản riêng của bộ chung. Hai strings log lịch sử và source commit lịch sử vẫn thiếu theo [R8](../../../../docs/TV1-REVIEW-RESPONSE.md). Còn thiếu ảnh marker gắn với run phục vụ nghiệm thu.
+Hai run trên đây là lịch sử. B1/B2 bộ chung đã khớp SHA-256 và build con `20261118-094958-476` theo [hồ sơ checksum](../../../../docs/TV1-COMMON-BINARY-CHECK.md). TV2 đã đồng ý đóng R8 với giới hạn. Dùng [export strings TV2 cùng SHA-256 bộ chung và input TV1 khớp `0620b59`](../../../../docs/TV1-REVIEW-RESPONSE.md#strings-tv2-dùng-cho-bộ-chung-trong-r8). Strings B1/B2, commit build và log exit audit lịch sử vẫn `missing` theo [R8](../../../../docs/TV1-REVIEW-RESPONSE.md). Ảnh bảng CSV cho thấy cờ marker theo run ID B1/B2 và tệp marker gốc sẵn có. Ảnh mở nội dung marker vẫn chưa có. [Ảnh chi tiết 11/12](../G1-TV1-01/r9/20261211/publication-redacted/09-correctness-details.png)
 
 ## Kết quả bộ chung
 
-Batch `20261209-091442-620` ghi B1 và B2 mỗi mẫu 3/3 PASS, exit 0 và marker đúng ở cả sáu lượt. R8 vẫn `pending`. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Hai batch `20261209-091442-620` và `20261211-203259-830` đều ghi B1 và B2 mỗi mẫu 3/3 PASS, exit 0 và marker đúng ở cả sáu lượt mỗi batch. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

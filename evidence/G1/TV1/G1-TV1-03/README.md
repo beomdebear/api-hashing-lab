@@ -1,6 +1,6 @@
 # Minh chứng G1-TV1-03 - P1 DJB2
 
-**Trạng thái:** P1 lịch sử có một run correctness PASS. CSV audit DJB2 xác nhận ba dòng kiểm tra. P1 đạt **3/3 PASS** trên bộ chung. Hồ sơ nghiệm thu đang hoàn thiện và trace API cùng SHA-256 còn thiếu.
+**Trạng thái:** P1 lịch sử có một run correctness PASS. CSV audit DJB2 xác nhận ba dòng kiểm tra. P1 đạt **3/3 PASS mỗi batch** trên bộ chung. Hồ sơ nghiệm thu đang hoàn thiện và trace API cùng SHA-256 còn thiếu.
 
 - Người thực hiện: TV1; reviewer: TV2 (chưa phê duyệt), TV3 nhận mẫu để thu runtime trace.
 - Source: `samples/api_hashing/P1_djb2/main.c`, `samples/common/tv1_hash.h`, `tv1_resolver.h`, `tv1_program.h`.
@@ -44,4 +44,4 @@ P1 bộ chung có SHA-256 `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2
 
 ## Kết quả bộ chung
 
-Batch `20261209-091442-620` ghi P1 3/3 PASS, exit 0 và marker đúng. Còn thiếu log exit tiến trình audit lịch sử và hồ sơ kiểm tra đường lỗi. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Hai batch `20261209-091442-620` và `20261211-203259-830` đều ghi P1 3/3 PASS, exit 0 và marker đúng. Còn thiếu log exit tiến trình audit lịch sử và hồ sơ kiểm tra đường lỗi. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
