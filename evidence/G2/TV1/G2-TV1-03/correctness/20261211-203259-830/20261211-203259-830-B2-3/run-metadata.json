@@ -1,0 +1,16 @@
+﻿{
+    "run_id":  "20261211-203259-830-B2-3",
+    "sample_id":  "B2",
+    "sha256":  "4332381DAC1948769C6A4D7BD02800A09302678907044FDF7A211DA1DA9446CE",
+    "pid":  3452,
+    "started_utc":  "2026-12-11T13:33:00.3143726Z",
+    "finished_utc":  "2026-12-11T13:33:00.3299310Z",
+    "exit_code":  0,
+    "expected_exit":  0,
+    "timeout":  false,
+    "marker_exists":  true,
+    "marker_content_ok":  true,
+    "correctness_pass":  true,
+    "collector_status":  "not_collected",
+    "build_id":  "20261118-094958-476"
+}

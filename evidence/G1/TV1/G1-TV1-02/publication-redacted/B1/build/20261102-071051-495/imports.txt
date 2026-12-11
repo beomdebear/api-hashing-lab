@@ -1,0 +1,106 @@
+Microsoft (R) COFF/PE Dumper Version 14.51.36260.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file [redacted-local-executable-path]
+
+File Type: EXECUTABLE IMAGE
+
+  Section contains the following imports:
+
+    KERNEL32.dll
+             140002000 Import Address Table
+             1400027D0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          EB CreateFileW
+                         665 WriteFile
+                          A2 CloseHandle
+                         292 GetLastError
+                         486 QueryPerformanceCounter
+                         247 GetCurrentProcessId
+                         24B GetCurrentThreadId
+                         31F GetSystemTimeAsFileTime
+                         39F InitializeSListHead
+                         5BD SetUnhandledExceptionFilter
+                         2AA GetModuleHandleW
+
+    VCRUNTIME140.dll
+             140002060 Import Address Table
+             140002830 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           8 __C_specific_handler
+                          1B __current_exception
+                          1C __current_exception_context
+                          3C memcpy
+
+    api-ms-win-crt-stdio-l1-1-0.dll
+             140002150 Import Address Table
+             140002920 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           1 __p__commode
+                          54 _set_fmode
+                           3 __stdio_common_vfprintf
+                           0 __acrt_iob_func
+
+    api-ms-win-crt-runtime-l1-1-0.dll
+             1400020B8 Import Address Table
+             140002888 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          28 _get_initial_narrow_environment
+                          33 _initialize_narrow_environment
+                          37 _initterm_e
+                          18 _configure_narrow_argv
+                          23 _exit
+                          42 _set_app_type
+                           4 __p___argc
+                           5 __p___argv
+                          16 _cexit
+                          15 _c_exit
+                          36 _initterm
+                          40 _seh_filter_exe
+                          55 exit
+                          3D _register_thread_local_exe_atexit_callback
+                          34 _initialize_onexit_table
+                          3C _register_onexit_function
+                          1E _crt_atexit
+                          67 terminate
+
+    api-ms-win-crt-math-l1-1-0.dll
+             1400020A8 Import Address Table
+             140002878 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           9 __setusermatherr
+
+    api-ms-win-crt-locale-l1-1-0.dll
+             140002098 Import Address Table
+             140002868 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           8 _configthreadlocale
+
+    api-ms-win-crt-heap-l1-1-0.dll
+             140002088 Import Address Table
+             140002858 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          16 _set_new_mode
+
+  Summary
+
+        1000 .data
+        1000 .pdata
+        1000 .rdata
+        1000 .reloc
+        1000 .text
