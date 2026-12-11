@@ -27,4 +27,8 @@ D0 chưa ghi FN trong run test này. Chưa có lỗi PoC hoặc collector trên 
 
 ## Kết quả thực nghiệm
 
-Batch `20261209-091442-620` có 27/27 PASS, 0 FAIL, 0 timeout và 0 lỗi runner ghi nhận. Cả 27 lượt có stderr rỗng và collector `not_collected`. Trạng thái collector phản ánh phạm vi thu dữ liệu. Chờ TV3 cung cấp trace cùng SHA-256 và TV4 cung cấp kết quả D1 để đối chiếu detection. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Hai batch `20261209-091442-620` và `20261211-203259-830` đều có 27/27 PASS, 0 FAIL, 0 timeout và 0 lỗi runner ghi nhận. Cả hai batch có stderr rỗng ở mọi lượt và collector `not_collected`. Trạng thái collector phản ánh phạm vi thu dữ liệu. Chờ TV3 cung cấp trace cùng SHA-256 và TV4 cung cấp kết quả D1 để đối chiếu detection. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+
+## Đối chiếu static checklist
+
+Đã đối chiếu 12 dấu hiệu với nguồn TV2 và xác minh SHA-256 mẫu liên quan. [Bảng đối chiếu, phạm vi và giới hạn](STATIC-CHECKLIST-REVIEW.md)

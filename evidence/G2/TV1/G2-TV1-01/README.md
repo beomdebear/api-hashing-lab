@@ -6,4 +6,4 @@ Audit DJB2 thuộc hồ sơ G1 lịch sử. Audit FNV-1a/CRC32 còn chờ minh c
 
 ## Kết quả bộ chung
 
-Batch `20261209-091442-620` ghi P2 và P3 mỗi mẫu **3/3 PASS**, exit 0 và marker đúng. Đã tìm thấy đầu ra build audit FNV-1a/CRC32 lịch sử. Còn thiếu log chạy và phạm vi module/Windows build để nghiệm thu audit. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Hai batch `20261209-091442-620` và `20261211-203259-830` đều ghi P2 và P3 mỗi mẫu **3/3 PASS**, exit 0 và marker đúng. Đã tìm thấy đầu ra build audit FNV-1a/CRC32 lịch sử. Còn thiếu log chạy và phạm vi module/Windows build để nghiệm thu audit. [Báo cáo correctness TV1](../../../../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

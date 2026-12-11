@@ -21,7 +21,7 @@ Có 9 mẫu: B1, B2, P1, P2, P3, P4, P5, E1, E2. B3–B6 thuộc phần phối h
 - Đã tìm thấy log dumpbin imports B1/B2, build log và run log cục bộ. Xem [phản hồi review](docs/TV1-REVIEW-RESPONSE.md) để biết đường dẫn và phần minh chứng còn thiếu.
 - `collector_status=not_collected`: **chưa có dynamic API trace độc lập**, TV3 sẽ thực hiện.
 - Binaries/manifest/log/marker gốc ở `artifacts/` (Git ignore); TV1 cần xác nhận còn file trên VM và đối chiếu nguồn commit tại thời điểm build.
-- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đã nhận gói và [xác minh SHA-256](docs/TV1-COMMON-BINARY-CHECK.md). Correctness bộ chung đã đạt 27/27 PASS.
+- Theo phương án A ngày 07/12/2026, nhóm dùng build TV2 `20261118-094956`. TV1 đã nhận gói và [xác minh SHA-256](docs/TV1-COMMON-BINARY-CHECK.md). Cả hai batch correctness trên bộ chung đều đạt 27/27 PASS.
 
 Đây là bộ mã hỗ trợ triển khai. Minh chứng phải là kết quả bạn thực sự chạy; không dùng tài liệu này
 để thay thế ảnh, log hay kết quả đánh giá. Không tắt phần mềm bảo mật để ép mẫu chạy. Nếu bị chặn,
@@ -46,8 +46,8 @@ Việc dùng header chứa code giúp bộ mẫu ban đầu dễ build từ mộ
 
 ## Theo dõi nghiệm thu
 
-[Tracker TV1](docs/TV1-TASK-TRACKER.md) tổng hợp chín nhiệm vụ và tiêu chí review. Correctness bộ chung đạt **27/27 PASS** trên batch Windows VM `20261209-091442-620`. Telemetry TV3 có sẵn trên SHA-256 khác. R8 còn thiếu ba mục lịch sử, R9 chưa nghiệm thu. [Đối chiếu bàn giao](docs/TV1-TV3-HANDOFF.md) · [Phản hồi review](docs/TV1-REVIEW-RESPONSE.md)
+[Tracker TV1](docs/TV1-TASK-TRACKER.md) cập nhật chín nhiệm vụ. TV2 đồng ý đóng R8 với giới hạn và xác nhận R14/R15 đã xử lý. R9 chuyển sang `WAITING_REVIEW` sau khi đối chiếu chín ảnh, trong đó có hai ảnh đọc lại CSV. Hồ sơ chờ TV2 xem xét giới hạn về bằng chứng mạng lúc chạy. [Phản hồi R1–R15](docs/TV1-REVIEW-RESPONSE.md) · [Hồ sơ R9](evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md) · [Đối chiếu static checklist](evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md)
 
 ## Correctness trên bộ binary chung
 
-Build chung `20261118-094956`, build con `20261118-094958-476`. Mỗi mẫu đạt 3/3 PASS, 0 timeout và 0 lỗi runner ghi nhận trên toàn batch. E1 exit 10, E2 exit 20, cả hai vắng marker. Collector chưa thu dữ liệu. Hồ sơ môi trường của phiên chạy còn thiếu xác nhận snapshot và cách ly mạng. [Báo cáo correctness](evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Build chung `20261118-094956`, build con `20261118-094958-476`. Hai batch `20261209-091442-620` và `20261211-203259-830` đều đạt **27/27 PASS**, ba lượt mỗi mẫu. E1 exit 10 và E2 exit 20, đều vắng marker. Cả hai batch ghi collector `not_collected`. Telemetry TV3 cùng SHA-256 và kết quả evaluator vẫn chờ bàn giao. [Báo cáo và so sánh hai batch](evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)

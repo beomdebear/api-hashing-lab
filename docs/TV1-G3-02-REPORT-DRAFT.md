@@ -29,7 +29,7 @@ flowchart LR
 | P4 | Đổi seed DJB2. |
 | P5 | Đổi thứ tự tìm địa chỉ, giữ tác vụ ghi marker. |
 
-E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừng khi không tìm thấy tên phù hợp. E2 mặc định dừng trước bước resolve. Hai mẫu vẫn mang nhãn có mã API hashing theo quy ước bộ mẫu. Kỳ vọng mặc định E1 exit 10 và E2 exit 20, cả hai không có marker. Batch bộ chung xác nhận cả sáu lượt E1/E2 khớp mã thoát và trạng thái marker dự kiến.
+E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừng khi không tìm thấy tên phù hợp. E2 mặc định dừng trước bước resolve. Hai mẫu vẫn mang nhãn có mã API hashing theo quy ước bộ mẫu. Kỳ vọng mặc định E1 exit 10 và E2 exit 20, cả hai không có marker. Mỗi batch bộ chung xác nhận cả sáu lượt E1/E2 khớp mã thoát và trạng thái marker dự kiến.
 
 ## Marker, correctness và detector
 
@@ -41,14 +41,15 @@ E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừn
 
 - B1/B2/P1 lịch sử có mỗi mẫu một run PASS trên các SHA-256 riêng. Log imports B1/B2 và CSV audit DJB2 đã có. Log strings lịch sử và transcript ghi exit của tiến trình audit vẫn thiếu. CSV audit chỉ cho biết kết quả từng dòng trên các mục đã kiểm.
 - ZIP và 13 EXE của bộ chung đã khớp SHA-256 với manifest trong gói. Các tệp nguồn TV1 được liệt kê khớp `0620b59`. Cây build có thay đổi chưa commit, nên đối chiếu chỉ bao phủ danh sách input đã ghi.
-- Batch `20261209-091442-620` có 27/27 PASS, 0 FAIL, 0 timeout và 0 lỗi runner ghi nhận. R9 vẫn thiếu hồ sơ snapshot và cách ly mạng của phiên chạy. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+- Hai batch `20261209-091442-620` và `20261211-203259-830` có 27/27 PASS từng batch, 0 FAIL, 0 timeout, 0 lỗi runner ghi nhận. Hai ảnh PowerShell đọc lại CSV khớp batch 11/12 theo run ID và dùng được để trình bày kết quả. R9 ở `WAITING_REVIEW`, còn giới hạn về bằng chứng mạng lúc chạy. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
+- TV2 đồng ý đóng R8 với giới hạn và cung cấp strings B1/B2 cùng SHA-256 bộ chung. Phần lịch sử vẫn ghi `missing` tại các mục chưa tìm được. [Đối chiếu 12 dấu hiệu từ tài liệu TV2](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md)
 
 | Hạng mục | Tình trạng minh chứng |
 |---|---|
-| Correctness bộ chung | 27/27 PASS, ba lượt mỗi mẫu. B1/B2/P1–P5 exit 0 và marker đúng. E1 exit 10, E2 exit 20, cả hai vắng marker. |
+| Correctness bộ chung | 27/27 PASS ở từng batch, ba lượt mỗi mẫu. B1/B2/P1–P5 exit 0 và marker đúng. E1 exit 10, E2 exit 20, cả hai vắng marker. |
 | Runtime/module map | — Chờ TV3 cung cấp trace và collector status trên cùng SHA-256. |
 | D1 và số liệu đánh giá | — Chờ TV4 xác nhận manifest/split, prediction và kết quả evaluator. |
-| Ảnh và video demo | — Chờ hình từ phiên demo thật, kèm đúng build và run ID. |
+| Ảnh và video demo | — Có ảnh bảng correctness từ CSV. Chờ ảnh và video phiên demo thật, kèm đúng build và run ID. |
 
 ## Kịch bản demo
 
@@ -78,4 +79,4 @@ Luồng diễn giải: **B1** import có sẵn → ghi marker. **B2** tìm theo 
 
 ## Kết quả correctness và trạng thái demo
 
-Tỷ lệ PASS là **100% (27/27)**. Cả 27 lượt ghi `collector_status=not_collected`. Kết quả D1, ảnh và video demo vẫn chờ minh chứng. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Tỷ lệ PASS từng batch là **100% (27/27)**. Mọi lượt trong hai batch ghi `collector_status=not_collected`. Kết quả D1, ảnh và video demo vẫn chờ minh chứng. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
