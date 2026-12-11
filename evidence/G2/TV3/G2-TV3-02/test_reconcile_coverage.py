@@ -55,6 +55,31 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(wrong_exit["collector_reason"], "exit_conflict")
         self.assertEqual(wrong_exit["collector_status"], "analysis_failed")
 
+    def test_launch_error_and_timeout_keep_exit_provenance_separate(self):
+        directory = PureWindowsPath("C:/runs/one")
+        failed = {"run_status": "launch_error", "pid": "missing", "exit_code": "missing"}
+        result = reconcile_run(failed, directory, [], {})
+        self.assertEqual(result, {"collector_status": "incomplete", "collector_reason": "runner_launch_error"})
+
+        timeout = {"sample_id": "B1", "pid": "42", "exit_code": "missing", "run_status": "timeout",
+                   "start_time": "2026-12-06T05:00:15.1000000-08:00",
+                   "end_time": "2026-12-06T05:00:17.0000000-08:00"}
+        start = {"PID": "42", "Operation": "Process Start", "Process Name": "B1.exe",
+                 "Result": "SUCCESS", "Time of Day": "5:00:15.1300000 AM"}
+        end = {"Operation": "Process Exit", "Process Name": "B1.exe", "Result": "SUCCESS",
+               "Detail": "Exit Status: -1, User Time: 0"}
+        starts = [(1, start, '"C:/lab/B1.exe"')]
+        by_pid = {42: [(1, start), (2, end)]}
+        result = reconcile_run(timeout, directory, starts, by_pid)
+        self.assertEqual(result["collector_status"], "incomplete")
+        self.assertEqual(result["collector_reason"], "runner_timeout")
+        self.assertEqual(result["trace_exit_code"], -1)
+        self.assertEqual(result["event_count_lifetime"], 2)
+        self.assertEqual(timeout["exit_code"], "missing")
+        cleanup_failed = reconcile_run(timeout | {"cleanup_status": "failed"}, directory, starts, by_pid)
+        self.assertEqual(cleanup_failed["collector_status"], "analysis_failed")
+        self.assertEqual(reconcile_run(failed, directory, starts, by_pid)["collector_status"], "analysis_failed")
+
     def test_deterministic_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "verified.csv"

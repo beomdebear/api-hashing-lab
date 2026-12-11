@@ -17,14 +17,14 @@ RESULT_FIELDS = (
 )
 
 
-def read_csv(path, required):
+def read_csv(path, required, *, allow_empty=False):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         columns = reader.fieldnames or []
         if not set(required) <= set(columns) or len(columns) != len(set(columns)):
             raise ValueError(f"Unexpected columns in {path}")
         rows = list(reader)
-    if not rows or any(None in row or None in row.values() for row in rows):
+    if (not rows and not allow_empty) or any(None in row or None in row.values() for row in rows):
         raise ValueError(f"Empty or malformed records in {path}")
     return rows
 
@@ -54,7 +54,7 @@ def reconcile(source_dir, trace_prefix=TRACE_PREFIX):
     ))
     trace = read_csv(source_dir / "batch-procmon.CSV", (
         "Time of Day", "Process Name", "PID", "Operation", "Path", "Result", "Detail",
-    ))
+    ), allow_empty=True)
     by_pid = defaultdict(list)
     starts = defaultdict(list)
     for line, event in enumerate(trace, start=1):
@@ -91,6 +91,14 @@ def reconcile(source_dir, trace_prefix=TRACE_PREFIX):
 
 
 def reconcile_run(run, directory, starts, by_pid):
+    run_status = run.get("run_status")
+    interrupted = run_status in {"timeout", "runner_error"}
+    if run.get("cleanup_status") == "failed":
+        return {"collector_status": "analysis_failed", "collector_reason": "runner_cleanup_failed"}
+    if run_status == "launch_error":
+        if starts:
+            return {"collector_status": "analysis_failed", "collector_reason": "unexpected_start_after_launch_error"}
+        return {"collector_status": "incomplete", "collector_reason": "runner_launch_error"}
     if not starts:
         return {"collector_status": "incomplete", "collector_reason": "process_start_unmatched"}
     if len(starts) != 1:
@@ -121,7 +129,8 @@ def reconcile_run(run, directory, starts, by_pid):
     exit_number, end = exits[0]
     status = EXIT_STATUS.match(end["Detail"])
     if (exit_number <= start_number or end["Process Name"].casefold() != expected_image
-            or end["Result"] != "SUCCESS" or status is None or int(status[1]) != int(run["exit_code"])):
+            or end["Result"] != "SUCCESS" or status is None
+            or (not interrupted and int(status[1]) != int(run["exit_code"]))):
         return summary | {"collector_status": "analysis_failed", "collector_reason": "exit_conflict"}
     lifetime = [row for line, row in pid_rows if start_number <= line <= exit_number]
     marker = directory / "marker.txt"
@@ -131,8 +140,9 @@ def reconcile_run(run, directory, starts, by_pid):
         "exit_event_row": exit_number, "trace_exit_code": int(status[1]),
         "event_count_lifetime": len(lifetime),
         "post_exit_event_count": sum(line > exit_number for line, _ in pid_rows),
-        "marker_write_events": marker_writes, "collector_status": "success",
-        "collector_reason": "start_and_exit_verified",
+        "marker_write_events": marker_writes,
+        "collector_status": "incomplete" if interrupted else "success",
+        "collector_reason": f"runner_{run_status}" if interrupted else "start_and_exit_verified",
     }
 
 
