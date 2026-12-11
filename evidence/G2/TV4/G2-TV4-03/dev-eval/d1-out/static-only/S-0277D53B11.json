@@ -1,0 +1,25 @@
+{
+  "schema": "tv4-prediction/1.0",
+  "detector": {
+    "name": "D1",
+    "version": "1.0.0",
+    "config_version": "1.0.0"
+  },
+  "mode": "static-only",
+  "sample_id": "S-0277D53B11",
+  "sha256": "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787",
+  "status": "api_hashing_detected",
+  "binary_verdict": "positive",
+  "reason": "Phát hiện đủ chuỗi quan hệ tĩnh export -> hash -> compare -> select -> resolve -> indirect call.",
+  "evidence": [
+    {
+      "source": "static",
+      "signal": "full_api_hashing_chain",
+      "detail": "{\"export_names_enumerated\": 1.0, \"export_name_to_hash\": 1.0, \"hash_to_compare\": 1.0, \"compare_to_name_selection\": 1.0, \"selection_to_resolve\": 1.0, \"resolve_to_pointer_use\": 1.0}",
+      "ref": "C:\\Users\\dvhn2\\AppData\\Local\\Temp\\tv4-g2-dev-inputs\\static\\S-0277D53B11.json"
+    }
+  ],
+  "aggregation": null,
+  "analysis_ms": 0.02,
+  "generated_at_utc": "2026-12-11T07:28:16.892280+00:00"
+}
