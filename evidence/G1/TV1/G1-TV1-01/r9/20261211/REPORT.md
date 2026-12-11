@@ -1,4 +1,4 @@
-# Báo cáo nghiệm thu R9 — Phiên 11/12/2026
+# Hồ sơ đề nghị nghiệm thu R9 — Phiên 11/12/2026
 
 **R9 và G1-TV1-01: `WAITING_REVIEW`.** Hồ sơ đủ để TV2 xem xét yêu cầu về snapshot, ngắt adapter, ảnh mạng preflight và batch correctness mới. Chín ảnh đã được rà soát, trong đó hai ảnh correctness khớp CSV theo batch/run ID. TV2 quyết định nghiệm thu hoặc chấp thuận giới hạn về bằng chứng mạng lúc chạy. [Review PR #11](https://github.com/beomdebear/api-hashing-lab/pull/11#pullrequestreview-6299323538)
 
@@ -24,7 +24,7 @@ VMware chia 4 lõi thành hai socket ảo, mỗi socket 2 lõi. Windows 10 Home 
 
 ## Liên kết với phiên chạy
 
-Batch `20261211-203259-830` chạy từ 20:32:59.9239236 đến 20:33:01.5178802 UTC+7. Snapshot ghi cùng ngày và build chung. Ảnh mạng có mốc guest trước batch khoảng 6 phút 44 giây. Chuỗi thời gian và thông tin TV1 cung cấp gắn các ảnh với đợt chuẩn bị phiên 11/12. CSV/JSON ghi run ID, SHA-256 và build con `20261118-094958-476`. Metadata checker không thu snapshot, adapter hay tuyến mạng. [Hai batch correctness](../../../../../G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Batch chính đề nghị nghiệm thu `20261211-203259-830` chạy từ 20:32:59.9239236 đến 20:33:01.5178802 UTC+7. Snapshot ghi cùng ngày và build chung. Ảnh mạng có mốc guest trước batch khoảng 6 phút 44 giây. Chuỗi thời gian và thông tin TV1 cung cấp gắn các ảnh với đợt chuẩn bị phiên 11/12. CSV/JSON ghi run ID, SHA-256 và build con `20261118-094958-476`. Metadata checker không thu snapshot, adapter hay tuyến mạng. [Hai batch correctness](../../../../../G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 Ảnh 08–09 là console PowerShell **đọc lại CSV sau phiên**. Trong ảnh 08 có lệnh `Import-Csv`. Ảnh 09 chạy `Format-Table` trên biến `$csv`. Ảnh 09 xác nhận các cờ marker hiển thị theo run ID. Nội dung marker được kiểm từ tệp gốc. Chưa có ảnh hoặc transcript của console khi checker trực tiếp thực thi, hay ảnh mở nội dung từng marker. [CSV 27 lượt](../../../../../G2/TV1/G2-TV1-03/correctness/20261211-203259-830/correctness-summary.csv) · [Metadata B1-1](../../../../../G2/TV1/G2-TV1-03/correctness/20261211-203259-830/20261211-203259-830-B1-1/run-metadata.json) · [Marker B1-1](../../../../../G2/TV1/G2-TV1-03/correctness/20261211-203259-830/20261211-203259-830-B1-1/marker.txt)
 

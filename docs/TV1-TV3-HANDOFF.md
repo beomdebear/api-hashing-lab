@@ -2,7 +2,7 @@
 
 Ngày 07/12/2026, nhóm chốt phương án A dùng nguyên 13 EXE của TV2, build `20261118-094956`. Biên bản `origin/TV2:evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` ghi lựa chọn của TV1 và xác nhận của TV3, TV4 do TV2 báo lại. Tin gốc của TV3 và TV4 còn thiếu.
 
-TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Cả hai batch correctness trên bộ chung đều đạt 27/27 PASS. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) Xem [quy trình VM](TV1-NEXT-STEPS.md).
+TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Batch chính đề nghị nghiệm thu là `20261211-203259-830` (27/27 PASS). Batch `20261209-091442-620` giữ làm đối chiếu lịch sử. Cả hai ghi `collector_status=not_collected`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 | Thành viên | Bàn giao |
 |---|---|
@@ -33,8 +33,4 @@ Mỗi mẫu có một run PASS với `collector_status=not_collected`. SHA-256 c
 
 Ghép bản ghi theo SHA-256 đầy đủ và theo run ID khi cùng phiên thu. Ground truth và split thuộc luồng đánh giá. `role`, `variant` và `group` phục vụ quản lý danh mục. Giữ nguyên detector khi báo cáo kết quả test.
 
-## Sau thực nghiệm 11/12/2026
-
-Hai batch `20261209-091442-620` và `20261211-203259-830` có 27/27 PASS mỗi batch và ghi `collector_status=not_collected` ở mọi lượt. Dùng run ID đúng batch khi trích dẫn kết quả. TV3 cần bàn giao trace và collector status theo SHA-256 bộ chung. TV4 còn chốt manifest, split và evaluator. [Kết quả theo batch](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
-
-R8 đã đóng với giới hạn. Static checklist được đối chiếu theo minh chứng công bố của TV2. R9 ở `WAITING_REVIEW`. Hai ảnh correctness đọc lại CSV đã khớp theo run ID. Ảnh mạng preflight 11/12 chưa xác nhận trực tiếp trạng thái mạng khi checker chạy. [Bảng đối chiếu 12 dấu hiệu](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
+Theo dõi các đầu ra đang chờ và quyết định nghiệm thu R9 tại [tracker TV1](TV1-TASK-TRACKER.md). [Đối chiếu 12 dấu hiệu](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)

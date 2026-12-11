@@ -41,7 +41,7 @@ E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừn
 
 - B1/B2/P1 lịch sử có mỗi mẫu một run PASS trên các SHA-256 riêng. Log imports B1/B2 và CSV audit DJB2 đã có. Log strings lịch sử và transcript ghi exit của tiến trình audit vẫn thiếu. CSV audit chỉ cho biết kết quả từng dòng trên các mục đã kiểm.
 - ZIP và 13 EXE của bộ chung đã khớp SHA-256 với manifest trong gói. Các tệp nguồn TV1 được liệt kê khớp `0620b59`. Cây build có thay đổi chưa commit, nên đối chiếu chỉ bao phủ danh sách input đã ghi.
-- Hai batch `20261209-091442-620` và `20261211-203259-830` có 27/27 PASS từng batch, 0 FAIL, 0 timeout, 0 lỗi runner ghi nhận. Hai ảnh PowerShell đọc lại CSV khớp batch 11/12 theo run ID và dùng được để trình bày kết quả. R9 ở `WAITING_REVIEW`, còn giới hạn về bằng chứng mạng lúc chạy. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
+- Batch `20261211-203259-830` là minh chứng chính cho phần correctness, đạt 27/27 PASS. Batch `20261209-091442-620` cũng đạt 27/27 PASS và dùng để đối chiếu lịch sử. Hai ảnh PowerShell đọc lại CSV của batch chính dùng được để trình bày kết quả. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
 - TV2 đồng ý đóng R8 với giới hạn và cung cấp strings B1/B2 cùng SHA-256 bộ chung. Phần lịch sử vẫn ghi `missing` tại các mục chưa tìm được. [Đối chiếu 12 dấu hiệu từ tài liệu TV2](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md)
 
 | Hạng mục | Tình trạng minh chứng |
@@ -55,7 +55,7 @@ E1 và E2 kiểm tra điều kiện dừng. E1 được thiết kế để dừn
 
 1. Mở bằng mục tiêu và sơ đồ ba cơ chế. Hiện build ID chung và checksum đã xác minh để xác định bộ mẫu.
 2. So sánh B1, B2 rồi P1 theo bảng. Dùng log imports đã công bố của B1/B2 như minh chứng **lịch sử**, ghi đúng build trên hình. Giải thích vì sao cùng một marker vẫn có thể tương ứng ba cơ chế khác nhau.
-3. Trình bày P4 hoặc P5 để minh họa biến thể, rồi E1/E2 để giải thích điều kiện dừng và tiêu chí correctness. Trình bày log batch mới theo thứ tự này. Ảnh và video thử còn cần bổ sung.
+3. Trình bày P4 hoặc P5 để minh họa biến thể, rồi E1/E2 để giải thích điều kiện dừng và tiêu chí correctness. Trình bày log batch chính theo thứ tự này. Còn cần ảnh và video của phiên demo.
 4. Chốt bằng ba câu hỏi độc lập: binary có đúng phiên bản, mẫu có thực hiện đúng kịch bản và detector có dự đoán đúng cơ chế. Bổ sung bảng runtime/D1 khi nhóm có số liệu.
 
 ## Câu hỏi phản biện dự kiến

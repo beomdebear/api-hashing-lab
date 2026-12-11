@@ -1,11 +1,11 @@
-# Báo cáo correctness TV1 — Hai batch trên bộ chung
+# Báo cáo correctness TV1 — Batch đề nghị nghiệm thu 11/12
 
-Build chung `20261118-094956`, build con TV1 `20261118-094958-476`. Hai batch dùng cùng SHA-256 theo từng mẫu. Mỗi batch có ba lượt cho từng mẫu, 0 FAIL, 0 timeout, 0 `runner-error.txt` và 27 stderr rỗng.
+Build chung `20261118-094956`, build con TV1 `20261118-094958-476`. Batch `20261211-203259-830` là minh chứng chính đề nghị nghiệm thu. Batch `20261209-091442-620` được giữ để đối chiếu lịch sử. Hai batch dùng cùng SHA-256 theo từng mẫu. Mỗi batch có ba lượt cho từng mẫu, 0 FAIL, 0 timeout, 0 `runner-error.txt` và 27 stderr rỗng.
 
-| Batch | Ngày và khoảng thời gian UTC | PASS | Marker và collector | CSV / checksum log |
-|---|---|---:|---|---|
-| `20261209-091442-620` | 09/12/2026, 02:14:42.6832835–02:14:44.6833291 | 27/27 | 21 marker đúng, 6 lượt vắng theo kỳ vọng. 27 `not_collected`. | [CSV](correctness/20261209-091442-620/correctness-summary.csv) · [SHA-256](correctness/20261209-091442-620/log-sha256.csv) |
-| `20261211-203259-830` | 11/12/2026, 13:32:59.9239236–13:33:01.5178802 | 27/27 | 21 marker đúng, 6 lượt vắng theo kỳ vọng. 27 `not_collected`. | [CSV](correctness/20261211-203259-830/correctness-summary.csv) · [SHA-256](correctness/20261211-203259-830/log-sha256.csv) |
+| Vai trò | Batch | Ngày và khoảng thời gian UTC | PASS | Marker và collector | CSV / checksum log |
+|---|---|---|---:|---|---|
+| Chính | `20261211-203259-830` | 11/12/2026, 13:32:59.9239236–13:33:01.5178802 | 27/27 | 21 marker đúng, 6 lượt vắng theo kỳ vọng. 27 `not_collected`. | [CSV](correctness/20261211-203259-830/correctness-summary.csv) · [SHA-256](correctness/20261211-203259-830/log-sha256.csv) |
+| Lịch sử | `20261209-091442-620` | 09/12/2026, 02:14:42.6832835–02:14:44.6833291 | 27/27 | 21 marker đúng, 6 lượt vắng theo kỳ vọng. 27 `not_collected`. | [CSV](correctness/20261209-091442-620/correctness-summary.csv) · [SHA-256](correctness/20261209-091442-620/log-sha256.csv) |
 
 ## Kết quả từng mẫu
 
