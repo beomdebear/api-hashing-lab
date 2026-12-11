@@ -1,0 +1,6 @@
+sample_id,source,run_id,pid,thread_id,observed_local_time,time_kind,binary_sha256_vm,exit_code,verification_status,evidence_path,source_commit
+B1,procmon,B1_run_20261122_024826,missing,8596,2026-11-22T02:48:48.3868187,create_file,not_verified,0,observed,evidence/G1/TV3/G1-TV3-02/B1_createfile.png|evidence/G1/TV3/G1-TV3-02/powershell_create_file.png,586e8b4ca0360832874434df52017cd5375c23ad
+B2,procmon,B2_run_20261122_025643,missing,7940,2026-11-22T02:56:55.0439486,create_file,not_verified,0,observed,evidence/G1/TV3/G1-TV3-02/B2_createfile.png|evidence/G1/TV3/G1-TV3-02/powershell_create_file_b2.png,586e8b4ca0360832874434df52017cd5375c23ad
+B2,x64dbg,missing,8560,9052,2026-11-22T03:33,screen_clock_minute,not_verified,missing,observed,evidence/G1/TV3/G1-TV3-02/B2_kernel32_module_map.png,586e8b4ca0360832874434df52017cd5375c23ad
+B2,x64dbg,missing,8088,5856,2026-11-22T03:48,screen_clock_minute,not_verified,missing,observed,evidence/G1/TV3/G1-TV3-02/B2_CreateFileW_indirect_call.png|evidence/G1/TV3/G1-TV3-02/B2_CreateFileW_call_target.png,586e8b4ca0360832874434df52017cd5375c23ad
+B2,report,missing,missing,missing,missing,missing,not_verified,30,not_verified,evidence/G1/TV3/G1-TV3-02/README.md,586e8b4ca0360832874434df52017cd5375c23ad
