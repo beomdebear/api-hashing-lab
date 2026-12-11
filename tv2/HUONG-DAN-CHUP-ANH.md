@@ -12,6 +12,10 @@
 
 > Script chụp ảnh **chưa được chạy thử với giao diện thật**. Mới kiểm tra cú pháp và phần ghép dải chú thích. Có thể cần sửa ở lần chạy đầu.
 
+Bản Word chi tiết từng bước, kèm bảng kiểm cho từng ảnh, bảng xử lý lỗi và cách chụp tay: [HUONG-DAN-CHUP-ANH.docx](HUONG-DAN-CHUP-ANH.docx).
+
+Ngày 07/12/2026 đã sửa `scripts/ghidra/tv2_gui_capture.py`: mỗi ảnh chỉ gắn chú thích `[TV2]` của chính nó rồi xóa sau khi chụp. Bản cũ gắn mọi chú thích của một mẫu cùng lúc, nên ở P1 các địa chỉ `0x1026`, `0x1032`, `0x15B1` sẽ mang chữ của ảnh D0 thay vì của ảnh G1-TV2-03.
+
 ### Các bước, trên máy hiện tại (host), không cần VM
 
 Script chỉ đọc project đã phân tích. Nó không chạy binary mẫu.

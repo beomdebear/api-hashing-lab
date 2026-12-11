@@ -17,6 +17,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 ## Còn thiếu
 
 - Ảnh Ghidra của FP từ GUI.
-- Tin hoặc ảnh gốc của TV4 đồng ý nhãn, split và bảng lỗi (người dùng báo ngày 07/12/2026).
+- TV4 chốt nhãn, split chính thức và bảng lỗi. Bản tuần 1 (`31e2d42`) khớp SHA-256 của 13 mẫu và xếp E1/E2 vào nhóm `diagnostic`.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

@@ -14,7 +14,7 @@ Trạng thái: **Đã kiểm tra, còn thiếu minh chứng nghiệm thu**.
 
 ## Còn thiếu
 
-- TV1 chưa xác nhận danh sách dấu hiệu chung.
+- TV1 đồng ý ở mức cơ chế nguồn ([`docs/TV1-REVIEW-RESPONSE.md`](../../docs/TV1-REVIEW-RESPONSE.md), `1aadb9d`). TV1 đã nhận gói và chạy correctness nhưng chưa xác nhận bộ dấu hiệu trên byte bộ chung.
 
 ## Các bước
 
@@ -23,4 +23,4 @@ Trạng thái: **Đã kiểm tra, còn thiếu minh chứng nghiệm thu**.
 | G1-TV2-01.01 | Vẽ sơ đồ cơ chế | Hoàn thành và đã kiểm chứng | Không |
 | G1-TV2-01.02 | Viết ghi chú PE | Hoàn thành và đã kiểm chứng | Không |
 | G1-TV2-01.03 | Lập static-checklist | Hoàn thành và đã kiểm chứng | Không |
-| G1-TV2-01.04 | Thống nhất dấu hiệu với TV1 | Bị chặn ở phần cụ thể | Xác nhận của TV1 |
+| G1-TV2-01.04 | Thống nhất dấu hiệu với TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Xác nhận bộ dấu hiệu trên byte bộ chung; TV1 mới đối chiếu checksum và chạy correctness |

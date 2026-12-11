@@ -14,7 +14,7 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- Bảng D0/D1 thực đo: D1 chưa có.
+- Bảng D0/D1 thực đo từ TV4. TV4 cần telemetry TV3 khớp SHA-256 bộ chung để ghép với static features.
 - Ảnh chú thích từ GUI Ghidra.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

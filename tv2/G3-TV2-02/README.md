@@ -12,7 +12,7 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 
 ## Còn thiếu
 
-- Bảng D0/D1 thực đo: D1 chưa có.
+- Bảng D0/D1 thực đo từ TV4. TV4 cần telemetry TV3 khớp SHA-256 bộ chung để ghép với static features.
 - Ảnh chú thích từ GUI Ghidra.
 
 ## Các bước

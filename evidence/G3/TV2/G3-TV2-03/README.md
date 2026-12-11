@@ -16,8 +16,8 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- TV1 chưa phản hồi các điểm review.
-- Thành viên TV2 chưa quyết định phê duyệt G1-TV1-02 và G1-TV1-03.
+- Review đã cập nhật theo `1aadb9d`: correctness 27 lượt trên bộ chung khớp; R14, R15 đã sửa; đề xuất đóng R8 với giới hạn và không chấp thuận ngoại lệ R9. Chưa gửi TV1.
+- Thành viên TV2 chưa quyết định về R8, ngoại lệ R9 và phê duyệt G1-TV1-02, G1-TV1-03.
 - Cần chạy lại kiểm tra cuối sau khi có ảnh.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

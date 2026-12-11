@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import json
 import os
 import re
@@ -10,6 +12,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zipfile
 from bisect import bisect_right
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -445,7 +448,24 @@ def find_asm(role, needle):
     return next((line.strip() for line in asm_lines(role) if needle in line.lower()), "")
 
 
-TV1_COMMIT = "c6c7a7a"
+TV1_COMMIT = "1aadb9d"
+TV1_PREV = "e4ded37"
+TV1_HISTORY = {"B1": ("G1-TV1-02", "20261102-071845-521"), "B2": ("G1-TV1-02", "20261103-080051-392"),
+               "P1": ("G1-TV1-03", "20261103-081929-608")}
+TV1_BATCH = "20261209-091442-620"
+TV1_BATCH_DIR = f"evidence/G2/TV1/G2-TV1-03/correctness/{TV1_BATCH}"
+TV1_SUB_BUILD = "20261118-094958-476"
+TV1_ROLES = ("B1", "B2", "P1", "P2", "P3", "P4", "P5", "E1", "E2")
+HANDOFF_ZIP = ROOT / "artifacts" / "handoff" / f"tv2-binaries-{BUILD}.zip"
+
+
+def sha256(raw):
+    return hashlib.sha256(raw).hexdigest().upper()
+
+
+def read_csv(path):
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        return list(csv.DictReader(handle))
 
 
 def pe_timestamp(path):
@@ -516,11 +536,175 @@ def tv1_claims():
     out.append(("Lệnh và đường dẫn trong gói bàn giao TV3", "`docs/TV1-TV3-HANDOFF.md`",
                 "So tham số và bố cục thư mục với `scripts/tv1-build.ps1`, `scripts/tv1-check.ps1`; chưa chạy lệnh", verdict(ok)))
 
+    same_runs = True
+    for sample, (task, run) in TV1_HISTORY.items():
+        folder = base / task / "historical" / sample / "runs" / run
+        meta = json.loads(next(folder.glob(f"*-{sample}-1/run-metadata.json")).read_text(encoding="utf-8-sig"))
+        kept = (folder / "correctness-summary.csv").read_bytes().replace(b"\r\n", b"\n")
+        published = (base / task / f"{sample}-correctness-summary.csv").read_bytes().replace(b"\r\n", b"\n")
+        same_runs = same_runs and meta["sha256"].upper() == claims[sample]["sha256"].upper() and kept == published
+    out.append(("Log build và run lịch sử của B1, B2, P1", "`docs/TV1-REVIEW-RESPONSE.md`",
+                "SHA-256 trong `run-metadata.json` ở `historical/` trùng bản công bố; `correctness-summary.csv` trùng bản đã công bố (bỏ qua CRLF)",
+                verdict(same_runs)))
+
+    redacted = base / "G1-TV1-02/publication-redacted"
+    dump = {s: next((redacted / s / "build").glob("*/imports.txt")).read_text(encoding="utf-8", errors="replace") for s in ("B1", "B2")}
+    listed = {s: {api for api in (*FILE_APIS, "LoadLibraryW", "GetProcAddress") if re.search(rf"\b{api}\b", dump[s])} for s in dump}
+    ok = set(FILE_APIS) <= listed["B1"] and {"LoadLibraryW", "GetProcAddress"} <= listed["B2"] and not set(FILE_APIS) & listed["B2"]
+    for s in ("B1", "B2"):
+        rows_s = read(next((redacted / s / "build").glob("*/build-manifest.csv")))
+        ok = ok and any(r["sample_id"] == s and r["sha256"].upper() == claims[s]["sha256"].upper() for r in rows_s)
+    out.append(("Đã xem imports bằng dumpbin", "`evidence/G1/TV1/G1-TV1-02/README.md`",
+                "`imports.txt` của B1, B2 trong `publication-redacted/` (đã thay đường dẫn): B1 có ba API đích; B2 có LoadLibraryW, GetProcAddress và không có ba API đích. Manifest cùng thư mục có SHA-256 trùng bản công bố",
+                verdict(ok)))
+
+    utf16 = (base / "G1-TV1-03/audit-djb2.csv").read_bytes().decode("utf-16")
+    utf8_raw = (base / "G1-TV1-03/audit-djb2.utf8.csv").read_bytes()
+    ok = not utf8_raw.startswith(b"\xef\xbb\xbf") and utf16.replace("\r\n", "\n") == utf8_raw.decode("utf-8").replace("\r\n", "\n")
+    out.append(("Bản UTF-8 của audit DJB2 khớp bản UTF-16 LE", "`docs/TV1-REVIEW-RESPONSE.md` (R12)",
+                "Giải mã hai tệp và so từng ký tự sau khi đưa CRLF về LF; bản UTF-8 không có BOM", verdict(ok)))
+
     none = "Chưa có minh chứng trong repo"
-    out += [("Đã xem imports bằng dumpbin", "`evidence/G1/TV1/G1-TV1-02/README.md`", "Không có log hoặc ảnh dumpbin", none),
-            ("Audit process exit 0", "`evidence/G1/TV1/G1-TV1-03/README.md`", "Không có log exit code", none),
-            ("Chạy trên Windows 10 x64 VM", "`README-TV1.md:18`", "G1-TV1-01 chưa điền, không có thông tin hệ điều hành", none)]
+    claims_exit = "exit=0" in docs["G1-TV1-03"]
+    out.append(("Audit process exit 0", "`evidence/G1/TV1/G1-TV1-03/README.md`",
+                "Không có log exit code. `docs/TV1-REVIEW-RESPONSE.md` ghi `missing`" + (", nhưng README vẫn ghi exit=0 (R15)" if claims_exit else ""), none))
+    readme_tv1 = (ROOT / "README-TV1.md").read_text(encoding="utf-8-sig")
+    withdrawn = "Windows 10 x64 VM" not in readme_tv1
+    out.append(("Môi trường Windows của các run lịch sử", "`README-TV1.md`",
+                "Câu \"Windows 10 x64 VM\" đã bị bỏ; `evidence/G1/TV1/G1-TV1-01/README.md` ghi môi trường lịch sử là chưa xác minh" if withdrawn else "README vẫn ghi Windows 10 x64 VM",
+                "TV1 ghi `missing`" if withdrawn else none))
+    out.append(("Windows VM hiện tại: Windows 10 Home 22H2, build 19045.6456, x64", "`evidence/G1/TV1/G1-TV1-01/README.md`",
+                "Bốn ảnh nguồn được TV1 giữ cục bộ vì có thông tin nhận diện, không có trong repo", "Chưa kiểm được"))
     return claims, out
+
+
+def tv1_batch(data):
+    """Rechecks TV1's correctness batch on the shared set from TV1's committed files, the TV2 ZIP and the manifests."""
+    def verdict(ok):
+        return "Khớp" if ok else "Không khớp"
+
+    def from_zip(suffix):
+        return list(csv.DictReader(io.StringIO(archive.read(next(n for n in archive.namelist() if n.endswith(suffix))).decode("utf-8-sig"))))
+
+    def same_source(rev, path, want):
+        shown = subprocess.run(["git", "show", f"{rev}:{path}"], cwd=ROOT, capture_output=True)
+        lf = shown.stdout.replace(b"\r\n", b"\n")
+        return shown.returncode == 0 and want.upper() in (sha256(shown.stdout), sha256(lf), sha256(lf.replace(b"\n", b"\r\n")))
+
+    out = []
+    report = "`evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md`"
+    check_doc = (ROOT / "docs/TV1-COMMON-BINARY-CHECK.md").read_text(encoding="utf-8-sig")
+    zip_raw = HANDOFF_ZIP.read_bytes()
+    out.append(("SHA-256 của ZIP bàn giao", "`docs/TV1-COMMON-BINARY-CHECK.md`",
+                f"Tính lại trên ZIP TV2 giữ cục bộ: `{sha256(zip_raw)[:16]}…`", verdict(sha256(zip_raw) in check_doc)))
+
+    archive = zipfile.ZipFile(io.BytesIO(zip_raw))
+    exe = {Path(n).stem: archive.read(n) for n in archive.namelist() if n.lower().endswith(".exe")}
+    sums = {Path(r["path"]).stem: r["sha256"].upper() for r in from_zip("SHA256SUMS.csv")}
+    sub_build = {r["sample_id"]: r["build_id"] for r in from_zip("tv1/build-manifest.csv")}
+    built = {s["build_key"]: s for s in json.loads((ROOT / "evidence/TV2-shared/build" / BUILD / "build-manifest.json").read_text(encoding="utf-8-sig"))["samples"]}
+    tv4 = {r["build_key"]: r for r in read_csv(ROOT / "evaluation/manifest.csv")}
+    pre = {Path(r["path"]).stem: r for r in read_csv(ROOT / "evidence/G2/TV1/G2-TV1-03/checksum-preflight.csv")}
+    doc = {m.group(1): (int(m.group(2)), m.group(3)) for m in re.finditer(r"^\| (\S+) \| `[^`]+` \| (\d+) \| `([0-9A-F]{64})` \|", check_doc, re.M)}
+
+    def binary_ok(key):
+        if not all(key in source for source in (sums, built, tv4, pre, doc, data.manifest)):
+            return False
+        value = sha256(exe[key])
+        local = sha256((ROOT / data.manifest[key]["binary"]).read_bytes())
+        same_sha = value == sums[key] == built[key]["sha256"].upper() == data.manifest[key]["sha256"].upper() == local == tv4[key]["sha256"].upper() \
+            == pre[key]["sha256_expected"].upper() == pre[key]["sha256_actual"].upper() == doc[key][1]
+        return same_sha and len(exe[key]) == built[key]["size"] == doc[key][0] and pre[key]["sub_build_id"] == built[key]["sub_build_id"] == tv4[key]["sub_build_id"]
+    good = sum(binary_ok(k) for k in exe)
+    out.append(("13/13 EXE khớp `SHA256SUMS.csv`, manifest JSON và manifest TV4", "`docs/TV1-COMMON-BINARY-CHECK.md`, `evidence/G2/TV1/G2-TV1-03/checksum-preflight.csv`",
+                f"Tính SHA-256 từng EXE trong ZIP và binary TV2 cục bộ, so với `SHA256SUMS.csv`, `evidence/TV2-shared/build/{BUILD}/build-manifest.json`, `evaluation/manifest.csv` của TV4, bảng và CSV của TV1; so cả kích thước và build con: {good}/{len(exe)} khớp",
+                verdict(good == len(exe) == 13)))
+
+    tv1_inputs, all_inputs = {}, {}
+    for s in built.values():
+        if s["group"] in ("tv1_sample", "tv2_control_proposed"):
+            for path, value in s["inputs"].items():
+                all_inputs[path] = value
+                if s["group"] == "tv1_sample" and not path.startswith("samples/tv2_controls/"):
+                    tv1_inputs[path] = value
+    counts = {rev: sum(same_source(rev, p, v) for p, v in inputs.items())
+              for rev, inputs in (("0620b59", tv1_inputs), ("1befa67", all_inputs), ("dc9887b", all_inputs))}
+    ok = counts["0620b59"] == len(tv1_inputs) == 12 and counts["1befa67"] == counts["dc9887b"] == len(all_inputs) == 17
+    out.append(("Nguồn TV1 khớp `0620b59` (12/12), nguồn bộ chung khớp `1befa67` và `dc9887b` (17/17)", "`docs/TV1-COMMON-BINARY-CHECK.md`",
+                f"SHA-256 của input ghi trong manifest JSON so với nội dung Git, thử LF và CRLF: {counts['0620b59']}/{len(tv1_inputs)}, {counts['1befa67']}/{len(all_inputs)}, {counts['dc9887b']}/{len(all_inputs)}",
+                verdict(ok)))
+
+    base = ROOT / TV1_BATCH_DIR
+    runs = read_csv(base / "correctness-summary.csv")
+    per = Counter(r["sample_id"] for r in runs)
+    ids = {r["run_id"] for r in runs}
+    ok = len(runs) == len(ids) == 27 and all(per[s] == 3 for s in TV1_ROLES) and all(
+        sorted(r["run_id"][len(f"{TV1_BATCH}-{s}-"):] for r in runs if r["sample_id"] == s and r["run_id"].startswith(f"{TV1_BATCH}-{s}-")) == ["1", "2", "3"]
+        for s in TV1_ROLES)
+    out.append(("27 lượt, ba lượt cho mỗi mẫu", report,
+                f"`correctness-summary.csv` có {len(runs)} dòng, {len(ids)} run ID khác nhau, hậu tố 1–3 cho cả chín mẫu", verdict(ok)))
+
+    ok = all(r["sha256"].upper() == sha256(exe[r["sample_id"]]) and r["build_id"] == sub_build.get(r["sample_id"]) == TV1_SUB_BUILD for r in runs)
+    out.append(("SHA-256 và build ID của từng lượt", report,
+                f"Mỗi dòng có SHA-256 bằng EXE tương ứng trong ZIP và `build_id` bằng build con `{TV1_SUB_BUILD}` trong `tv1/build-manifest.csv` của gói", verdict(ok)))
+
+    source = (ROOT / "samples/common/tv1_program.h").read_text(encoding="utf-8")
+    marker = re.search(r'#define TV1_MARKER "(.*)"', source).group(1).encode().decode("unicode_escape").encode("ascii")
+    want_exit = {s: {"E1": 10, "E2": 20}.get(s, 0) for s in TV1_ROLES}
+    marked = absent = 0
+    exits_ok = files_ok = fields_ok = stderr_ok = stdout_ok = True
+    for r in runs:
+        s, folder = r["sample_id"], base / r["run_id"]
+        writes_marker = want_exit[s] == 0
+        exits_ok &= int(r["exit_code"]) == int(r["expected_exit"]) == want_exit[s] and (r["timeout"], r["correctness_pass"], r["collector_status"]) == ("False", "True", "not_collected")
+        files_ok &= {p.name for p in folder.iterdir()} == {"run-metadata.json", "stdout.txt", "stderr.txt"} | ({"marker.txt"} if writes_marker else set())
+        if writes_marker:
+            marked += (folder / "marker.txt").exists() and (folder / "marker.txt").read_bytes() == marker and r["marker_exists"] == r["marker_content_ok"] == "True"
+        else:
+            absent += not (folder / "marker.txt").exists() and r["marker_exists"] == "False"
+        meta = json.loads((folder / "run-metadata.json").read_text(encoding="utf-8-sig"))
+        fields_ok &= set(meta) == set(r) and all(str(meta[k]) == r[k] for k in r)
+        stderr_ok &= (folder / "stderr.txt").read_bytes() == b""
+        text = (folder / "stdout.txt").read_bytes().decode("utf-8").strip()
+        stdout_ok &= (text == "Marker task exit: 0" and "Marker task exit: %d" in source) if writes_marker else (bool(text) and f'"{text}"' in source)
+    expected_marked = sum(want_exit[r["sample_id"]] == 0 for r in runs)
+    out.append(("Exit code, marker và stdout", report,
+                f"B1, B2, P1–P5 exit 0, marker đúng 16 byte của `TV1_MARKER`: {marked}/{expected_marked}. E1 exit 10, E2 exit 20, không có marker: {absent}/{len(runs) - expected_marked}. "
+                f"Stdout trùng thông báo trong `samples/common/tv1_program.h`: {'có' if stdout_ok else 'không'}. Không timeout, không FAIL, collector `not_collected`: {'đúng' if exits_ok else 'sai'}",
+                verdict(exits_ok and stdout_ok and marked == expected_marked == 21 and absent == 6)))
+    out.append(("CSV khớp JSON từng lượt, stderr rỗng, không có tệp lạ", report,
+                f"So {len(runs[0])} trường của mỗi dòng CSV với `run-metadata.json`: {'khớp' if fields_ok else 'lệch'}; stderr rỗng: {'cả 27' if stderr_ok else 'không'}; mỗi thư mục run chỉ có tệp dự kiến: {'đúng' if files_ok else 'sai'}",
+                verdict(fields_ok and stderr_ok and files_ok and len(runs[0]) == 14)))
+
+    logs = read_csv(base / "log-sha256.csv")
+    present = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()} - {"log-sha256.csv"}
+    same = sum(r["path"] in present and sha256((base / r["path"]).read_bytes()) == r["sha256"].upper() for r in logs)
+    out.append(("103 tệp log công bố giữ nguyên byte", report,
+                f"`log-sha256.csv` có {len(logs)} dòng, trùng đúng tập {len(present)} tệp đã commit, {same} SHA-256 khớp. Chỉ kiểm được bản công bố; bản gốc trên máy TV1 không có trong repo",
+                verdict({r["path"] for r in logs} == present and same == len(logs) == 103)))
+
+    def utc(value):
+        return datetime.strptime(value[:26], "%Y-%m-%dT%H:%M:%S.%f").replace(tzinfo=timezone.utc)
+    spans = sorted((utc(r["started_utc"]), utc(r["finished_utc"])) for r in runs)
+    first, last = min(r["started_utc"] for r in runs), max(r["finished_utc"] for r in runs)
+    batch_at = datetime.strptime(TV1_BATCH[:15], "%Y%m%d-%H%M%S").replace(tzinfo=timezone(timedelta(hours=7)))
+    report_text = (ROOT / report.strip("`")).read_text(encoding="utf-8-sig")
+    ok = all(a <= b for a, b in spans) and all(spans[i][1] <= spans[i + 1][0] for i in range(len(spans) - 1)) and batch_at <= spans[0][0] \
+        and first[11:-1] in report_text and last[11:-1] in report_text
+    out.append(("Thời gian batch ghi trong báo cáo", report,
+                f"Lượt đầu bắt đầu {first[11:-1]} UTC, lượt cuối kết thúc {last[11:-1]} UTC ngày {first[:10]}; các lượt nối tiếp, không chồng nhau; batch ID (UTC+7) trước lượt đầu",
+                verdict(ok)))
+
+    preflight = (ROOT / "evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md").read_text(encoding="utf-8-sig")
+    vm_doc = (ROOT / "evidence/G1/TV1/G1-TV1-01/README.md").read_text(encoding="utf-8-sig")
+    online = "Adapter Ethernet hoạt động" in preflight and "tuyến mặc định" in preflight
+    no_snapshot = "Chưa được tạo" in vm_doc
+    out.append(("Môi trường của batch", "`evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md`, `evidence/G1/TV1/G1-TV1-01/README.md`",
+                ("Biên bản preflight ghi adapter Ethernet đang hoạt động và có tuyến mặc định IPv4. " if online else "Biên bản preflight không ghi trạng thái mạng. ")
+                + ("TV1 xác nhận chưa tạo snapshot. " if no_snapshot else "")
+                + "Quy trình của TV1 (`docs/TV1-HUONG-DAN.md`, `docs/TV1-NEXT-STEPS.md` bước 2) yêu cầu snapshot sạch và ngắt mạng khi chạy mẫu",
+                "Không có minh chứng VM cô lập"))
+    return out
 
 
 def tv1_review(data):
@@ -550,69 +734,152 @@ def tv1_review(data):
         ("Không duyệt PEB, không tự tính địa chỉ qua AddressOfFunctions", "`docs/TV1-HUONG-DAN.md` phần giới hạn", f"Truy cập GS trong các hàm đã xuất: {len(peb)}; đọc export +0x1C hoặc +0x24 trong hàm tìm tên: {len(field_reads)}", "Khớp"),
     ]
     claims, claim_rows = tv1_claims()
+    batch_rows = tv1_batch(data)
+    batch_ok = all(r[3] == "Khớp" for r in batch_rows[:-1])
     tv2_sha = {s: data.manifest[s]["sha256"] for s in ("B1", "B2", "P1")}
     stamp = pe_timestamp(ROOT / data.manifest["B1"]["binary"])
-    fixed, partial, still, new = f"Đã sửa ở `{TV1_COMMIT}`", "Sửa một phần", "Còn mở", "Mới"
+    fixed_prev, fixed, fixed_now = "Đã sửa ở `c6c7a7a`", f"Đã sửa ở `{TV1_PREV}`", "Đã sửa ở `cdca089`"
+    partial, new = f"Sửa một phần ở `{TV1_PREV}`", "Mới"
     settled = "Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026"
+    build_doc = json.loads((ROOT / "evidence/TV2-shared/build" / BUILD / "build-manifest.json").read_text(encoding="utf-8-sig"))
+    sub_ids = ", ".join(f"`{x}`" for x in sorted({s["sub_build_id"] for s in build_doc["samples"] if s["group"] == "tv1_sample"}))
+    next_steps = (ROOT / "docs/TV1-NEXT-STEPS.md").read_text(encoding="utf-8-sig")
+    response_doc = (ROOT / "docs/TV1-REVIEW-RESPONSE.md").read_text(encoding="utf-8-sig")
+    readme_02 = (ROOT / "evidence/G1/TV1/G1-TV1-02/README.md").read_text(encoding="utf-8-sig")
+    readme_03 = (ROOT / "evidence/G1/TV1/G1-TV1-03/README.md").read_text(encoding="utf-8-sig")
+    r14_fixed = f"build_id={BUILD}" not in next_steps and f"build_id={TV1_SUB_BUILD}" in next_steps
+    kept = {d: sum(1 for t in ("G1-TV1-02", "G1-TV1-03") for p in (ROOT / "evidence/G1/TV1" / t / d).rglob("*") if p.is_file())
+            for d in ("historical", "publication-redacted")}
+    r15_fixed = ("exit=0" not in readme_03 and "publication-redacted/B1" in readme_02 and "publication-redacted/B2" in readme_02
+                 and f"{kept['historical']} tệp lịch sử nguyên byte" in response_doc and f"{kept['publication-redacted']} bản" in response_doc)
     findings = [
-        ("R1", "Nên sửa", "`samples/common/tv1_resolver.h:8`", "Chú thích nói chỉ chấp nhận system DLL hợp lệ, nhưng mã chỉ kiểm tra cấu trúc PE. Việc dùng kernel32 do nơi gọi quyết định.", "Sửa chú thích thành điều kiện thực tế của tham số.", still),
-        ("R2", "Nên sửa", "`docs/TV1-HUONG-DAN.md:87`", "Câu GetProcAddress nhận TÊN đúng với PoC nhưng chưa đủ với API.", "Ghi: API nhận tên hoặc ordinal; PoC truyền tên đã tìm được.", still),
-        ("R3", "Nên sửa", "`README-TV1.md:15`", "Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit.", "Không cần thêm.", fixed),
-        ("R4", "Nên sửa", "`evidence/G1/TV1/G1-TV1-03/README.md`", "README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả.", "Không cần thêm.", fixed),
+        ("R1", "Nên sửa", "`samples/common/tv1_resolver.h:8`", "Chú thích nói chỉ chấp nhận system DLL hợp lệ, nhưng mã chỉ kiểm tra cấu trúc PE. Việc dùng kernel32 do nơi gọi quyết định.", "Sửa chú thích thành điều kiện thực tế của tham số.", fixed),
+        ("R2", "Nên sửa", "`docs/TV1-HUONG-DAN.md:87`", "Câu GetProcAddress nhận TÊN đúng với PoC nhưng chưa đủ với API.", "Ghi: API nhận tên hoặc ordinal; PoC truyền tên đã tìm được.", fixed),
+        ("R3", "Nên sửa", "`README-TV1.md:15`", "Mục trạng thái từng ghi chưa build bằng MSVC, trong khi `evidence/G1/TV1/` đã có kết quả correctness và audit.", "Không cần thêm.", fixed_prev),
+        ("R4", "Nên sửa", "`evidence/G1/TV1/G1-TV1-03/README.md`", "README từng ghi chưa thực hiện, nhưng cùng thư mục đã có CSV kết quả.", "Không cần thêm.", fixed_prev),
         ("R5", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `{claims['P1']['sha256'][:8]}…`, của TV2 là `{tv2_sha['P1'][:8]}…`. Hai bản không được trộn địa chỉ.", "TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác.", settled),
-        ("R6", "Ghi nhận", "`scripts/tv1-build.ps1:49`", "Trường `build_flags` trong manifest bỏ sót `/utf-8` và `/INCREMENTAL:NO` đang được dùng.", "Ghi đủ cờ để tái lập.", still),
-        ("R7", "Ghi nhận", "`samples/common/tv1_program.h`", f"Với E1, MSVC báo C4702 ({e1_log.count('C4702')} cảnh báo) và vẫn sinh đoạn mã không chạy tới. Công cụ quét tuyến tính sẽ thấy các lời gọi gián tiếp trong đoạn đó.", "Nêu trong báo cáo khi so sánh công cụ.", still),
-        ("R8", "Nên sửa", "`evidence/G1/TV1/G1-TV1-02/README.md`", "Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02.", "Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng.", new),
-        ("R9", "Nên sửa", "`README-TV1.md:18`", "Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64.", "TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động.", new),
+        ("R6", "Ghi nhận", "`scripts/tv1-build.ps1:49`", "Trường `build_flags` trong manifest bỏ sót `/utf-8` và `/INCREMENTAL:NO` đang được dùng.", "Ghi đủ cờ để tái lập.", fixed),
+        ("R7", "Ghi nhận", "`samples/common/tv1_program.h`", f"Với E1, MSVC báo C4702 ({e1_log.count('C4702')} cảnh báo) và vẫn sinh đoạn mã không chạy tới. Công cụ quét tuyến tính sẽ thấy các lời gọi gián tiếp trong đoạn đó.", "Nêu trong báo cáo khi so sánh công cụ.", fixed),
+        ("R8", "Nên sửa", "`evidence/G1/TV1/G1-TV1-02/README.md`", "Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02.", "Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng.",
+         f"{partial}. Phần còn thiếu TV1 ghi `missing`; đề xuất đóng với giới hạn (xem bảng phản hồi)"),
+        ("R9", "Nên sửa", "`README-TV1.md:18`", "Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64.", "TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động.",
+         f"{partial}. Còn mở: batch `{TV1_BATCH}` không có minh chứng snapshot và ngắt mạng"),
         ("R10", "Cần phối hợp", "`docs/TV1-TV3-HANDOFF.md`", f"Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là {stamp}, trùng lúc build `{BUILD}` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`.", "Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới.", settled),
         ("R11", "Cần phối hợp", "`docs/TV1-HUONG-DAN.md:185`", "Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3.", "Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary.", settled),
-        ("R12", "Ghi nhận", "`evidence/G1/TV1/G1-TV1-03/audit-djb2.csv`", "Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi.", "Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng.", new),
-        ("R13", "Ghi nhận", "`README-TV1.md:24`", "Thiếu dòng trống sau danh sách, nên đoạn văn bị nối vào gạch đầu dòng cuối khi hiển thị Markdown.", "Thêm một dòng trống.", new),
+        ("R12", "Ghi nhận", "`evidence/G1/TV1/G1-TV1-03/audit-djb2.csv`", "Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi.", "Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng.", fixed),
+        ("R13", "Ghi nhận", "`README-TV1.md:24`", "Thiếu dòng trống sau danh sách, nên đoạn văn bị nối vào gạch đầu dòng cuối khi hiển thị Markdown.", "Thêm một dòng trống.", fixed),
+        ("R14", "Cần phối hợp", "`docs/TV1-NEXT-STEPS.md`",
+         f"Bước dùng checker yêu cầu `build-manifest.csv` ghi `build_id={BUILD}`. Chín mẫu TV1 trong gói được build qua `scripts/tv1-build.ps1` ở build con {sub_ids}, nên `tv1/build-manifest.csv` của gói ghi ID này và checker sẽ chép nó vào run metadata. Cột `build_flags` của tệp đó vẫn là chuỗi cũ trước bản sửa R6. `build-manifest.json` ghi `sub_build_id` và cờ thực tế của từng mẫu.",
+         f"Chấp nhận {sub_ids} là build con của `{BUILD}`, ghi cả hai ID khi báo kết quả và ghép theo SHA-256. Không sửa manifest trong gói.", fixed_now if r14_fixed else new),
+        ("R15", "Nên sửa", "`evidence/G1/TV1/G1-TV1-03/README.md:18`, `evidence/G1/TV1/G1-TV1-02/README.md:17`, `docs/TV1-REVIEW-RESPONSE.md`",
+         "README G1-TV1-03 vẫn ghi audit exit=0, trong khi phản hồi review ghi mã thoát audit là `missing`. README G1-TV1-02 vẫn ghi log imports cần bổ sung, dù log đã có trong `publication-redacted/`. Phản hồi review ghi đã sao lưu nguyên byte 23 tệp tại `historical/`, nhưng `historical/` có 18 tệp; 5 tệp còn lại là bản đã biên tập trong `publication-redacted/`.",
+         "Sửa ba chỗ cho khớp bảng R8 và trạng thái `missing`.", fixed_now if r15_fixed else new),
     ]
-    tv3_text = (ROOT / "evidence/G1/TV3/README.md").read_text(encoding="utf-8-sig")
-    tv3_sha = dict(zip(("B1", "B2"), re.findall(r"`([0-9A-F]{64})`", tv3_text)))
+    fixed_elsewhere = {"R7": "Ghi giới hạn quét tuyến tính vào `docs/TV1-HUONG-DAN.md`",
+                       "R12": "Thêm `evidence/G1/TV1/G1-TV1-03/audit-djb2.utf8.csv`, giữ nguyên tệp UTF-16 LE",
+                       "R14": f"Checker dùng build con `{TV1_SUB_BUILD}`, hồ sơ batch ghi thêm build cha `{BUILD}` (`docs/TV1-NEXT-STEPS.md`, `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md`)",
+                       "R15": "Sửa README G1-TV1-02, G1-TV1-03 và số tệp trong `docs/TV1-REVIEW-RESPONSE.md`"}
+
+    def how_fixed(f):
+        if f[5] == settled:
+            return f"Quyết định nhóm 07/12/2026, xem `{TEAM_FILE}`"
+        commit = re.search(r"`(\w+)`", f[5]).group(1)
+        return f"{fixed_elsewhere.get(f[0], f'Sửa {f[2]}')} tại `{commit}`"
+
+    gt = {r["sha256"]: r["label"] for r in rows(ROOT / "configs/tv2/ground-truth-provisional.csv")}
+    e_labels = ", ".join(f"{s} {gt.get(data.manifest[s]['sha256'], 'không có')}" for s in ("E1", "E2"))
+    source_diff = subprocess.run(["git", "diff", "--numstat", "0620b59", TV1_COMMIT, "--", "samples/api_hashing", "samples/benign", "samples/common"],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    only_comment = source_diff == ["2", "2", "samples/common/tv1_resolver.h"]
+    strings = {s: f"`evidence/G1/TV2/G1-TV2-02/ghidra-headless/{s}/strings.csv`" for s in ("B1", "B2")}
+    strings_same_sha = all(load(ROOT / f"evidence/G1/TV2/G1-TV2-02/ghidra-headless/{s}/summary.json")["sha256"].upper() == data.manifest[s]["sha256"].upper() for s in ("B1", "B2"))
+    response = [
+        ("R1", "resolved", f"Từ `0620b59` (nguồn của bộ chung) tới `{TV1_COMMIT}`, source mẫu " + ("chỉ đổi hai dòng chú thích trong `samples/common/tv1_resolver.h`. Bộ binary chung vẫn ứng với mã hiện tại" if only_comment else f"đổi {source_diff}"), "Đồng ý" if only_comment else "Cần xem lại"),
+        ("R2", "resolved", "`docs/TV1-HUONG-DAN.md` mục 3 ghi GetProcAddress nhận tên export hoặc ordinal, PoC truyền tên", "Đồng ý"),
+        ("R3, R4", "resolved", "Đã sửa ở `c6c7a7a`. `README-TV1.md` viết lại phần trạng thái theo đúng phạm vi minh chứng", "Đồng ý"),
+        ("R5, R10, R11", "resolved", f"`docs/TV1-TV3-HANDOFF.md` ghi phương án A, giới hạn linker timestamp và bảng trách nhiệm TV1–TV4. TV1 đã nhận gói; ZIP, 13 EXE và 27 lượt chạy khớp (mục \"Correctness trên bộ chung\")", "Đồng ý" if batch_ok else "Cần xem lại"),
+        ("R6", "resolved", "`scripts/tv1-build.ps1` ghi `build_flags` bằng chính danh sách đối số, gồm `/utf-8` và `/INCREMENTAL:NO`. Chỉ áp dụng cho build mới (xem R14)", "Đồng ý"),
+        ("R7", "resolved", "Phần giới hạn của `docs/TV1-HUONG-DAN.md` ghi sáu C4702 của E1 và cách đối chiếu", "Đồng ý"),
+        ("R8", "pending",
+         "TV1 đã tìm lại và ghi `missing` cho ba mục: strings B1/B2 lịch sử, source commit lúc build lịch sử, log exit của tiến trình audit. Các build lịch sử không còn là bộ đánh giá. "
+         f"Với bộ chung, strings B1/B2 có ở {strings['B1']}, {strings['B2']} (cùng SHA-256 bộ chung: {'đúng' if strings_same_sha else 'sai'}), nguồn khớp `0620b59`, build log ở `evidence/TV2-shared/build/{BUILD}/`",
+         "Đóng R8 với giới hạn: giữ ghi `missing` cho phần lịch sử, dùng bằng chứng bộ chung cho G1-TV1-02. Mã thoát audit ghi ở lần audit mới trên DLL của VM (G2-TV1-03)"),
+        ("R9", "pending, xin TV2 chấp thuận ngoại lệ",
+         "`evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md` ghi adapter Ethernet đang hoạt động và có tuyến mặc định IPv4 trước batch. TV1 xác nhận chưa tạo snapshot. "
+         "Quy trình của chính TV1 (`docs/TV1-HUONG-DAN.md` từ `0620b59`, `docs/TV1-NEXT-STEPS.md` bước 2) yêu cầu snapshot sạch và ngắt mạng. Số CPU (VMware 4, guest 2) và toolchain/runtime cùng phiên chưa đối chiếu",
+         "Không chấp thuận ngoại lệ. 27 lượt chạy chỉ mất khoảng 2 giây: tạo snapshot, ngắt adapter, chụp Snapshot Manager và trạng thái mạng, rồi chạy lại với batch ID mới. Nếu vẫn muốn dùng batch hiện tại, cả nhóm quyết định"),
+        ("R12", "resolved", "Nội dung khớp bản UTF-16 LE. Git lưu bản UTF-8 với LF; CRLF chỉ xuất hiện khi checkout trên Windows với `core.autocrlf=true`", "Đồng ý"),
+        ("R13", "resolved", "Đã có dòng trống sau danh sách trạng thái", "Đồng ý"),
+        ("R14", "Không có dòng riêng", f"`docs/TV1-NEXT-STEPS.md` dùng `build_id={TV1_SUB_BUILD}` và giữ build cha trong hồ sơ batch; báo cáo correctness ghi cả hai ID" if r14_fixed else "`docs/TV1-NEXT-STEPS.md` vẫn yêu cầu build cha", "Đồng ý" if r14_fixed else "Chưa sửa"),
+        ("R15", "Không có dòng riêng",
+         f"README G1-TV1-03 bỏ câu exit=0 và ghi log chưa tìm thấy; README G1-TV1-02 trỏ tới log imports; phản hồi ghi {kept['historical']} tệp nguyên byte và {kept['publication-redacted']} bản biên tập, đúng số tệp trong `historical/` và `publication-redacted/`" if r15_fixed else "Còn chỗ chưa sửa",
+         "Đồng ý" if r15_fixed else "Chưa sửa"),
+    ]
+    answers = [
+        ("1. Bộ dấu hiệu có khớp cơ chế PoC không", "Có, ở mức mô tả cơ chế nguồn. TV1 đã đối chiếu checksum bộ chung", "Khớp phần đối chiếu mô tả với binary ở trên. TV1 chưa xác nhận bộ dấu hiệu của `tv2/G1-TV2-01/static-checklist.md` trên byte bộ chung, nên G1-TV2-01.04 còn chờ"),
+        ("2. Binary và commit chốt", f"13 EXE build `{BUILD}`; nguồn khớp `0620b59`, `1befa67`, `dc9887b`", "Khớp gói và báo cáo bàn giao TV2"),
+        ("3. Nhãn E1, E2", "Giữ nhãn có mã API hashing, thuộc test; E1 exit 10, E2 exit 20, không marker", f"Khớp `configs/tv2/ground-truth-provisional.csv`: {e_labels}"),
+    ]
+    tv3_text = (ROOT / "evidence/G1/TV3/G1-TV3-02/README.md").read_text(encoding="utf-8-sig")
+    tv3_sha = dict(re.findall(r"^\| (B1|B2) \| `[^`]+` · `([0-9A-F]{64})`", tv3_text, re.M))
     builds = []
     for s in ("B1", "B2", "P1"):
         shas = [claims[s]["sha256"], tv2_sha[s], tv3_sha.get(s)]
         builds.append((s, *[f"`{x[:16]}…`" if x else "Chưa có" for x in shas],
                        "Khác nhau" if len({x for x in shas if x}) > 1 else "Giống nhau"))
     resolution = rows(ROOT / "evidence/G1/TV3/api-resolution.csv")
-    rva_ok = all(int(r["returned_address"], 16) - int(r["module_base"], 16) == int(r["rva"], 16) for r in resolution)
+
+    def observed_address(r):
+        return next((r[k] for k in ("returned_address", "call_target_address") if r[k].lower().startswith("0x")), None)
+    rva_ok = all(observed_address(r) and int(observed_address(r), 16) - int(r["module_base"], 16) == int(r["rva"], 16) for r in resolution)
     b2_call, b2_slot = find_asm("B2", "CALL qword ptr [RSP + 0x68]"), find_asm("B2", "MOV qword ptr [RSP + 0x68],RAX")
     b2_name = next(r for r in ghidra_strings("B2") if r["value"] == "CreateFileW")
     tv3_rows = [
         ("B2 gọi `GetProcAddress` với ba tên API", f"B2 của TV2 gọi `GetProcAddress` {len(api_calls('B2', 'GetProcAddress'))} lần; chuỗi `CreateFileW` được tham chiếu tại {b2_name['referenced_from_rva']}", "Phù hợp"),
         ("`call qword ptr [rsp+68]` tới `CreateFileW`", f"Địa chỉ trả về được lưu bằng `{b2_slot}` rồi gọi bằng `{b2_call}`", "Phù hợp về dạng lệnh"),
-        ("RVA trong `evidence/G1/TV3/api-resolution.csv`", f"Lấy địa chỉ trừ module base: {len(resolution)} dòng, {'đều đúng' if rva_ok else 'có dòng sai'}", "Đúng phép tính" if rva_ok else "Sai"),
+        ("RVA trong `evidence/G1/TV3/api-resolution.csv`", f"Lấy địa chỉ quan sát (RAX sau resolve, hoặc đích gọi) trừ module base: {len(resolution)} dòng, {'đều đúng' if rva_ok else 'có dòng sai'}", "Đúng phép tính" if rva_ok else "Sai"),
         ("Exit code 30 là lỗi tạo marker", "`samples/common/tv1_program.h:98` đặt `rc = 30` khi `CreateFileW` thất bại", "Phù hợp"),
     ]
+    batch_note = "đã kiểm lại từng lượt và khớp" if batch_ok else "có mục không khớp ở phần correctness"
     text = ["# Review phần PoC của TV1", "",
-            f"- Phiên bản được review: `{TV1_COMMIT}` (22/11/2026), đã có trong nhánh `TV2` qua merge `8078f69`. Source mẫu và script không đổi nội dung so với lần review trước.",
+            f"- Phiên bản được review: `{TV1_COMMIT}` (09/12/2026, nhánh `tv1`, gồm `cdca089`, `635480d`, `{TV1_COMMIT}`), đã có trong nhánh `TV2` qua merge `79adf30`. Lần review trước dùng `{TV1_PREV}`.",
             "- Người thực hiện: AI hỗ trợ TV2. Không có tệp TV1 nào bị sửa nội dung.",
-            f"- **TV1 chưa phản hồi review này.** Commit `{TV1_COMMIT}` ghi mục đích là trả lời review PR #3 và bàn giao TV3. R3 và R4 được sửa trong đó, nhưng repo không cho biết TV1 sửa theo review của TV2 hay không.",
-            f"- Binary kiểm tra: build `{BUILD}` do TV2 build lại từ source, không phải binary gốc của TV1.", "",
+            "- TV1 trả lời R1–R13 trong `docs/TV1-REVIEW-RESPONSE.md`: 11 mục resolved, R8 và R9 pending. R14, R15 không có dòng trả lời riêng nhưng đã được sửa. TV1 đề nghị TV2 chấp thuận ngoại lệ cho R9. Kết quả kiểm từng mục nằm ở bảng \"Phản hồi của TV1\".",
+            "- `docs/TV1-REVIEW-RESPONSE.md` ghi TV2 đã đồng ý 11 mục. Cột \"Đề xuất\" của các bản review trước là đề xuất của AI; repo TV2 chưa ghi quyết định của thành viên TV2.",
+            f"- Binary kiểm tra: build `{BUILD}` do TV2 build lại từ source, là bộ chung nhóm đã chọn. TV1 chạy correctness trên chính bộ này (batch `{TV1_BATCH}`).", "",
             "## Kết luận đề xuất", "",
             "TV1 ghi reviewer là TV2 (chưa phê duyệt) ở hai task dưới đây. Đây là đề xuất của AI, quyết định thuộc về thành viên TV2.", "",
             table(["Task", "Đề xuất", "Lý do"], [
-                ("G1-TV1-02", "Chưa phê duyệt", "Số liệu khớp CSV. Còn thiếu kết quả chạy trên bộ binary chung và log imports/strings (R8)."),
-                ("G1-TV1-03", "Chưa phê duyệt", "Số liệu và audit khớp. Còn thiếu kết quả chạy P1 trên bộ binary chung và log exit của audit."),
+                ("G1-TV1-02", "Chưa phê duyệt",
+                 f"B1/B2 đạt 6/6 trên bộ chung, {batch_note}. Imports và strings trên cùng SHA-256 có ở export Ghidra của TV2, nguồn khớp `0620b59`. Còn chặn: R9 (lượt chạy dùng để nghiệm thu không có minh chứng snapshot và ngắt mạng) và ảnh marker gắn run ID mà TV1 tự ghi là còn thiếu."),
+                ("G1-TV1-03", "Chưa phê duyệt",
+                 f"P1 đạt 3/3 trên bộ chung, {batch_note}. Audit DJB2 khớp ba hash. Còn chặn: R9 như trên. Mã thoát của tiến trình audit vẫn thiếu (R8), đề xuất ghi ở lần audit mới trên DLL của VM."),
             ]), "",
+            "Nếu TV1 chạy lại batch sau khi tạo snapshot và ngắt mạng, có ảnh kèm theo, và thành viên TV2 chấp nhận cách đóng R8 dưới đây, hai task này đủ điều kiện xem xét phê duyệt.", "",
+            f"## Phản hồi của TV1 (`{TV1_COMMIT}`)", "",
+            "Cột cuối là đề xuất của AI. Thành viên TV2 quyết định có chấp nhận hay không.", "",
+            table(["Mã", "TV1 ghi", "TV2 kiểm", "Đề xuất"], response), "",
+            "## Ba câu hỏi trong static checklist", "",
+            table(["Câu hỏi (`tv2/G1-TV2-01/static-checklist.md`)", "TV1 trả lời", "Đối chiếu"], answers), "",
+            f"## Correctness trên bộ chung (batch `{TV1_BATCH}`)", "",
+            "Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 đã commit, ZIP TV2 giữ cục bộ, binary TV2 và manifest của TV2, TV4. TV2 không chạy lại mẫu.", "",
+            table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], batch_rows), "",
             "## Đối chiếu mô tả với binary", "", table(["Mô tả được kiểm", "Nguồn", "Bằng chứng trên binary", "Kết quả"], checks), "",
-            f"## Đối chiếu tài liệu mới của TV1 (`{TV1_COMMIT}`)", "", table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], claim_rows), "",
+            f"## Đối chiếu tài liệu của TV1 (`{TV1_COMMIT}`)", "", table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], claim_rows), "",
             "## Điểm đề nghị TV1 xem", "", table(["Mã", "Mức", "Vị trí", "Nhận xét", "Đề xuất", "Tình trạng"], findings), "",
             "## Danh sách lỗi đã sửa", "",
-            table(["Mã", "Lỗi", "Cách xử lý"], [(f[0], f[3], f"Sửa {f[2]} tại `{TV1_COMMIT}`" if f[5] == fixed else f"Quyết định nhóm 07/12/2026, xem `{TEAM_FILE}`")
-                                         for f in findings if f[5] in (fixed, settled)]), "",
+            table(["Mã", "Lỗi", "Cách xử lý"], [(f[0], f[3], how_fixed(f)) for f in findings if f[5] in (fixed, fixed_prev, fixed_now, settled)]), "",
             "## Binary của các thành viên", "",
-            f"Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 ({TEAM_OK}).", "",
+            f"Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 ({TEAM_OK}). Cột TV1 là build lịch sử; correctness ngày 09/12/2026 của TV1 chạy trên cột TV2.", "",
             table(["Mẫu", "TV1", "TV2", "TV3", "So sánh"], builds), "",
             "## Đối chiếu sơ bộ với bằng chứng động của TV3", "",
             "Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và dạng lệnh, không so RVA trong mã.", "",
             table(["TV3 ghi nhận", "Phía phân tích tĩnh", "Kết quả"], tv3_rows), "",
             "## Phạm vi chưa kiểm", "",
-            "- Không chạy các binary, nên chưa kiểm hành vi runtime, địa chỉ forwarded export hay collision trên DLL thật.",
-            "- Chưa có binary gốc của TV1 và TV3 để tự tính SHA-256.",
-            "- TV3 chưa có bằng chứng động cho P1, và chưa xác minh đích gọi của `WriteFile`, `CloseHandle` trong B2."]
+            "- TV2 không chạy các binary, nên chưa tự kiểm hành vi runtime, địa chỉ forwarded export hay collision trên DLL thật. Kết quả runtime ở trên là log của TV1.",
+            "- Chưa có binary lịch sử của TV1 và binary của TV3 để tự tính SHA-256.",
+            "- Chưa xem bốn ảnh VM, các tệp lịch sử gốc và 103 tệp log gốc trên máy TV1. Chỉ kiểm các bản TV1 đã commit.",
+            "- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Chưa đối chiếu các commit TV3 ngày 11/12/2026, kể cả trace P1 trên binary khác P1 bộ chung."]
     write("tv2/G3-TV2-03/tv1-review.md", "\n".join(text))
 
 

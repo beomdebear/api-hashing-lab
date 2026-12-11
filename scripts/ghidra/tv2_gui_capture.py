@@ -261,18 +261,22 @@ class Capture:
             return self.paint(pane, pane.getWidth(), pane.getHeight())
         self.save(self.edt(draw), shot, program)
 
-    def annotate(self, tool, program, shots):
+    def annotate(self, tool, program, shot, clear=False):
+        """Adds (or removes) the comments of ONE shot. Shots of the same program reuse
+        some addresses with different wording, so comments must not be applied all at once."""
         colorizer = tool.getService(self.Colorizing.class_)
         color = self.Color(*COLOR)
         listing, base = program.getListing(), program.getImageBase()
         def apply():
             tx = program.startTransaction("TV2 evidence annotations (not saved)")
             try:
-                for shot in shots:
-                    for rva, text in shot.get("comments", {}).items():
-                        address = base.add(rva)
-                        listing.setComment(address, self.CommentType.PRE, text)
-                        if colorizer is not None:
+                for rva, text in shot.get("comments", {}).items():
+                    address = base.add(rva)
+                    listing.setComment(address, self.CommentType.PRE, None if clear else text)
+                    if colorizer is not None:
+                        if clear:
+                            colorizer.clearBackgroundColor(address, address)
+                        else:
                             colorizer.setBackgroundColor(address, address, color)
             finally:
                 program.endTransaction(tx, True)
@@ -319,10 +323,11 @@ class Capture:
             program = self.edt(lambda: manager.openProgram(domain_file), 120)
             time.sleep(3)
             log(f"opened {name}; windows: " + "; ".join(self.windows()))
-            self.annotate(tool, program, SHOTS[name])
-            time.sleep(1)
             for shot in SHOTS[name]:
+                self.annotate(tool, program, shot)
+                time.sleep(0.5)
                 getattr(self, {"view": "code_view", "imports": "imports", "strings": "strings"}[shot["type"]])(tool, program, shot)
+                self.annotate(tool, program, shot, clear=True)
             self.edt(lambda: manager.closeProgram(program, True), 60)
             time.sleep(1)
 

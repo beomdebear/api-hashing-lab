@@ -20,7 +20,7 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 
 ## Còn thiếu
 
-- Định dạng đầu vào D1 (TV4 tích hợp) và ngày kết thúc tuần 7 chưa chốt.
+- TV4 chốt định dạng đầu vào D1 và cách xử lý `null`. TV4 đặt mục tiêu chốt tuần 7 ngày 11/12/2026 trong `31e2d42`; cần nhóm xác nhận mốc khóa chung.
 
 ## Các bước
 

@@ -16,6 +16,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- TV1 chưa xác nhận danh sách dấu hiệu chung.
+- TV1 đồng ý ở mức cơ chế nguồn (`docs/TV1-REVIEW-RESPONSE.md`, `1aadb9d`). TV1 đã nhận gói và chạy correctness nhưng chưa xác nhận bộ dấu hiệu trên byte bộ chung.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.
