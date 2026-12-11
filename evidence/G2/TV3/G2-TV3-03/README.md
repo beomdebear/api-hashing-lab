@@ -1,48 +1,44 @@
-﻿# G2-TV3-03 – Xuất đặc trưng động cho TV4
+# G2-TV3-03 · Đặc trưng động cho TV4
 
-## Mục tiêu
+[dynamic-features.csv](dynamic-features.csv) chứa chín record Procmon của `trace_batch_20261206-050015`. [debug-reference.csv](debug-reference.csv) chứa năm quan sát x64dbg thuộc các PID 8560, 8088 và 8356. Phiên debugger và batch có provenance riêng. Script xuất hai bảng độc lập, với `run_id`, PID, SHA, build, timestamp và nguồn chứng cứ ở nơi có dữ liệu. Giữ `run_id=missing` và `binary_sha256_vm=not_verified` cho phiên debugger chưa có liên kết đáng tin cậy. SHA host báo cáo có cột riêng. Kể cả khi trùng tên mẫu hoặc hash, việc nối hai nguồn vẫn cần chứng cứ cùng run và build.
 
-Chuẩn hóa dữ liệu thực nghiệm runtime và bộ nhớ để
-bàn giao cho TV4 tích hợp vào bộ phát hiện D1.
+## Schema đề xuất
 
-## Dữ liệu đã tạo
+[dynamic-features-schema.json](dynamic-features-schema.json) mô tả schema CSV `0.1.0-draft`, thứ tự cột, kiểu và enum. `origin/dev` tại `d90769da59f84426b3a48214c7e3facc94d00987` có placeholder rỗng `schemas/features.schema.json`, `schemas/telemetry.schema.json` và `schemas/prediction.schema.json`. Nhánh `origin/TV2` tại `dc9887b638fde0d7825d5056927a6c338e41550f` có `schemas/tv2/d1-static-input-1.0.schema.json` với `sha256`, `analysis_id`, `features_content_sha256`, `analysis_status`, `values` và mảng `missing`. Đó là đề xuất đầu vào tĩnh. Chưa tìm thấy schema động được TV4 duyệt. Trạng thái đề xuất TV3 là `needs_reviewer`. TV4 cần chốt cách nối SHA-256 với phân tích tĩnh, giữ `run_id` để phân biệt nhiều lượt động, ánh xạ token thiếu sang `null` và lý do trong JSON, cùng quy tắc sử dụng record collector lỗi.
 
-- dynamic-features.csv: đặc trưng Procmon của 9 mẫu.
-- debug-reference.csv: địa chỉ API và RVA đã thu bằng x64dbg.
+- `missing` dùng khi trường hoặc tài liệu dự kiến còn thiếu.
+- `not_measured` dùng khi nguồn chưa đo đặc trưng.
+- `not_verified` dùng khi bằng chứng hiện có chưa xác minh được.
+- `analysis_failed` dùng khi đã phân tích và gặp lỗi hoặc xung đột.
+- `false` dành cho giá trị boolean âm tính có nguồn. Ô số có token `missing` chỉ khi schema cột cho phép.
 
-## Kết quả
+Procmon cung cấp vòng đời tiến trình và hoạt động file. Raw CSV còn chứa thống kê bộ nhớ tiến trình trong Process Exit, nhưng export hiện chưa trích các counter đó. Quan sát Memory Map x64dbg cung cấp tên module, base và RVA cho các API được ghi. Snapshot bytes, chuỗi trong bộ nhớ và nội dung vùng nhớ ở các PID batch chưa đo. Nhãn sample, marker và trường thiếu telemetry không dùng để suy ra API hashing.
 
-Lượt thu Procmon trace_batch_20261206-050015:
+## Nguồn và tái lập
 
-- 9/9 mẫu có Process Start và Process Exit.
-- B1, B2, P1–P5: exit code 0, có marker.
-- E1: exit code 10, không có marker.
-- E2: exit code 20, không có marker.
+[source-references.json](source-references.json) ghim commit nguồn PR #4, #5 và #7. #6 là tài liệu chuẩn hóa RVA liên quan. Đường dẫn lịch sử tính từ repo root tại commit đi kèm. Git xác minh đúng chữ hoa/thường khi đọc đối tượng. Bảng mặc định dùng runner summary và coverage lịch sử từ PR #7 để tái tạo chín record đã được review, còn script đối soát ở PR #7 kiểm tra hai nguồn đó bằng CSV gốc. Khi các PR nguồn lên `dev`, kiểm tra lại đường dẫn từ các commit đã ghim trước khi đổi provenance.
 
-## Phân biệt các nguồn dữ liệu
+```powershell
+$task = 'evidence/G2/TV3/G2-TV3-03'
+python -B "$task/export_features.py"
+python -B "$task/export_features.py" --check
+python -B "$task/test_export_features.py"
+```
 
-dynamic-features.csv thuộc lượt batch Procmon.
+Với batch VM mới, dùng runner, cấu hình replay và quy trình capture trong README PR #7. Giữ ba thư mục output và chạy cho từng batch sau đối soát:
 
-debug-reference.csv sử dụng các phiên x64dbg khác,
-với PID và binary có thể khác.
+```powershell
+python -B "$task/export_features.py" --verified-summary "$batch/verified-run-summary.csv" --batch-id 'batch-01' --build-id $buildId --output-dir $batch
+```
 
-Không gộp hai nguồn thành một lần chạy.
-Không sử dụng dữ liệu từ phiên debugger cũ để tự đánh dấu
-API resolution hoặc indirect call đã được quan sát trong batch.
+Dùng đúng batch ID khi chạy PR #7 với `--trace-prefix`. Với batch local mới, các đường dẫn tính từ thư mục cha của batch và `source_commit=missing` cho đến khi minh chứng thuộc một commit. Nếu đã xác nhận source commit của build, truyền `--build-commit`.
 
-## Giới hạn
+| Hạng mục nghiệm thu | Trạng thái | Đầu vào | Đầu ra | Phụ trách |
+|---|---|---|---|---|
+| Ba capture độc lập | `requires_vm_capture` | VM Windows, manifest và binary đã đối chiếu SHA, runner PR #7 | Ba PML/CSV, runner summary, verified summary và export riêng | TV3 |
+| Collector khóa | `requires_vm_capture` | Phiên bản Procmon, config replay và PMC xuất từ VM | PMC, SHA PMC, SHA Procmon và runner, ghi cấu hình cho từng lượt | TV3 |
+| Repeatability và tỷ lệ success | `requires_vm_capture` | Ba verified summary dùng chung build và cấu hình | Bảng theo batch và sample/SHA, số success trên số lượt thử, phân bố event count và nguyên nhân lỗi | TV3 |
+| Kiểu dữ liệu và enum D1 | `blocked` | Schema draft và hai export mẫu | Quyết định có ghi nhận về key, version, enum và cách dùng feature | TV4 |
+| Phạm vi memory features bổ sung | `needs_reviewer` | Module map hiện có và counter Process Exit nếu dùng | Danh sách phép đo được TV4 chọn và provenance cần thu | TV3/TV4 |
 
-- Chưa chạy lặp ba lần với cấu hình collector đã khóa.
-- Chưa có bộ đặc trưng memory dump đầy đủ.
-- Chưa có script trích xuất features chính thức.
-- Chưa khóa cấu hình collector.
-- Schema tích hợp D1 do TV4 phụ trách.
-
-## Bàn giao
-
-TV4 có thể sử dụng các CSV trên làm dữ liệu đầu vào
-tham khảo để thiết kế schema chính thức.
-
-Các giá trị not_measured hoặc not_verified biểu thị
-bằng chứng chưa được quan sát trong phiên tương ứng,
-không đồng nghĩa chương trình không sử dụng API.
+Repo có một batch chứng minh lifecycle 9/9. Hai ảnh batch runner cũ chỉ ghi kết quả kiểm tra runner và thiếu cặp minh chứng độc lập cần cho repeatability.
