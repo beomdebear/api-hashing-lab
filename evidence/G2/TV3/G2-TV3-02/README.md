@@ -1,54 +1,47 @@
-﻿# G2-TV3-02 – Kiểm tra chất lượng thu trace
+# G2-TV3-02 · Kiểm tra chất lượng thu trace
 
-## Mục tiêu
+Windows 11 x64 trên VMware, batch `trace_batch_20261206-050015` ngày 06/12/2026. [build-reference.json](build-reference.json) ghi nguồn manifest của build `20261206-194137-497`. Ảnh [đối chiếu VM](G2_TV3_02_vm_hash_verified.png) ghi HashMatch=True cho 9 mẫu. SHA của gói này được đọc từ summary và đối chiếu manifest cùng EXE host. Source commit của gói build vẫn `missing`. [batch-scope.csv](batch-scope.csv) ghi 9/13 mẫu. B3–B6 `blocked` vì thiếu gói bàn giao cho batch này.
 
-Chạy các mẫu B1, B2, P1–P5, E1, E2 trong Windows VM
-và kiểm tra chất lượng thu thập dữ liệu bằng Procmon.
+## Nguồn kết quả
 
-## Môi trường và dữ liệu
+- [run-summary.csv](run-summary.csv) là runner summary trước đối soát, với `pending_verification` trên chín run.
+- [coverage.csv](coverage.csv) là đối soát lịch sử reviewer đã kiểm tra. File giữ nguyên cách viết đường dẫn lịch sử.
+- [verified-run-summary.csv](verified-run-summary.csv) là kết quả cuối cùng có thể tạo lại từ runner summary và [batch-procmon.CSV](batch-procmon.CSV). [batch-procmon.PML](batch-procmon.PML) là trace native. Cả hai đường dẫn trong bảng mới tính từ repo root.
+- Script nối run ID với tên thư mục chạy. Process Start phải ghi đúng đường dẫn thư mục đó trong Current directory, đúng executable trong Command line và Process Name, và thời điểm nằm trong khoảng runner ghi theo đồng hồ VM. PID lấy từ event, được đối chiếu runner PID khi có. Event Exit phải khớp PID, thứ tự, image và exit code runner. Hai cột event row đếm bản ghi CSV từ 1 sau header, kể cả record có nội dung nhiều dòng.
 
-- Thành viên: TV3
-- Ngày: 06/12/2026
-- Build ID: 20261206-194137-497
-- Môi trường: Windows 11 x64 trên VMware
-- Collector: Process Monitor
-- Batch ID: trace_batch_20261206-050015
+| Chỉ số | Giá trị |
+|---|---:|
+| Đủ Process Start và Process Exit | 9/9 |
+| Tất cả sự kiện theo PID trong CSV | 831 |
+| Trong vòng đời, tính cả Start và Exit | 768 |
+| Sau Process Exit | 63 |
+| WriteFile SUCCESS trên đúng marker.txt trong thư mục run | 7 |
 
-## Kết quả thực thi
+B1/B2/P1–P5 exit 0. E1 exit 10, E2 exit 20. `success` xác nhận hai mốc lifecycle và exit khớp runner. `incomplete` biểu thị thiếu mốc trong CSV. `analysis_failed` biểu thị mâu thuẫn hoặc ghép mơ hồ. Tệp lỗi schema/parse làm script báo lỗi trước khi xuất bảng. Hai exit khác 0 của E1/E2 vẫn có collector success. Procmon ghi telemetry hệ điều hành. GetProcAddress, RAX và đích indirect call cần nguồn quan sát riêng. 9/9 là tỷ lệ lifecycle trong một batch.
 
-- B1, B2, P1–P5: exit code 0, tạo marker thành công.
-- E1: exit code 10, không tạo marker.
-- E2: exit code 20, không tạo marker.
+## Runner cũ
 
-## Kết quả thu thập
+Ảnh [batch đầu](G2_TV3_02_batch_results_initial.png) ghi `batch_20261206-045212`, exit code rỗng và phân loại exit_nonzero. Ảnh [kiểm tra B1](G2_TV3_02_B1_exit_verified.png) xác minh lấy `$LASTEXITCODE` ngay sau khi gọi EXE. Ảnh [batch sửa](G2_TV3_02_batch_results_fixed.png) ghi `batch_fixed_20261206-045504` đã có exit code. Batch capture dùng cho đối soát là `trace_batch_20261206-050015`. Log text gốc, phiên bản và bản script runner cũ đều `missing`. Runner VM mới dùng process handle để lấy PID và ExitCode sau khi tiến trình kết thúc.
 
-Procmon ghi nhận các sự kiện tiến trình của cả 9 mẫu.
-Bảng coverage.csv ghi số event và trạng thái collector
-theo từng run_id và PID.
+## Tái lập
 
-Trạng thái success được dùng khi xác định được Process Start
-và Process Exit trong trace của đúng lần chạy.
+```powershell
+$task = 'evidence/G2/TV3/G2-TV3-02'
+python -B "$task/reconcile_coverage.py"
+python -B "$task/test_reconcile_coverage.py"
+```
 
-## Giới hạn
+[collector-config.json](collector-config.json) ghi phiên bản Procmon 4.12 quan sát trong metadata PML. PMC lịch sử và cấu hình khóa còn thiếu. Dùng phần replay làm cấu hình đề xuất trên VM:
 
-- Đây là kiểm tra độ đầy đủ của telemetry Procmon,
-  không phải bằng chứng đầy đủ về API hashing.
-- Procmon không tự ghi lại mọi lần gọi GetProcAddress.
-- Chưa kiểm tra độ ổn định qua ba lượt chạy độc lập.
-- E1/E2 không tạo marker không đồng nghĩa lỗi collector.
-- Lượt batch đầu tiên ghi thiếu exit code do lỗi runner;
-  kết quả này sử dụng lượt trace_batch sau khi sửa.
+1. Tạo thư mục cha riêng cho ba lượt. Chuẩn bị thư mục binary có cấu trúc `<sample>\<sample>.exe` và manifest cột `sample_id,sha256`.
+2. Trong Procmon, tạm dừng capture và xóa màn hình. Áp dụng bộ lọc Process Name trong config, giữ các loại event đã liệt kê, tắt Drop Filtered Events. Lưu PMC qua File > Export Configuration. Ghi phiên bản/hash Procmon, SHA PMC, Windows build, múi giờ và runner hash. Cố định chúng cho ba lượt.
+3. Bật capture, chạy lệnh dưới đây với đường dẫn batch mới, rồi dừng capture sau khi runner hoàn tất. Lưu **All events** ở native `batch-procmon.PML`. Dùng cùng bộ lọc để Save **Events displayed using current filter** thành `batch-procmon.CSV`, giữ cột và thứ tự sự kiện. Dùng giao diện thời gian AM/PM tiếng Anh và tránh chạy qua nửa đêm để CSV Time of Day có thể đối chiếu với timestamp runner.
+4. Chạy đối soát cho từng lượt. Lưu PML, CSV, summary, config và manifest của từng lượt. So sánh theo sample và SHA-256, tính số run success chia số run đã thử và báo riêng incomplete/analysis_failed. Kết quả ba lượt `requires_vm_capture`.
 
-## Minh chứng
-
-- run-summary.csv: Kết quả chạy từng mẫu.
-- coverage.csv: Tổng hợp dữ liệu và trạng thái collector.
-- batch-procmon.csv: Sự kiện Procmon đã xuất.
-- batch-procmon.pml: Trace Procmon gốc.
-- Các ảnh thực nghiệm bổ sung.
-
-## Kết luận
-
-Đã kiểm tra dữ liệu Procmon của 9 mẫu trong một batch.
-Kết quả hỗ trợ TV4 đánh giá mức độ đầy đủ của telemetry
-và phân biệt lỗi chương trình với lỗi thu thập dữ liệu.
+```powershell
+$batch = 'C:\APIHashingLab\runs\tv3-repeat\batch-01'
+$root = 'C:\APIHashingLab\G2-TV2-02'
+& "$task/run_vm_batch.ps1" -BinaryRoot $root -BuildManifest "$root/build-manifest.csv" -BatchDirectory $batch
+# Chạy sau khi Procmon export hai file vào $batch.
+python -B "$task/reconcile_coverage.py" --source-dir $batch --trace-prefix 'batch-01' --output "$batch/verified-run-summary.csv"
+```

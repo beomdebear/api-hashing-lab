@@ -1,0 +1,16 @@
+{
+  "build_id": "20261206-194137-497",
+  "source_commit": "missing",
+  "source_commit_reason": "Host build manifest does not record a commit or worktree state.",
+  "host_manifest_path": "artifacts/builds/tv1/20261206-194137-497/build-manifest.csv",
+  "host_manifest_availability": "local_ignored_artifact",
+  "archive_commit": "4da9605eaf6add9a73f25f6de4d1e3d6da905e4a",
+  "archived_sources": {
+    "manifest_excerpt": "evidence/G2/TV3/G2-TV3-02/G2_TV3_02_build_manifest.png",
+    "vm_hash_comparison": "evidence/G2/TV3/G2-TV3-02/G2_TV3_02_vm_hash_verified.png",
+    "run_sha256": "evidence/G2/TV3/G2-TV3-02/run-summary.csv"
+  },
+  "compiler": "19.44.35208.0",
+  "architecture": "x64",
+  "build_flags": "/Od /MD /W4 /TC; no PDB"
+}
