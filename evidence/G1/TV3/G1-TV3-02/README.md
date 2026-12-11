@@ -1,128 +1,19 @@
-# G1-TV3-02 – Phân tích động B1 và B2
+# G1-TV3-02 · Phân tích động B1/B2
 
-## 1. Thông tin nhiệm vụ
+Windows 11 x64 trong VMware, ngày 22/11/2026. [sessions.csv](sessions.csv) ghi từng phiên. [api-resolution.csv](../api-resolution.csv) lưu các quan sát debugger. `source_commit` ghim commit chứa minh chứng và `evidence_path` tính từ repo root. Mốc CreateFile lấy từ Event Properties. Mốc debugger lấy từ đồng hồ trong ảnh, độ phân giải phút. Múi giờ và thời điểm bắt đầu chưa xác minh. Hai ID Procmon lấy từ tên thư mục xuất hiện cả trong ảnh PowerShell và đường dẫn marker. Ảnh Procmon hiển thị TID. PID Procmon và run ID gốc của các phiên debugger còn thiếu.
 
-- **Đồ án:** API Hashing Lab
-- **Thành viên:** TV3
-- **Nhiệm vụ:** G1-TV3-02
-- **Ngày thực nghiệm:** 22/11/2026
-- **Môi trường phân tích:** Windows 11 x64 trên VMware
-- **Công cụ:** Process Monitor, x64dbg, PowerShell
-
-## 2. Mục tiêu
-
-Thu thập dấu vết thực thi của hai mẫu:
-
-- **B1:** Sử dụng API theo cơ chế import thông thường.
-- **B2:** Tìm địa chỉ API trong lúc chạy thông qua `GetProcAddress` và tên API.
-
-Mục tiêu chính là ghi nhận các lời gọi phân giải API, địa chỉ trả về và bằng chứng sử dụng con trỏ hàm.
-
-## 3. Thông tin binary
-
-Hai mẫu được biên dịch bằng MSVC x64 trên Windows host và chuyển sang Windows VM để phân tích.
-
-| Mẫu | Build ID | Correctness trên host |
-|---|---|---|
-| B1 | 20261122-173007-790 | PASS |
-| B2 | 20261122-173128-341 | PASS |
-
-**SHA-256 B1:**
-
-`E6278FF506CC69CCACA40FCF0A67BAC369540213B4B7422C7843E22FDF2EDFAC`
-
-**SHA-256 B2:**
-
-`6AB1B272F73766EEA3DB8015EBDA6CEF2D4698CDA1198AC4D29829706317FF09`
-
-Cần đối chiếu SHA-256 của hai binary trong VM với các giá trị trên trước khi sử dụng kết quả thực nghiệm.
-
-## 4. Phân tích B1
-
-Đã thực hiện thử nghiệm B1 bằng Process Monitor và lưu các ảnh:
-
-- `B1_createfile.png`
-- `B1_writefile.png`
-- `powershell_create_file.png`
-
-Các ảnh phục vụ kiểm tra hoạt động file của B1. File PML gốc và chi tiết PID, timestamp cần được xác minh bổ sung.
-
-## 5. Phân tích B2
-
-### 5.1. Quan sát GetProcAddress
-
-Trong phiên debug PID 8560, đã quan sát B2 gọi `GetProcAddress` để tìm các API:
-
-- `CreateFileW`
-- `WriteFile`
-- `CloseHandle`
-
-Khi hàm trả về, đã ghi nhận giá trị RAX tương ứng.
-
-### 5.2. Kết quả API Resolution
-
-| API | Địa chỉ trả về | Module | RVA |
+| Mẫu | Build host và SHA-256 theo manifest local | SHA-256 VM | Build TV1 ban đầu và SHA-256 |
 |---|---|---|---|
-| CreateFileW | 0x00007FF8253170B0 | kernel32.dll | 0x570B0 |
-| WriteFile | 0x00007FF825317580 | kernel32.dll | 0x57580 |
-| CloseHandle | 0x00007FF825316E00 | kernel32.dll | 0x56E00 |
+| B1 | `20261122-173007-790` · `E6278FF506CC69CCACA40FCF0A67BAC369540213B4B7422C7843E22FDF2EDFAC` | `not_verified` | `20261102-071051-495` · `8BC030497FBF144C3A6A0BDA35EC8E474111686A687FD9A660B97B5DDE88F327` |
+| B2 | `20261122-173128-341` · `6AB1B272F73766EEA3DB8015EBDA6CEF2D4698CDA1198AC4D29829706317FF09` | `not_verified` | `20261103-075931-423` · `546C2B771087AD12A470632AD6CA83B1960BCD4901D02DFD3EBAEFDBB22AB183` |
 
-**Module base:** `0x00007FF8252C0000`
+Nguồn host là `artifacts/builds/tv1/<build_id>/build-manifest.csv` và `artifacts/runs/tv1/` trong workspace gốc. Correctness PASS thuộc lượt host `20261122-173106-409-B1-1` và `20261122-173202-757-B2-1`. Manifest host thiếu source commit. Nguồn bàn giao là `evidence/G1/TV1/G1-TV1-02/{B1,B2}-correctness-summary.csv` tại commit `c6c7a7a2ea82d588b7151cf6b6dd7cecd352e574`. Xác minh SHA VM cần log hoặc bản sao binary liên kết được với đúng phiên.
 
-Công thức:
+- Ảnh Procmon ghi CreateFile và WriteFile của B1/B2. Ảnh PowerShell ghi exit 0 cho hai thư mục tương ứng.
+- PID 8560 ghi ba giá trị RAX sau phân giải theo tên. PID 8088 xác minh riêng đích gọi gián tiếp CreateFileW qua RIP sau Step Into. Địa chỉ đích và base của 8088 lấy từ ảnh của chính PID đó. RVA bằng địa chỉ API trừ module base. `not_verified` thể hiện thiếu xác minh. `false` dành cho kết quả âm tính có bằng chứng.
+- Exit 30 được ghi trong README gốc tại commit nguồn với trạng thái `not_verified`. Code tham chiếu `samples/benign/B2_dynamic_name/main.c` tại `c6c7a7a2ea82d588b7151cf6b6dd7cecd352e574` gán 30 khi tạo file trả về `INVALID_HANDLE_VALUE`. Ảnh `B2_CreateFileW_indirect_call.png` cũng hiển thị nhánh mã sau kiểm tra handle. PID của lần thoát 30, timestamp, log thực thi và giá trị `GetLastError` còn `missing`, nên nguyên nhân cụ thể của lần chạy vẫn chưa xác minh.
+- PML, CSV thô, PMC, phiên bản Procmon, log debugger và cấu hình gốc đều `missing` trong cây Git và artifacts local đã kiểm tra. Ảnh x64dbg hiển thị May 27 2026 (TitanEngine).
 
-`RVA = API Address - Module Base`
+## Thu lại trên VM
 
-Các địa chỉ trên thuộc phiên debug được ghi nhận, không mặc định giữ nguyên trong những lần chạy khác do ASLR.
-
-### 5.3. Bằng chứng gọi API gián tiếp
-
-Trong phiên debug PID 8088, đã quan sát:
-
-- B2 chạy đến lệnh `call qword ptr [rsp+68]`.
-- Đích gọi được xác định là `kernel32.CreateFileW`.
-- Khi Step Into bằng F7, RIP chuyển đến địa chỉ `CreateFileW`.
-
-Hai API còn lại có kết quả phân giải địa chỉ nhưng chưa có bằng chứng Step Into tại call target.
-
-| API | Resolution | Indirect call |
-|---|---|---|
-| CreateFileW | Đã quan sát | Đã xác minh |
-| WriteFile | Đã quan sát | Chưa xác minh |
-| CloseHandle | Đã quan sát | Chưa xác minh |
-
-Không kết luận rằng hai API cuối không được gọi; chỉ xác định rằng chưa thu được minh chứng thực thi trực tiếp.
-
-## 6. Danh sách minh chứng
-
-Các ảnh được lưu trong cùng thư mục với README:
-
-- `B1_createfile.png`
-- `B1_writefile.png`
-- `B2_createfile.png`
-- `B2_writefile.png`
-- `powershell_create_file.png`
-- `powershell_create_file_b2.png`
-- `B2_CreateFileW_return.png`
-- `B2_WriteFile_argument.png`
-- `B2_WriteFile_return.png`
-- `B2_CloseHandle_return.png`
-- `B2_kernel32_module_map.png`
-- `B2_CreateFileW_indirect_call.png`
-- `B2_CreateFileW_call_target.png`
-
-## 7. Giới hạn
-
-1. Correctness được xác nhận trên host; các phiên debugger thực hiện trên VM.
-2. Chưa xác minh trực tiếp call target của WriteFile và CloseHandle.
-3. Có phiên B2 kết thúc với exit code 30, tương ứng lỗi tạo file marker.
-4. Minh chứng Procmon PML gốc cần kiểm tra và bổ sung nếu còn.
-5. Cần giữ riêng PID, timestamp và địa chỉ của từng phiên debug.
-
-## 8. Kết luận
-
-TV3 đã thu được bằng chứng động về cơ chế phân giải API theo tên của B2, gồm tên API, địa chỉ trả về, module và RVA.
-
-Đã xác minh luồng gọi gián tiếp đối với `CreateFileW`. Các bằng chứng chưa thu được được ghi rõ để nhóm tiếp tục kiểm tra nếu cần.
-
-Kết quả này phục vụ việc so sánh B1/B2 và bàn giao dữ liệu runtime cho TV4.
+Dùng `Get-FileHash -LiteralPath $exe -Algorithm SHA256` đối chiếu manifest. Tạo thư mục sạch riêng cho mỗi run. Trong Procmon, lọc Process Name theo B1.exe hoặc B2.exe, bật File System và Process/Thread, tắt Drop Filtered Events, lưu PMC và ghi phiên bản. Bắt đầu capture trước khi mở tiến trình. Dừng sau khi thoát, lưu toàn bộ PML và xuất CSV với Process Start/Exit cùng sự kiện marker. Lưu thư mục chạy, timestamp kèm múi giờ, PID, SHA và exit code. Với mỗi phiên x64dbg, lưu PID, SHA, timestamp, Memory Map, kết quả resolve và ảnh đích gọi cùng hồ sơ.
