@@ -1,0 +1,127 @@
+{
+  "schema": "tv4-split/1.0",
+  "version": "1.0.0",
+  "status": "approved_pre_d1_tuning",
+  "approved_date": "2026-12-11",
+  "team_agreement_ref": "origin/TV2@3c87301:evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md",
+  "manifest_ref": "evaluation/manifest.csv",
+  "shared_build_id": "20261118-094956",
+  "rules": {
+    "no_near_duplicate_leakage": "Không chia ngẫu nhiên các bản build gần giống nhau giữa dev và test; tách biệt theo thuật toán/biến thể và mức độ phức tạp đối chứng.",
+    "diagnostic_separation": "E1 và E2 chứa cơ chế resolver nhưng không đi tới hành vi ghi marker; tách riêng vào nhóm diagnostic, không trộn vào mẫu số metric chính của dev/test.",
+    "blind_detector_policy": "Detector không được đọc evaluation/ground-truth.csv hay evaluation/split.json để ra quyết định."
+  },
+  "splits": {
+    "dev": [
+      {
+        "sample_id": "S-1B52E1BC5C",
+        "role": "B1",
+        "variant": "static_import",
+        "group": "tv1-marker-control",
+        "sha256": "1B52E1BC5C2CA66B7388DFD6AE2E15A5D296541487D9DAB2BC9345B2D87636D8",
+        "rationale": "Đối chứng cơ bản gọi API qua IAT thông thường để thiết lập baseline âm tính."
+      },
+      {
+        "sample_id": "S-4332381DAC",
+        "role": "B2",
+        "variant": "dynamic_name",
+        "group": "tv1-marker-control",
+        "sha256": "4332381DAC1948769C6A4D7BD02800A09302678907044FDF7A211DA1DA9446CE",
+        "rationale": "Đối chứng resolve động bằng tên rõ để phân biệt dynamic resolution với API hashing."
+      },
+      {
+        "sample_id": "S-DAA4113A94",
+        "role": "B3",
+        "variant": "name_table",
+        "group": "tv2-control",
+        "sha256": "DAA4113A94D76812937F9215305458612CF53BD3512CAB7701CCC4E3A1ECED5D",
+        "rationale": "Đối chứng bảng tên hàm hợp lệ giúp chỉnh rule tránh FP với vòng lặp tra bảng tên."
+      },
+      {
+        "sample_id": "S-DCD2080F7D",
+        "role": "B4",
+        "variant": "data_hash",
+        "group": "tv2-control",
+        "sha256": "DCD2080F7D406A4DD64845079D4389D6CEAAC7524B57111129DA9C507EFFF539",
+        "rationale": "Đối chứng có vòng hash dữ liệu cục bộ nhưng không resolve API để tránh nhầm mọi vòng hash."
+      },
+      {
+        "sample_id": "S-0277D53B11",
+        "role": "P1",
+        "variant": "djb2",
+        "group": "tv1-poc",
+        "sha256": "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787",
+        "rationale": "Mẫu nền API hashing (DJB2) duy nhất trong tập dev; giữ toàn bộ biến thể thuật toán/seed/thứ tự cho tập test."
+      }
+    ],
+    "test": [
+      {
+        "sample_id": "S-EB8A4426E1",
+        "role": "B5",
+        "variant": "data_hash_and_named_resolution",
+        "group": "tv2-control",
+        "sha256": "EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38",
+        "rationale": "Đối chứng khó: kết hợp hash dữ liệu và resolve theo tên ở hai phần riêng; kiểm tra detector có nối nhầm hai dấu hiệu rời rạc hay không."
+      },
+      {
+        "sample_id": "S-6E7DCBA2D1",
+        "role": "B6",
+        "variant": "export_name_comparison",
+        "group": "tv2-control",
+        "sha256": "6E7DCBA2D1CAAA8E7DBB0A20FA2C44F9CE0ED5D14951D3AC266075675EFEC5F7",
+        "rationale": "Đối chứng khó: duyệt export table và so sánh chuỗi trực tiếp (strcmp), không hash; kiểm tra FP."
+      },
+      {
+        "sample_id": "S-C0A9BE62C1",
+        "role": "P2",
+        "variant": "fnv1a",
+        "group": "tv1-poc",
+        "sha256": "C0A9BE62C1B2B7EF24692DAF842C80A91CF55E604B27C9F7D6E59CFDE4C74AE9",
+        "rationale": "Biến thể đổi thuật toán sang FNV-1a (giữ lại cho kiểm tra tổng quát hóa)."
+      },
+      {
+        "sample_id": "S-9D9F49C84A",
+        "role": "P3",
+        "variant": "crc32",
+        "group": "tv1-poc",
+        "sha256": "9D9F49C84A60E6297DED31BDE8CF0D34870607EDD58D8FA2FF4D9F2A4618B472",
+        "rationale": "Biến thể đổi thuật toán sang CRC32 (theo kế hoạch giữ lại để kiểm tra cuối)."
+      },
+      {
+        "sample_id": "S-9750799FF7",
+        "role": "P4",
+        "variant": "changed_seed",
+        "group": "tv1-poc",
+        "sha256": "9750799FF7B91A591D11729A9B1B1FB4496CA09190A52E78A57ED1BF3C939EE7",
+        "rationale": "Biến thể đổi hằng số seed để kiểm tra detector không lệ thuộc hardcode seed."
+      },
+      {
+        "sample_id": "S-0ABF1577D2",
+        "role": "P5",
+        "variant": "changed_order",
+        "group": "tv1-poc",
+        "sha256": "0ABF1577D295D3B1D17BA202034B22ED6DA3A3B79F1301B9DF3DD40261C8656D",
+        "rationale": "Biến thể đổi thứ tự resolve API để kiểm tra không phụ thuộc thứ tự cố định."
+      }
+    ],
+    "diagnostic": [
+      {
+        "sample_id": "S-2916E4F9E8",
+        "role": "E1",
+        "variant": "diagnostic_wrong_hash",
+        "group": "tv1-poc",
+        "sha256": "2916E4F9E886E86343E08E0E525CF2CA13D9D6E4705EC68C7C0921E9A81EAA0E",
+        "rationale": "Mẫu lỗi hash sai, thoát an toàn trước khi gọi API marker; đánh giá riêng về xử lý lỗi và giới hạn dynamic."
+      },
+      {
+        "sample_id": "S-F24E0C6E20",
+        "role": "E2",
+        "variant": "diagnostic_early_exit",
+        "group": "tv1-poc",
+        "sha256": "F24E0C6E2066452C8C8CC3CA7A4E51103E27AF2BF435C87CCADBF021271E5DE8",
+        "rationale": "Mẫu lỗi dừng sớm trước đường thực thi resolver/marker; kiểm tra giới hạn quan sát lúc chạy."
+      }
+    ]
+  }
+}
+

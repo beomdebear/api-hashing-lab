@@ -1,0 +1,44 @@
+{
+  "schema": "tv4-d1-config/1.0",
+  "version": "1.0.0",
+  "detector_name": "D1",
+  "input_contract": {
+    "static_format": "per-sample JSON directory (tv2-d1-static-input/1.0)",
+    "dynamic_format": "consolidated CSV (TV3 dynamic-features.csv + optional debug-reference.csv)",
+    "join_key": "sha256",
+    "null_policy": "Giá trị null hoặc trường nằm trong danh sách missing không được tự coi là benign (0.0); nếu rơi vào trường bắt buộc thì đánh dấu nguồn tương ứng là analysis_failed."
+  },
+  "static_rules": {
+    "required_chain_fields": [
+      "export_names_enumerated",
+      "export_name_to_hash",
+      "hash_to_compare",
+      "compare_to_name_selection",
+      "selection_to_resolve",
+      "resolve_to_pointer_use"
+    ],
+    "min_chain_score": 0.5,
+    "strict_core_fields": [
+      "export_name_to_hash",
+      "hash_to_compare",
+      "selection_to_resolve"
+    ],
+    "min_strict_core_score": 1.0,
+    "dynamic_resolution_fields": [
+      "imports_get_proc_address",
+      "get_proc_address_calls"
+    ]
+  },
+  "dynamic_rules": {
+    "min_valid_runs_for_majority": 2,
+    "allow_single_run_in_dev": false,
+    "require_collector_success": true,
+    "dynamic_only_can_emit_api_hashing": false,
+    "notes": "Theo thiết kế đồ án, chỉ thấy GetProcAddress và gọi gián tiếp ở runtime là dynamic_resolution_observed, chưa đủ kết luận API hashing nếu không có bằng chứng vòng hash."
+  },
+  "fusion_rules": {
+    "allow_static_fallback_when_dynamic_missing": false,
+    "policy": "D1 yêu cầu cả nguồn static và nguồn dynamic hợp lệ khớp SHA-256. Nếu một trong hai nguồn analysis_failed hoặc thiếu/lệch SHA-256, D1 trả về analysis_failed để không ngụy trang static-only thành D1."
+  }
+}
+
