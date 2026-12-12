@@ -1,0 +1,55 @@
+{
+  "run_id": "R-20261211T135522Z-test-1.0.1-tv4split",
+  "split": "test",
+  "ground_truth_sha256": "EA58B540BC095CF4B41379E7B6851C1FBEDA2F3E9790FFD67058BEF46B3583B1",
+  "ground_truth_file": "evaluation/ground-truth.csv",
+  "label_status": "approved",
+  "detectors": {
+    "d0": {
+      "samples_total": 6,
+      "analysis_succeeded": 6,
+      "counts": {
+        "TP": 4,
+        "TN": 1,
+        "FP": 1,
+        "FN": 0,
+        "UNKNOWN": 0
+      },
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8889,
+      "worst_case": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889
+      },
+      "analysis_ms": {
+        "median": 138.5,
+        "max": 144.5
+      }
+    },
+    "static-only": {
+      "samples_total": 6,
+      "analysis_succeeded": 6,
+      "counts": {
+        "TP": 4,
+        "TN": 2,
+        "FP": 0,
+        "FN": 0,
+        "UNKNOWN": 0
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "worst_case": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "analysis_ms": {
+        "median": 138.5,
+        "max": 144.5
+      }
+    }
+  }
+}

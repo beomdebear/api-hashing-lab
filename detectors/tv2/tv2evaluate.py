@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Joins predictions with the separate ground truth and reports per-sample results.
 
-``unknown`` is never turned into benign. Headline metrics use decided samples;
+The label status is copied from the ground-truth file, so a run scored against
+TV4's approved labels says so. ``unknown`` is never turned into benign. Headline metrics use decided samples;
 the ``worst_case`` block counts each unknown as an error. A zero denominator is
 reported as null (N/A).
 """
@@ -57,6 +58,11 @@ def first_evidence(pred):
     return ""
 
 
+def display_path(path):
+    path = Path(path).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+
+
 def evaluate(run_dir, truth_path, manifest_path):
     with open(truth_path, newline="", encoding="utf-8") as handle:
         truth = {r["sample_id"]: r for r in csv.DictReader(handle)}
@@ -65,7 +71,7 @@ def evaluate(run_dir, truth_path, manifest_path):
     run_doc = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     report, all_rows = {"run_id": run_doc["run_id"], "split": run_doc["split"],
                         "ground_truth_sha256": hashlib.sha256(Path(truth_path).read_bytes()).hexdigest().upper(),
-                        "label_status": "provisional, proposed by TV2, not approved by TV4",
+                        "ground_truth_file": display_path(truth_path), "label_status": None,
                         "detectors": {}}, []
     for folder in sorted((run_dir / "predictions").iterdir()):
         rows = []
@@ -85,6 +91,8 @@ def evaluate(run_dir, truth_path, manifest_path):
                          "reason": reason_for(pred, outcome), "evidence": first_evidence(pred)})
         report["detectors"][folder.name] = summarize(rows)
         all_rows.extend(rows)
+    statuses = sorted({truth[r["sample_id"]].get("label_status") or "not recorded" for r in all_rows})
+    report["label_status"] = ", ".join(statuses) or "not recorded"
     return report, all_rows
 
 

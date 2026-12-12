@@ -1,6 +1,6 @@
 # Dấu hiệu và kết quả ban đầu của các mẫu đối chứng đề xuất
 
-`TV2C-B3..B6` là mẫu do TV2 đề xuất cho vai trò B3–B6. **TV4 chưa xác nhận**, nên đây chưa phải B3–B6 chính thức.
+`TV2C-B3..B6` là mẫu do TV2 đề xuất cho vai trò B3–B6. Dùng làm B3–B6: nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`).
 
 | Mẫu | Vai trò đề xuất | SHA-256 | Import GetProcAddress | Vòng giống hash | Gọi gián tiếp ngoài IAT | Duyệt tên export | Tên export → hash | D0 | Static-only |
 |---|---|---|---|---|---|---|---|---|---|

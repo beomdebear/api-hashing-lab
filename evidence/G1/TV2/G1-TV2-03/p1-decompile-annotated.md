@@ -1,6 +1,6 @@
 # Decompile P1 có chú thích (bản văn bản)
 
-Mã dưới đây do decompiler Ghidra 12.2 xuất ở chế độ headless. Dòng `// [TV2]` do script TV2 chèn. **Đây không phải ảnh GUI.**
+Mã dưới đây do decompiler Ghidra 12.2 xuất ở chế độ headless. Dòng `// [TV2]` do script TV2 chèn. **Đây không phải ảnh GUI.** Ảnh GUI ở [gui-images.md](gui-images.md).
 
 ## Vòng hash — `FUN_140001000`
 

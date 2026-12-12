@@ -2,7 +2,7 @@
 
 Nội dung: Cơ chế PE, imports, exports và địa chỉ hàm.
 
-Trạng thái: **Đã kiểm tra, còn thiếu minh chứng nghiệm thu**.
+Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 Tài liệu của task: `tv2/G1-TV2-01/`.
 
@@ -13,9 +13,10 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 - `tv2/G1-TV2-01/images/pe-mechanism.png`
 - `tv2/G1-TV2-01/pe-notes.md`
 - `tv2/G1-TV2-01/static-checklist.md`
+- TV1 đồng ý 12 dấu hiệu: `evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md` (`d63711f`)
 
 ## Còn thiếu
 
-- TV1 chưa xác nhận danh sách dấu hiệu chung.
+- Không thiếu phần của TV2. Giới hạn: TV1 đồng ý trong phạm vi tài liệu TV2 và khớp SHA-256, chưa disassemble độc lập (xem `tv2/G3-TV2-03/tv1-review.md`).
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

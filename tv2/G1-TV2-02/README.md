@@ -1,6 +1,6 @@
 # G1-TV2-02 — Phân tích B1/B2 bằng Ghidra
 
-Trạng thái: **Bị chặn ở phần cụ thể**.
+Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 ## Tài liệu trong thư mục này
 
@@ -13,10 +13,11 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 - [`evidence/G1/TV2/G1-TV2-02/ghidra-headless/`](../../evidence/G1/TV2/G1-TV2-02/ghidra-headless)
 - [`scripts/tv2-ghidra.ps1`](../../scripts/tv2-ghidra.ps1)
 - [`scripts/ghidra/Tv2Export.java`](../../scripts/ghidra/Tv2Export.java)
+- [`evidence/G1/TV2/G1-TV2-02/gui-images.md`](../../evidence/G1/TV2/G1-TV2-02/gui-images.md)
 
 ## Còn thiếu
 
-- Ảnh imports, strings và lời gọi từ GUI Ghidra.
+- Không thiếu. Giới hạn: bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu lấy từ export headless ([`evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`](../../evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv)).
 
 ## Các bước
 
@@ -25,4 +26,4 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 | G1-TV2-02.01 | Build và định danh B1/B2 | Hoàn thành và đã kiểm chứng | Không |
 | G1-TV2-02.02 | Phân tích headless | Hoàn thành và đã kiểm chứng | Không |
 | G1-TV2-02.03 | Lập bảng B1/B2 | Hoàn thành và đã kiểm chứng | Không |
-| G1-TV2-02.04 | Chụp ảnh GUI | Bị chặn ở phần cụ thể | Ảnh GUI Ghidra: cần người dùng chạy [`scripts/tv2-capture-gui.ps1`](../../scripts/tv2-capture-gui.ps1) (xem [`tv2/HUONG-DAN-CHUP-ANH.md`](../HUONG-DAN-CHUP-ANH.md)) |
+| G1-TV2-02.04 | Chụp ảnh GUI | Hoàn thành và đã kiểm chứng | Bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu dựa vào export headless |

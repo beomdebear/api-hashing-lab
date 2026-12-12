@@ -1,2 +1,4 @@
-﻿sample_id,pid,thread_id,api,module,module_base,returned_address,rva,indirect_call_address,call_target_verified
-P1,8356,1992,CreateFileW,kernel32.dll,0x00007FFD3D140000,0x00007FFD3D1970B0,0x570B0,0x00007FF7A2FD15B1,true
+sample_id,run_id,pid,thread_id,api,module,module_base,returned_address,rva,caller_return_address,indirect_call_address,indirect_call_verified,resolution_status,binary_sha256_vm,evidence_path,source_commit
+P1,missing,8356,1992,CreateFileW,kernel32.dll,0x00007FFD3D140000,0x00007FFD3D1970B0,0x570B0,0x00007FF7A2FD13B7,0x00007FF7A2FD15B1,true,observed,not_verified,evidence/G1/TV3/G1-TV3-03/P1_CreateFileW_return.png|evidence/G1/TV3/G1-TV3-03/P1_GetProcAddress_CreateFileW.png|evidence/G1/TV3/G1-TV3-03/P1_call_target.png,54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff
+P1,missing,8356,1992,WriteFile,kernel32.dll,0x00007FFD3D140000,not_verified,not_verified,not_verified,not_verified,not_verified,not_verified,not_verified,evidence/G1/TV3/G1-TV3-03/P1_call_target.png,54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff
+P1,missing,8356,1992,CloseHandle,kernel32.dll,0x00007FFD3D140000,not_verified,not_verified,not_verified,not_verified,not_verified,not_verified,not_verified,evidence/G1/TV3/G1-TV3-03/P1_call_target.png,54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff

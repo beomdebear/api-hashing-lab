@@ -1,31 +1,50 @@
-﻿{
-    "task_id":  "G2-TV3-01",
-    "sample_id":  "B2",
-    "pid":  8560,
-    "source":  "x64dbg screenshots from G1-TV3-02",
-    "module":  "kernel32.dll",
-    "module_base":  "0x00007FF8252C0000",
-    "api_addresses":  [
-                          {
-                              "api":  "CreateFileW",
-                              "returned_address":  "0x00007FF8253170B0",
-                              "rva":  "0x570B0"
-                          },
-                          {
-                              "api":  "WriteFile",
-                              "returned_address":  "0x00007FF825317580",
-                              "rva":  "0x57580"
-                          },
-                          {
-                              "api":  "CloseHandle",
-                              "returned_address":  "0x00007FF825316E00",
-                              "rva":  "0x56E00"
-                          }
-                      ],
-    "limitations":  [
-                        "Addresses belong to B2 debug session PID 8560",
-                        "No raw memory snapshot collected",
-                        "WriteFile and CloseHandle indirect calls not verified",
-                        "Additional independent run required for ASLR comparison"
-                    ]
+{
+  "schema_version": 1,
+  "task_id": "G2-TV3-01",
+  "run_id": "missing",
+  "binary_sha256_vm": "not_verified",
+  "module": "kernel32.dll",
+  "source": "x64dbg",
+  "verification_status": "observed",
+  "memory_snapshot_status": "not_measured",
+  "sample_id": "B2",
+  "pid": 8560,
+  "thread_id": 9052,
+  "observed_at": "2026-11-22T03:33",
+  "time_kind": "screen_clock_minute",
+  "module_base": "0x00007FF8252C0000",
+  "dll_version": "missing",
+  "dll_version_evidence_path": "missing",
+  "dll_version_evidence_commit": "missing",
+  "evidence_source": "evidence/G1/TV3/G1-TV3-02/B2_kernel32_module_map.png",
+  "source_commit": "586e8b4ca0360832874434df52017cd5375c23ad",
+  "api_addresses": [
+    {
+      "api": "CreateFileW",
+      "returned_address": "0x00007FF8253170B0",
+      "rva": "0x570B0",
+      "indirect_call_address": "not_verified",
+      "indirect_call_verified": "not_verified",
+      "api_evidence_path": "evidence/G1/TV3/G1-TV3-02/B2_CreateFileW_return.png",
+      "call_evidence_path": "missing"
+    },
+    {
+      "api": "WriteFile",
+      "returned_address": "0x00007FF825317580",
+      "rva": "0x57580",
+      "indirect_call_address": "not_verified",
+      "indirect_call_verified": "not_verified",
+      "api_evidence_path": "evidence/G1/TV3/G1-TV3-02/B2_WriteFile_return.png",
+      "call_evidence_path": "missing"
+    },
+    {
+      "api": "CloseHandle",
+      "returned_address": "0x00007FF825316E00",
+      "rva": "0x56E00",
+      "indirect_call_address": "not_verified",
+      "indirect_call_verified": "not_verified",
+      "api_evidence_path": "evidence/G1/TV3/G1-TV3-02/B2_CloseHandle_return.png",
+      "call_evidence_path": "missing"
+    }
+  ]
 }

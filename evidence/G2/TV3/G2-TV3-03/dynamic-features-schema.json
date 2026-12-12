@@ -1,0 +1,251 @@
+{
+  "schema_version": "0.2.0-draft",
+  "approval_status": "needs_reviewer",
+  "status_meanings": {
+    "missing": "Expected record or field was unavailable.",
+    "not_measured": "The source did not collect this measurement.",
+    "not_verified": "Available material does not establish the claim.",
+    "analysis_failed": "An analysis was attempted and hit an error or contradictory evidence."
+  },
+  "dynamic_features": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.2.0-draft"
+      ]
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "sample_id": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1,
+      "null_token": "missing"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "exit_code": {
+      "type": "integer",
+      "null_token": "missing"
+    },
+    "marker_created": {
+      "type": "boolean",
+      "null_token": "missing"
+    },
+    "run_status": {
+      "type": "string",
+      "enum": [
+        "exit_zero",
+        "exit_nonzero",
+        "launch_error",
+        "timeout",
+        "runner_error"
+      ]
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 0,
+      "null_token": "missing"
+    },
+    "marker_write_events": {
+      "type": "integer",
+      "minimum": 0,
+      "null_token": "missing"
+    },
+    "collector_status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "incomplete",
+        "analysis_failed"
+      ]
+    },
+    "telemetry_source": {
+      "type": "string",
+      "enum": [
+        "procmon"
+      ]
+    },
+    "api_resolution_status": {
+      "type": "string",
+      "enum": [
+        "not_measured"
+      ]
+    },
+    "indirect_call_status": {
+      "type": "string",
+      "enum": [
+        "not_measured"
+      ]
+    },
+    "module_map_status": {
+      "type": "string",
+      "enum": [
+        "not_measured"
+      ]
+    },
+    "memory_snapshot_status": {
+      "type": "string",
+      "enum": [
+        "not_measured"
+      ]
+    },
+    "build_id": {
+      "type": "string"
+    },
+    "build_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|missing)$"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|missing)$"
+    },
+    "source_path": {
+      "type": "string"
+    },
+    "trace_path": {
+      "type": "string"
+    },
+    "trace_csv_path": {
+      "type": "string"
+    }
+  },
+  "debug_reference": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.2.0-draft"
+      ]
+    },
+    "telemetry_source": {
+      "type": "string",
+      "enum": [
+        "x64dbg"
+      ]
+    },
+    "sample_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "debug_pid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+    },
+    "time_kind": {
+      "type": "string",
+      "enum": [
+        "screen_clock_minute"
+      ]
+    },
+    "binary_sha256_vm": {
+      "type": "string",
+      "pattern": "^(?:[A-Fa-f0-9]{64}|missing|not_verified)$"
+    },
+    "reported_host_sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "build_id": {
+      "type": "string"
+    },
+    "build_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|missing)$"
+    },
+    "api": {
+      "type": "string"
+    },
+    "module": {
+      "type": "string"
+    },
+    "module_base": {
+      "type": "string"
+    },
+    "returned_address": {
+      "type": "string"
+    },
+    "call_target_address": {
+      "type": "string"
+    },
+    "rva": {
+      "type": "string"
+    },
+    "resolution_status": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "missing",
+        "not_measured",
+        "not_verified",
+        "analysis_failed"
+      ]
+    },
+    "indirect_call_status": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false",
+        "missing",
+        "not_measured",
+        "not_verified",
+        "analysis_failed"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "evidence_path": {
+      "type": "string"
+    },
+    "observation_path": {
+      "type": "string"
+    },
+    "call_evidence_path": {
+      "type": "string"
+    },
+    "timestamp_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "timestamp_path": {
+      "type": "string"
+    },
+    "process_created_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,7})?Z$",
+      "null_token": "missing"
+    },
+    "process_metadata_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|missing)$"
+    },
+    "process_metadata_path": {
+      "type": "string"
+    }
+  }
+}
