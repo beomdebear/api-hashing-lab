@@ -4,7 +4,7 @@ Kế hoạch theo tuần gốc và phụ thuộc nhóm nằm trong [task-tracker
 
 ## Lượt chạy và minh chứng
 
-Dùng Windows PowerShell 5.1 hoặc PowerShell 7+ trong Windows VM cô lập của nhóm. Trước khi chạy, tắt mạng VM, tạo snapshot sạch theo quy trình nhóm và xác nhận B1/B2 đúng SHA-256 ghi trong `evaluation/manifest.csv`. Lệnh Week 2 mặc định kiểm tra đủ cả hai binary và SHA-256 trước khi chạy mẫu nào.
+Dùng Windows PowerShell 5.1 (đã kiểm chứng thực tế) trong Windows VM cô lập của nhóm; mã nguồn có nhánh tương thích PowerShell 7+ (`$process.Kill($true)`) nhưng chưa kiểm chứng trực tiếp trên `pwsh`. Trước khi chạy, tắt mạng VM, tạo snapshot sạch theo quy trình nhóm và xác nhận B1/B2 đúng SHA-256 ghi trong `evaluation/manifest.csv`. Lệnh Week 2 mặc định kiểm tra đủ cả hai binary và SHA-256 trước khi chạy mẫu nào.
 
 TV1 đã chọn bộ binary chung phương án A do TV2 đóng gói (build ID `20261118-094956`) và xác nhận correctness 27/27 PASS. SHA B1/B2 trong manifest này khớp với manifest provisional của TV2. Gói ZIP được lưu dưới `artifacts/handoff/` và không nằm trong Git; TV2 báo SHA-256 ZIP là `9B3E511707870102A36C5562C5CB185318B1C665B673E382E48593E798F19769`. Lấy gói từ TV2, xác minh SHA trên rồi giải nén đúng các đường dẫn `binary_path` trong manifest trước khi chạy. TV3 đã có trace B1/B2 trên build khác, vì vậy không ghép trace cũ với các run mới nếu SHA khác. Để ghép evidence, TV3 cần dùng đúng binary chung và ghi run ID/SHA mới.
 

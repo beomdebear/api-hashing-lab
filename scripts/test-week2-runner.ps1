@@ -74,21 +74,33 @@ try {
     }
     Write-Log "Test 2 PASS: preflight blocked run before B1 executed (error='$preflightError')"
 
-    # Test 3: Controlled timeout terminates process and records timed_out
-    $pingExe = Join-Path $env:SystemRoot 'System32\ping.exe'
-    $pingHash = (Get-FileHash -LiteralPath $pingExe -Algorithm SHA256).Hash
+    # Test 3: Controlled timeout terminates process tree (parent + child) and records timed_out
     $t3Root = Join-Path $tempRoot 'test3-timeout'
-    $t3Dir = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $pingExe -Sha256 $pingHash `
-        -TimeoutSeconds 2 -OutputRoot $t3Root `
-        -Arguments @('-n', '10', '127.0.0.1')
+    $childScript = Join-Path $tempRoot 'child-sleeper.ps1'
+    @(
+        '$PID | Set-Content -LiteralPath child.pid -NoNewline -Encoding ASCII'
+        'Write-Output "child-started pid=$PID"'
+        'Start-Sleep -Seconds 30'
+    ) | Set-Content -LiteralPath $childScript -Encoding UTF8
+
+    $t3Dir = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $cmdExe -Sha256 $cmdHash `
+        -TimeoutSeconds 3 -OutputRoot $t3Root `
+        -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$childScript`"")
 
     $t3Meta = Get-Content -LiteralPath (Join-Path $t3Dir 'run.json') -Raw | ConvertFrom-Json
-    $stillAlive = Get-Process -Id $t3Meta.pid -ErrorAction SilentlyContinue
-
-    if ($t3Meta.status -ne 'timed_out' -or -not $t3Meta.process_terminated -or $null -ne $stillAlive) {
-        throw "Test 3 FAILED: timeout handling invalid (status=$($t3Meta.status), terminated=$($t3Meta.process_terminated))"
+    $childPidFile = Join-Path $t3Dir 'child.pid'
+    if (-not (Test-Path -LiteralPath $childPidFile -PathType Leaf)) {
+        throw "Test 3 FAILED: child process did not write child.pid in $t3Dir"
     }
-    Write-Log "Test 3 PASS: run_id=$($t3Meta.run_id) status=$($t3Meta.status) pid=$($t3Meta.pid) duration_ms=$($t3Meta.duration_ms) process_terminated=$($t3Meta.process_terminated)"
+    $childPid = [int]((Get-Content -LiteralPath $childPidFile -Raw).Trim())
+    Start-Sleep -Milliseconds 300
+    $parentAlive = $null -ne (Get-Process -Id $t3Meta.pid -ErrorAction SilentlyContinue)
+    $childAlive = $null -ne (Get-Process -Id $childPid -ErrorAction SilentlyContinue)
+
+    if ($t3Meta.status -ne 'timed_out' -or -not $t3Meta.process_terminated -or $parentAlive -or $childAlive) {
+        throw "Test 3 FAILED: timeout/process-tree handling invalid (status=$($t3Meta.status), terminated=$($t3Meta.process_terminated), parentAlive=$parentAlive, childAlive=$childAlive)"
+    }
+    Write-Log "Test 3 PASS: run_id=$($t3Meta.run_id) status=$($t3Meta.status) parent_pid=$($t3Meta.pid) child_pid=$childPid duration_ms=$($t3Meta.duration_ms) process_terminated=$($t3Meta.process_terminated) parent_alive=$parentAlive child_alive=$childAlive"
 
     if ($SaveEvidence) {
         $evDir = [IO.Path]::GetFullPath($EvidenceDir)
