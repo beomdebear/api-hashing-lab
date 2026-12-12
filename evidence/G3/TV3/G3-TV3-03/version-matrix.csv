@@ -1,0 +1,14 @@
+component,reference_commit,reference_version_or_build,reference_sha256,reference_scope,future_vm_commit,future_vm_version_or_build,future_vm_sha256,future_vm_evidence,future_vm_status
+Binary bundle,pending,20261118-094956,pending,TV2 common bundle of 13; manifest HEAD 7ee5880387d326e276f306c42b20cfe03dbb9bf8 had source_tree_dirty=true,pending,pending,pending,pending,pending
+B1 binary,pending,20261118-094958-476,1b52e1bc5c2ca66b7388dfd6ae2e15a5d296541487d9dab2bc9345b2d87636d8,PR #7 historical manifest and reconciled rows,pending,pending,pending,pending,pending
+B2 binary,pending,20261118-094958-476,4332381dac1948769c6a4d7bd02800a09302678907044fdf7a211da1da9446ce,PR #7 historical manifest and reconciled rows,pending,pending,pending,pending,pending
+P1 binary,pending,20261118-094958-476,0277d53b1124978b29154bfa4c11ca62e69cccf4af614199da8d2a5401366787,PR #7 historical manifest and reconciled rows,pending,pending,pending,pending,pending
+TV2 static,edf703c13e62bc6397fe7c8156651ead107aef7a,tv2-static-features/1.0,pending,Local origin/TV2 reference schema; D1 input uses tv2-d1-static-input/1.0,pending,pending,pending,pending,pending
+TV3 telemetry,46634a2d10d0ae0cf24a763c2ee52a5310131d02,0.2.0-draft,pending,PR #8 historical common-13 CSV exporter and draft schema,pending,pending,pending,pending,pending
+TV4 D1,4130b20c5ff24dd6a19b59748fc54eac96067d3f,1.0.0,pending,PR #16 config version; schema tv4-d1-config/1.0,pending,pending,pending,pending,pending
+Procmon common-13,pending,pending,pending,Historical batch-03/04/05,pending,pending,pending,pending,pending
+Procmon separate 9-sample batch,pending,4.12,pending,Historical trace_batch_20261206-050015; version from PML metadata,pending,pending,pending,pending,pending
+PMC common-13,3e38ac8c1a97f0644f3d7863d0230b5ec818f052,pending,9da9252c15816238ccce3cd57117532b4d28e6d0ea1c8e81a8a8ea28b38c7ffe,Exported after historical capture; lock not_verified,pending,pending,pending,pending,pending
+x64dbg,pending,pending,pending,Demo tool to verify on VM; historical debugger observations were separate sessions,pending,pending,pending,pending,pending
+Windows,pending,pending,pending,Exact edition build and UBR for historical 39 runs pending,pending,pending,pending,pending,pending
+VM snapshot,pending,pending,pending,Snapshot ID for historical 39 runs pending,pending,pending,pending,pending,pending
