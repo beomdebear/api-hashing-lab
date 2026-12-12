@@ -1,0 +1,18 @@
+﻿{
+    "schema":  "tv4-run/1.0",
+    "run_id":  "20261212T135522890Z-ba78c979a7a24ab39e9449d1ee3520c1",
+    "sample_id":  "FIXTURE-TIMEOUT",
+    "sha256":  "CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02",
+    "started_at_utc":  "2026-12-12T13:55:22.8905000+00:00",
+    "timeout_seconds":  3,
+    "status":  "timed_out",
+    "exit_code":  null,
+    "duration_ms":  3284,
+    "pid":  20340,
+    "process_terminated":  true,
+    "marker_sha256":  null,
+    "stdout":  "stdout.log",
+    "stderr":  "stderr.log",
+    "powershell_version":  "5.1.26100.9818",
+    "error":  null
+}
