@@ -6,21 +6,24 @@ TV1 — Xác minh batch 11/12, bổ sung hồ sơ R9 và phản hồi R1–R15
 
 ## Mô tả đề xuất
 
-TV1 đã đối chiếu batch `20261211-203259-830` trên build chung `20261118-094956`, build con `20261118-094958-476`. Kết quả **27/27 PASS**, đủ ba lượt mỗi mẫu. B1/B2/P1–P5 exit 0 với 21 marker hợp lệ. E1/E2 exit 10/20 và vắng marker ở cả sáu lượt. Không có timeout hoặc lỗi runner ghi nhận.
+TV1 đề nghị nghiệm thu bằng batch `20261211-203259-830` đã đối chiếu trên build chung `20261118-094956`, build con `20261118-094958-476`. Kết quả **27/27 PASS**, đủ ba lượt mỗi mẫu. B1/B2/P1–P5 exit 0 với 21 marker hợp lệ. E1/E2 exit 10/20 và vắng marker ở cả sáu lượt. Không có timeout hoặc lỗi runner ghi nhận.
 
-CSV và 27 JSON khớp từng trường. SHA-256 khớp manifest và EXE trong gói. Hồ sơ lưu 103 tệp nguyên byte cùng checksum cho batch 11/12. Batch `20261209-091442-620` được lưu riêng, cũng đạt 27/27 PASS. Collector ghi `not_collected` ở mọi lượt. Kết quả xác nhận correctness của mẫu. [So sánh hai batch](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+CSV và 27 JSON khớp từng trường. SHA-256 khớp manifest và EXE trong gói. Hồ sơ lưu 103 tệp nguyên byte cùng checksum cho batch 11/12. Batch `20261209-091442-620` được giữ làm minh chứng lịch sử, cũng đạt 27/27 PASS. Collector ghi `not_collected` ở mọi lượt. Kết quả xác nhận correctness của mẫu. [So sánh hai batch](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 R9 chuyển sang `WAITING_REVIEW`. Hồ sơ có chín ảnh công bố, gồm snapshot `TV1-R9-Preflight-20261211`, adapter, mạng preflight, CPU/RAM, runtime và hai ảnh PowerShell đọc lại CSV. Đã đối chiếu ảnh tổng hợp và đủ 27 dòng chi tiết theo run ID. Hai ảnh correctness được chụp từ thao tác đọc dữ liệu sau phiên. Hai truy vấn tuyến mặc định còn thiếu đầu ra đầy đủ và chưa có bản ghi mạng gắn trực tiếp với lúc checker chạy. Nhờ TV2 xem xét giới hạn này khi quyết định nghiệm thu R9. [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
 
 Theo review TV2, R8 đóng với giới hạn, R14 và R15 đã xử lý. Strings B1/B2 thuộc cùng SHA-256 bộ chung, với input TV1 khớp `0620b59`. Các mục lịch sử thiếu tiếp tục ghi `missing`. TV1 đã đối chiếu 12 dấu hiệu bằng tài liệu và output TV2. Telemetry và kết quả D1 còn chờ đầu ra cùng SHA-256 và evaluator. [Phản hồi R1–R15](TV1-REVIEW-RESPONSE.md) · [Đối chiếu static checklist](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md)
 
-## Commit đề xuất
+## Commit gói R9 đã có trên nhánh
 
 ```text
-docs(tv1): complete R9 evidence package for review
+d63711f docs(tv1): complete R9 evidence package for review
 ```
 
 ## Bản nháp lịch sử
+
+<details>
+<summary>Xem trao đổi, rà soát riêng tư và danh sách tệp ở các đợt trước</summary>
 
 # PR thứ nhất của TV1
 
@@ -160,3 +163,5 @@ REVIEW-TV1-PR4-8.md
 ```
 
 Toàn bộ `artifacts/` và mọi binary/OBJ nằm ngoài PR. Bản nháp này dùng để chép vào phần mô tả PR. Các tệp đã tracked ngoài diff, kể cả manifest audit lịch sử, không thuộc danh sách stage.
+
+</details>

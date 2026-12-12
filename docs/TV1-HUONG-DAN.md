@@ -2,7 +2,7 @@
 
 Đợt đánh giá hiện tại dùng bộ TV2 `20261118-094956` theo phương án A.
 Các lệnh build ở mục 1–6 là quy trình phát triển ban đầu. Để tiếp nhận bộ chung
-và kiểm tra correctness trên Windows VM cô lập, xem [các bước tiếp theo](TV1-NEXT-STEPS.md).
+và kiểm tra correctness trên Windows VM cô lập, xem [hồ sơ bộ chung](TV1-COMMON-BINARY-CHECK.md) và mục 7. Tiến độ hiện tại nằm ở [tracker TV1](TV1-TASK-TRACKER.md).
 
 Bạn phụ trách mẫu PoC, tính đúng của cơ chế tìm API, biến thể và giải thích cách hoạt động.
 Không cần tự viết detector thay TV2/TV4. Hoàn thành TV1 nghĩa là có source, binary, log kiểm tra,
@@ -167,8 +167,13 @@ SHA-256; ảnh marker của P4/P5 và thư mục chạy mới không marker củ
 
 ## 7 Kiểm tra toàn bộ và bàn giao cuối tuần 7
 
-Tiếp nhận build TV2 và dùng checker theo [các bước tiếp theo](TV1-NEXT-STEPS.md).
-Giữ nguyên bộ đã chốt trong suốt đợt đánh giá.
+Đối chiếu ZIP, 13 SHA-256 và manifest theo [hồ sơ bộ chung](TV1-COMMON-BINARY-CHECK.md). Dùng nguyên gói đã chốt suốt đợt đánh giá. Trong Windows VM cô lập, đặt `$build` trỏ tới thư mục `tv1/` đã giải nén, có CSV manifest của build con và chín thư mục mẫu. Các mẫu probe và đối chứng ngoài phạm vi checker này.
+
+```powershell
+.\scripts\tv1-check.ps1 -BuildDir $build -Sample All -Repeat 3
+```
+
+Lệnh này dùng khi cần một phiên kiểm tra mới. Hồ sơ chờ nghiệm thu hiện dùng batch `20261211-203259-830`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 | Mẫu | Exit mong đợi | Marker |
 |---|---:|---|
@@ -176,7 +181,7 @@ Giữ nguyên bộ đã chốt trong suốt đợt đánh giá.
 | E1 | 10 | Không |
 | E2 | 20 | Không |
 
-Ba lần chạy mỗi binary để kiểm tra tính ổn định, không tính thành ba mẫu độc lập.
+Mỗi mẫu có ba lượt chạy riêng. Kiểm đủ 27 run ID, SHA-256 từng lượt, `timeout=False` và `correctness_pass=True`. Marker hợp lệ gồm `D08 LAB MARKER` và CRLF. Nếu batch dừng sớm, giữ log đã sinh, gồm `runner-error.txt` nếu có, và ghi mã lỗi để điều tra. Giữ bảo mật của máy ở trạng thái vận hành bình thường.
 `correctness_pass=True` của E1/E2 nghĩa là mẫu lỗi diễn ra đúng dự kiến, không phải tạo marker thành công.
 
 Kiểm tra bổ sung: chạy một mẫu thành công lần nữa trong CHÍNH thư mục run trước đó.

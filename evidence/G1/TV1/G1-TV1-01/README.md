@@ -11,4 +11,4 @@
 
 ## Phiên 11/12/2026
 
-Batch `20261211-203259-830` đạt 27/27 PASS trên build chung `20261118-094956`, build con `20261118-094958-476`. [Hai batch correctness](../../../G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
+Batch chính đề nghị nghiệm thu `20261211-203259-830` đạt 27/27 PASS trên build chung `20261118-094956`, build con `20261118-094958-476`. [Hai batch correctness](../../../G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
