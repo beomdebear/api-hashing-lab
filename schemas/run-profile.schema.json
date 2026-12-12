@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tv4-run-profile/1.1",
+  "title": "TV4 Run Profile Schema",
+  "description": "Hồ sơ ghép một lượt chạy theo run_id: phân biệt same_run_evidence vs same_binary_evidence, tách xác minh hash VM, kiểm tra chất lượng nguồn static/dynamic và xác minh độc lập marker.",
+  "type": "object",
+  "required": [
+    "schema",
+    "run_id",
+    "generated_at_utc",
+    "sample",
+    "execution_and_marker",
+    "static_evidence",
+    "runtime_trace",
+    "integrity_summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "tv4-run-profile/1.1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at_utc": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "object",
+      "required": ["sample_id", "role", "variant", "sha256", "binary_path", "build_id", "source_commit"],
+      "properties": {
+        "sample_id": { "type": "string" },
+        "role": { "type": "string" },
+        "variant": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9A-F]{64}$" },
+        "binary_path": { "type": "string" },
+        "build_id": { "type": "string" },
+        "source_commit": { "type": "string" }
+      }
+    },
+    "execution_and_marker": {
+      "type": "object",
+      "required": [
+        "status",
+        "exit_code",
+        "upstream_correctness_claimed",
+        "tv4_marker_verified",
+        "marker_verification_method",
+        "source_ref"
+      ],
+      "properties": {
+        "status": { "type": "string" },
+        "pid": { "type": ["integer", "null"] },
+        "exit_code": { "type": ["integer", "null"] },
+        "timeout": { "type": ["boolean", "null"] },
+        "upstream_correctness_claimed": { "type": ["boolean", "null"] },
+        "tv4_marker_verified": { "type": "boolean" },
+        "marker_verification_method": { "type": "string" },
+        "marker_content": { "type": ["string", "null"] },
+        "marker_sha256": { "type": ["string", "null"] },
+        "collector_status": { "type": ["string", "null"] },
+        "source_ref": { "type": "string" }
+      }
+    },
+    "static_evidence": {
+      "type": "object",
+      "required": ["status", "sha256_match", "quality_ok"],
+      "properties": {
+        "status": {
+          "enum": ["matched_complete", "incomplete_or_failed", "missing", "sha256_mismatch_rejected"]
+        },
+        "sha256_match": { "type": "boolean" },
+        "quality_ok": { "type": "boolean" },
+        "analysis_id": { "type": ["string", "null"] },
+        "analysis_status": { "type": ["string", "null"] },
+        "missing_required_features": { "type": "array", "items": { "type": "string" } },
+        "source_ref": { "type": ["string", "null"] },
+        "summary": { "type": ["object", "null"] }
+      }
+    },
+    "runtime_trace": {
+      "type": "object",
+      "required": [
+        "status",
+        "same_run_linked",
+        "same_binary_linked",
+        "d1_runtime_ready",
+        "same_run_evidence",
+        "same_binary_evidence",
+        "mismatched_references"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "same_run_d1_ready",
+            "same_run_incomplete",
+            "same_binary_only",
+            "sha256_mismatch_rejected",
+            "missing"
+          ]
+        },
+        "same_run_linked": { "type": "boolean" },
+        "same_binary_linked": { "type": "boolean" },
+        "d1_runtime_ready": { "type": "boolean" },
+        "same_run_evidence": { "type": "array" },
+        "same_binary_evidence": { "type": "array" },
+        "mismatched_references": { "type": "array" }
+      }
+    },
+    "integrity_summary": {
+      "type": "object",
+      "required": [
+        "manifest_sha256_match",
+        "same_binary_linked",
+        "same_run_linked",
+        "d1_evidence_complete",
+        "profile_complete",
+        "blocking_gaps"
+      ],
+      "properties": {
+        "manifest_sha256_match": { "type": "boolean" },
+        "same_binary_linked": { "type": "boolean" },
+        "same_run_linked": { "type": "boolean" },
+        "d1_evidence_complete": { "type": "boolean" },
+        "profile_complete": { "type": "boolean" },
+        "blocking_gaps": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
