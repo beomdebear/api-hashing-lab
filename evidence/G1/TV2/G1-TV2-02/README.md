@@ -2,7 +2,7 @@
 
 Nội dung: Phân tích B1/B2 bằng Ghidra.
 
-Trạng thái: **Bị chặn ở phần cụ thể**.
+Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 Tài liệu của task: `tv2/G1-TV2-02/`.
 
@@ -14,9 +14,10 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 - `evidence/G1/TV2/G1-TV2-02/ghidra-headless/`
 - `scripts/tv2-ghidra.ps1`
 - `scripts/ghidra/Tv2Export.java`
+- `evidence/G1/TV2/G1-TV2-02/gui-images.md`
 
 ## Còn thiếu
 
-- Ảnh imports, strings và lời gọi từ GUI Ghidra.
+- Không thiếu. Giới hạn: bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu lấy từ export headless (`evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`).
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

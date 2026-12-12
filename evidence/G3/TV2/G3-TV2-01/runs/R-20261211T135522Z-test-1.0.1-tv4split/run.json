@@ -1,0 +1,69 @@
+{
+  "schema": "tv2-run/1",
+  "run_id": "R-20261211T135522Z-test-1.0.1-tv4split",
+  "split": "test",
+  "started_at": "2026-12-11T13:55:22+00:00",
+  "git_head": "edf703c13e62bc6397fe7c8156651ead107aef7a",
+  "lock": "configs/tv2/locks/rule-lock-1.0.1.json",
+  "extractor": {
+    "version": "1.0.1",
+    "config_sha256": "C4651F3D9BDF0B70AC55609445DE15ADD436DCC05BE408172EF2CADB545450CB",
+    "code_sha256": "F2FED07E22120CEB2686C64454B4A63ED7021B3671F10BCE69AFF8FB1A87E451"
+  },
+  "detectors": {
+    "d0": {
+      "version": "1.0.0",
+      "config_sha256": "4EF67359A60906F5950B9FC1D5E1547523D61190C8318E65F439BCD7BB4CC919"
+    },
+    "static-only": {
+      "version": "1.0.0",
+      "config_sha256": "18273F7223B50209969D3DB72F02A64D208CD24D045FD77128497E2C3E092E16"
+    }
+  },
+  "manifest": "configs/tv2/manifest-official-tv4.csv",
+  "manifest_sha256": "0944AA6899E85E2E86E0B0E742A14766E1A0517333664F0F5ADB08E09106B6A9",
+  "samples": [
+    {
+      "sample_id": "S-EB8A4426E1",
+      "sha256": "EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 47.5
+    },
+    {
+      "sample_id": "S-6E7DCBA2D1",
+      "sha256": "6E7DCBA2D1CAAA8E7DBB0A20FA2C44F9CE0ED5D14951D3AC266075675EFEC5F7",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 54.1
+    },
+    {
+      "sample_id": "S-C0A9BE62C1",
+      "sha256": "C0A9BE62C1B2B7EF24692DAF842C80A91CF55E604B27C9F7D6E59CFDE4C74AE9",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 138.5
+    },
+    {
+      "sample_id": "S-9D9F49C84A",
+      "sha256": "9D9F49C84A60E6297DED31BDE8CF0D34870607EDD58D8FA2FF4D9F2A4618B472",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 144.5
+    },
+    {
+      "sample_id": "S-9750799FF7",
+      "sha256": "9750799FF7B91A591D11729A9B1B1FB4496CA09190A52E78A57ED1BF3C939EE7",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 144.1
+    },
+    {
+      "sample_id": "S-0ABF1577D2",
+      "sha256": "0ABF1577D295D3B1D17BA202034B22ED6DA3A3B79F1301B9DF3DD40261C8656D",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 128.0
+    }
+  ]
+}

@@ -1,50 +1,79 @@
 # Review phần PoC của TV1
 
-- Phiên bản được review: `1aadb9d` (09/12/2026, nhánh `tv1`, gồm `cdca089`, `635480d`, `1aadb9d`), đã có trong nhánh `TV2` qua merge `79adf30`. Lần review trước dùng `e4ded37`.
+- Phiên bản được review: `d63711f` (11/12/2026, nhánh `tv1`, head của PR #11), đã có trong nhánh `TV2` qua merge `5715cc9`. Lần review trước dùng `1aadb9d`.
 - Người thực hiện: AI hỗ trợ TV2. Không có tệp TV1 nào bị sửa nội dung.
-- TV1 trả lời R1–R13 trong `docs/TV1-REVIEW-RESPONSE.md`: 11 mục resolved, R8 và R9 pending. R14, R15 không có dòng trả lời riêng nhưng đã được sửa. TV1 đề nghị TV2 chấp thuận ngoại lệ cho R9. Kết quả kiểm từng mục nằm ở bảng "Phản hồi của TV1".
-- `docs/TV1-REVIEW-RESPONSE.md` ghi TV2 đã đồng ý 11 mục. Cột "Đề xuất" của các bản review trước là đề xuất của AI; repo TV2 chưa ghi quyết định của thành viên TV2.
-- Binary kiểm tra: build `20261118-094956` do TV2 build lại từ source, là bộ chung nhóm đã chọn. TV1 chạy correctness trên chính bộ này (batch `20261209-091442-620`).
+- Quyết định lần 1: TV2 đăng review PR #11 lúc 20:19:11 ngày 11/12/2026 (UTC+7) trên `1aadb9d`. Nội dung: đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch `20261209-091442-620`, R14/R15 đã xử lý, G1-TV1-02/03 chưa phê duyệt. Nguyên văn ở `evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md`.
+- Quyết định lần 2 (sau review `d63711f`): thành viên TV2 đóng R9 với giới hạn theo batch `20261211-203259-830`, phê duyệt G1-TV1-02 và phê duyệt G1-TV1-03 với giới hạn R8. Biên bản `evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`.
+- TV1 trả lời R1–R15 trong `docs/TV1-REVIEW-RESPONSE.md`: 13 mục `resolved`, 1 mục `closed with limitations`, 1 mục `WAITING_REVIEW`. Sau review lúc 20:19, TV1 thêm batch `20261211-203259-830` và chín ảnh cho R9.
+- Binary kiểm tra: build `20261118-094956` do TV2 build lại từ source, là bộ chung nhóm đã chọn. TV1 chạy correctness hai lần trên chính bộ này (batch `20261209-091442-620` và `20261211-203259-830`).
 
-## Kết luận đề xuất
+## Kết luận
 
-TV1 ghi reviewer là TV2 (chưa phê duyệt) ở hai task dưới đây. Đây là đề xuất của AI, quyết định thuộc về thành viên TV2.
+Thành viên TV2 quyết định ngày 11/12/2026 theo đề xuất của AI trong bản review này (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`). Cột lý do được tính lại mỗi lần sinh tài liệu.
 
-| Task | Đề xuất | Lý do |
+| Mục | Quyết định của TV2 | Lý do |
 |---|---|---|
-| G1-TV1-02 | Chưa phê duyệt | B1/B2 đạt 6/6 trên bộ chung, đã kiểm lại từng lượt và khớp. Imports và strings trên cùng SHA-256 có ở export Ghidra của TV2, nguồn khớp `0620b59`. Còn chặn: R9 (lượt chạy dùng để nghiệm thu không có minh chứng snapshot và ngắt mạng) và ảnh marker gắn run ID mà TV1 tự ghi là còn thiếu. |
-| G1-TV1-03 | Chưa phê duyệt | P1 đạt 3/3 trên bộ chung, đã kiểm lại từng lượt và khớp. Audit DJB2 khớp ba hash. Còn chặn: R9 như trên. Mã thoát của tiến trình audit vẫn thiếu (R8), đề xuất ghi ở lần audit mới trên DLL của VM. |
+| R9 | Đóng với giới hạn | TV1 đã làm đủ bốn việc TV2 nhờ: có snapshot và adapter ngắt trước batch, có ảnh Snapshot Manager và ảnh trạng thái mạng, đã chạy lại 27 lượt với batch ID mới và cả 27 lượt khớp. Giới hạn: không có minh chứng mạng từ lúc chụp ảnh mạng tới hết batch, ảnh tuyến không trọn, ảnh 08–09 là bản đọc lại sau phiên. Chín mẫu không import DLL mạng, nên các giới hạn này không đổi kết quả correctness. Batch `20261209-091442-620` giữ quyết định không chấp thuận. |
+| G1-TV1-02 | Phê duyệt | B1/B2 đạt 6/6 ở mỗi batch, đã kiểm lại từng lượt ở cả hai batch và khớp. Nội dung marker kiểm từ byte đã commit; ảnh 09 gắn cờ marker với run ID. Imports và strings trên cùng SHA-256 có ở export Ghidra của TV2, nguồn khớp `0620b59`. R8 đã đóng với giới hạn. |
+| G1-TV1-03 | Phê duyệt với giới hạn R8 | P1 đạt 3/3 ở mỗi batch, đã kiểm lại từng lượt ở cả hai batch và khớp. Audit DJB2 khớp ba hash. Mã thoát của tiến trình audit vẫn thiếu; theo quyết định R8, ghi ở lần audit mới trên VM (G2-TV1-03). |
 
-Nếu TV1 chạy lại batch sau khi tạo snapshot và ngắt mạng, có ảnh kèm theo, và thành viên TV2 chấp nhận cách đóng R8 dưới đây, hai task này đủ điều kiện xem xét phê duyệt.
+## Hồ sơ R9 (batch `20261211-203259-830`)
 
-## Phản hồi của TV1 (`1aadb9d`)
+Đối chiếu các việc TV2 nhờ ở review PR #11 với `evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md` và ảnh. Kiểm bằng `tv1_r9()` trong `detectors/tv2/tv2report.py`.
 
-Cột cuối là đề xuất của AI. Thành viên TV2 quyết định có chấp nhận hay không.
-
-| Mã | TV1 ghi | TV2 kiểm | Đề xuất |
+| Yêu cầu | Nguồn | Bằng chứng | Kết quả |
 |---|---|---|---|
-| R1 | resolved | Từ `0620b59` (nguồn của bộ chung) tới `1aadb9d`, source mẫu chỉ đổi hai dòng chú thích trong `samples/common/tv1_resolver.h`. Bộ binary chung vẫn ứng với mã hiện tại | Đồng ý |
+| Batch `20261209-091442-620` (đã quyết định) | `evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md` | Preflight ghi adapter Ethernet hoạt động và có tuyến mặc định IPv4. Snapshot duy nhất TV1 công bố tạo ngày 11/12, sau batch này. TV2 không chấp thuận ngoại lệ ở review PR #11 | Không có minh chứng VM cô lập |
+| Tạo snapshot | `04-snapshot-manager.png` | Snapshot tạo lúc 20:24:24, trước lượt đầu của batch 8 phút 36 giây. Mô tả ghi build chung và adapter đã ngắt | Đạt |
+| Ngắt adapter | `03-vmware-network.png`, `05-network-isolation.png` | VMware bỏ chọn `Connected` và `Connect at power on`. Guest ghi `Ethernet0 Disconnected` lúc 20:26:15, trước batch 6 phút 44 giây | Đạt ở preflight |
+| Chụp Snapshot Manager và trạng thái mạng | `04`, `05` | Có cả hai ảnh. Ảnh 05 không cho thấy trọn đầu ra hai lệnh `Get-NetRoute`, nhưng adapter duy nhất đang `Disconnected` | Đạt, đầu ra tuyến không trọn |
+| Chạy lại 27 lượt với batch ID mới | `08`, `09`, bảng correctness ở trên | Batch `20261211-203259-830` chạy 20:32:59–20:33:01 (UTC+7). Hai ảnh đọc lại CSV sau phiên khớp từng dòng CSV | Đạt |
+| Mạng tại lúc chạy (TV2 không yêu cầu) | Không có | Không có ảnh hay log mạng trong khoảng 20:26:15–20:33:01. Checker không ghi trạng thái mạng | Không có minh chứng |
+| Mẫu có dùng mạng không | Imports Ghidra của chín mẫu trên bộ chung | DLL ngoài KERNEL32, VCRUNTIME140 và `api-ms-win-crt-*`: không có. Ba API resolve động là API tệp (`CreateFileW`, `WriteFile`, `CloseHandle`) | Không dùng mạng |
+| Cấu hình CPU | `01-vmware-cpu.png`, `06-windows-cpu-information.png` | VMware cấp 2 socket × 2 lõi; Windows 10 Home chỉ dùng 1 socket nên guest thấy 2 lõi. Không ảnh hưởng correctness, cần ghi khi so thời gian với TV3 | Ghi nhận |
+
+Chín ảnh ở `evidence/G1/TV1/G1-TV1-01/r9/20261211/publication-redacted/`. Giờ sửa ảnh gốc (UTC+7) lấy từ `image-sha256.csv` do TV1 ghi; ảnh gốc giữ trên máy TV1. SHA-256 của chín bản công bố khớp danh mục: có. Cột cuối là nội dung TV2 đọc trực tiếp từ ảnh.
+
+| Ảnh | Giờ sửa ảnh gốc | So với batch | TV2 đọc được |
+|---|---|---|---|
+| `01-vmware-cpu.png` | 20:23:46 | trước batch | VMware: 2 processor × 2 core, tổng 4 lõi; RAM 4 GB; Network Adapter NAT |
+| `02-vmware-memory.png` | 20:23:54 | trước batch | VMware cấp 4096 MB |
+| `03-vmware-network.png` | 20:24:09 | trước batch | NAT; ô `Connected` và `Connect at power on` đều bỏ chọn. Ô `Connected` bị làm mờ, thường gặp khi VM đang tắt |
+| `04-snapshot-manager.png` | 20:25:01 | trước batch | Snapshot `TV1-R9-Preflight-20261211` tạo 11/12/2026 8:24:24 CH, mô tả ghi build chung `20261118-094956` và adapter đã ngắt; `You Are Here` nằm ngay sau snapshot |
+| `05-network-isolation.png` | 20:26:24 | trước batch | Giờ guest `2026-12-11T20:26:15.9861958+07:00`; `Ethernet0 Disconnected 0 bps`. Hai lệnh `Get-NetRoute` có trong ảnh nhưng ảnh dừng ngay sau dòng adapter, không thấy dấu nhắc kế tiếp |
+| `06-windows-cpu-information.png` | 20:26:50 | trước batch | Windows 10 Home, `10.0.19045`, 64-bit; guest thấy 1 processor, 2 core, 2 logical; RAM 4.293.971.968 byte |
+| `07-runtime-information.png` | 20:27:10 | trước batch | PowerShell `5.1.19041.6456`, CLR `4.0.30319.42000`; `vcruntime140.dll` `14.51.36247.0` |
+| `08-correctness-summary.png` | 20:42:08 | sau batch | `Import-Csv` từ thư mục batch `20261211-203259-830`: 27 lượt, 3 lượt mỗi mẫu, 27 `True`, 27 timeout `False` |
+| `09-correctness-details.png` | 20:47:49 | sau batch | `Format-Table` 27 dòng: run ID `20261211-203259-830-<mẫu>-<1..3>`; B1/B2/P1–P5 exit 0, có marker; E1 exit 10, E2 exit 20, không marker; cả 27 PASS |
+
+## Phản hồi của TV1 (`d63711f`)
+
+Cột cuối ghi quyết định của TV2 nếu đã có (review PR #11 và biên bản R9). Các ô còn lại là kết quả kiểm của AI.
+
+| Mã | TV1 ghi | TV2 kiểm | Quyết định hoặc đề xuất |
+|---|---|---|---|
+| R1 | resolved | Từ `0620b59` (nguồn của bộ chung) tới `d63711f`, source mẫu chỉ đổi hai dòng chú thích trong `samples/common/tv1_resolver.h`. Bộ binary chung vẫn ứng với mã hiện tại | Đồng ý |
 | R2 | resolved | `docs/TV1-HUONG-DAN.md` mục 3 ghi GetProcAddress nhận tên export hoặc ordinal, PoC truyền tên | Đồng ý |
 | R3, R4 | resolved | Đã sửa ở `c6c7a7a`. `README-TV1.md` viết lại phần trạng thái theo đúng phạm vi minh chứng | Đồng ý |
-| R5, R10, R11 | resolved | `docs/TV1-TV3-HANDOFF.md` ghi phương án A, giới hạn linker timestamp và bảng trách nhiệm TV1–TV4. TV1 đã nhận gói; ZIP, 13 EXE và 27 lượt chạy khớp (mục "Correctness trên bộ chung") | Đồng ý |
+| R5, R10, R11 | resolved | `docs/TV1-TV3-HANDOFF.md` ghi phương án A, giới hạn linker timestamp và bảng trách nhiệm TV1–TV4. TV1 đã nhận gói; ZIP, 13 EXE và 54 lượt của hai batch khớp (mục "Correctness trên bộ chung") | Đồng ý |
 | R6 | resolved | `scripts/tv1-build.ps1` ghi `build_flags` bằng chính danh sách đối số, gồm `/utf-8` và `/INCREMENTAL:NO`. Chỉ áp dụng cho build mới (xem R14) | Đồng ý |
 | R7 | resolved | Phần giới hạn của `docs/TV1-HUONG-DAN.md` ghi sáu C4702 của E1 và cách đối chiếu | Đồng ý |
-| R8 | pending | TV1 đã tìm lại và ghi `missing` cho ba mục: strings B1/B2 lịch sử, source commit lúc build lịch sử, log exit của tiến trình audit. Các build lịch sử không còn là bộ đánh giá. Với bộ chung, strings B1/B2 có ở `evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`, `evidence/G1/TV2/G1-TV2-02/ghidra-headless/B2/strings.csv` (cùng SHA-256 bộ chung: đúng), nguồn khớp `0620b59`, build log ở `evidence/TV2-shared/build/20261118-094956/` | Đóng R8 với giới hạn: giữ ghi `missing` cho phần lịch sử, dùng bằng chứng bộ chung cho G1-TV1-02. Mã thoát audit ghi ở lần audit mới trên DLL của VM (G2-TV1-03) |
-| R9 | pending, xin TV2 chấp thuận ngoại lệ | `evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md` ghi adapter Ethernet đang hoạt động và có tuyến mặc định IPv4 trước batch. TV1 xác nhận chưa tạo snapshot. Quy trình của chính TV1 (`docs/TV1-HUONG-DAN.md` từ `0620b59`, `docs/TV1-NEXT-STEPS.md` bước 2) yêu cầu snapshot sạch và ngắt mạng. Số CPU (VMware 4, guest 2) và toolchain/runtime cùng phiên chưa đối chiếu | Không chấp thuận ngoại lệ. 27 lượt chạy chỉ mất khoảng 2 giây: tạo snapshot, ngắt adapter, chụp Snapshot Manager và trạng thái mạng, rồi chạy lại với batch ID mới. Nếu vẫn muốn dùng batch hiện tại, cả nhóm quyết định |
+| R8 | closed with limitations | TV1 đã tìm lại và ghi `missing` cho ba mục: strings B1/B2 lịch sử, source commit lúc build lịch sử, log exit của tiến trình audit. Các build lịch sử không còn là bộ đánh giá. Với bộ chung, strings B1/B2 có ở `evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`, `evidence/G1/TV2/G1-TV2-02/ghidra-headless/B2/strings.csv` (cùng SHA-256 bộ chung: đúng), nguồn khớp `0620b59`, build log ở `evidence/TV2-shared/build/20261118-094956/` | Quyết định TV2 (PR #11): đóng với giới hạn. Phần lịch sử giữ `missing`, bộ chung dùng bằng chứng trên, mã thoát audit ghi ở lần audit mới trên VM (G2-TV1-03). Biên bản `evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md` |
+| R9 | WAITING_REVIEW | Batch `20261209-091442-620`: preflight ghi Ethernet hoạt động, có tuyến mặc định, chưa có snapshot. Batch `20261211-203259-830`: chín ảnh khớp SHA-256 công bố; snapshot và adapter ngắt có ảnh trước batch; 27 lượt khớp; không có minh chứng mạng lúc chạy (mục "Hồ sơ R9") | Quyết định TV2: batch `20261209-091442-620` không chấp thuận ngoại lệ (PR #11); batch `20261211-203259-830` đóng R9 với giới hạn (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`) |
 | R12 | resolved | Nội dung khớp bản UTF-16 LE. Git lưu bản UTF-8 với LF; CRLF chỉ xuất hiện khi checkout trên Windows với `core.autocrlf=true` | Đồng ý |
 | R13 | resolved | Đã có dòng trống sau danh sách trạng thái | Đồng ý |
-| R14 | Không có dòng riêng | `docs/TV1-NEXT-STEPS.md` dùng `build_id=20261118-094958-476` và giữ build cha trong hồ sơ batch; báo cáo correctness ghi cả hai ID | Đồng ý |
-| R15 | Không có dòng riêng | README G1-TV1-03 bỏ câu exit=0 và ghi log chưa tìm thấy; README G1-TV1-02 trỏ tới log imports; phản hồi ghi 18 tệp nguyên byte và 5 bản biên tập, đúng số tệp trong `historical/` và `publication-redacted/` | Đồng ý |
+| R14 | resolved | `docs/TV1-NEXT-STEPS.md` dùng `build_id=20261118-094958-476` và giữ build cha trong hồ sơ batch; báo cáo correctness ghi cả hai ID | Quyết định TV2 (PR #11): đã xử lý |
+| R15 | resolved | README G1-TV1-03 bỏ câu exit=0 và ghi log chưa tìm thấy; README G1-TV1-02 trỏ tới log imports; phản hồi ghi 18 tệp nguyên byte và 5 bản biên tập, đúng số tệp trong `historical/` và `publication-redacted/` | Quyết định TV2 (PR #11): đã xử lý |
 
 ## Ba câu hỏi trong static checklist
 
 | Câu hỏi (`tv2/G1-TV2-01/static-checklist.md`) | TV1 trả lời | Đối chiếu |
 |---|---|---|
-| 1. Bộ dấu hiệu có khớp cơ chế PoC không | Có, ở mức mô tả cơ chế nguồn. TV1 đã đối chiếu checksum bộ chung | Khớp phần đối chiếu mô tả với binary ở trên. TV1 chưa xác nhận bộ dấu hiệu của `tv2/G1-TV2-01/static-checklist.md` trên byte bộ chung, nên G1-TV2-01.04 còn chờ |
+| 1. Bộ dấu hiệu có khớp cơ chế PoC không | `evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md`: 12 dấu hiệu phù hợp cơ chế trong phạm vi tài liệu TV2 tại `3c87301`. TV1 khớp SHA-256 chín mẫu; phần lệnh và luồng dữ liệu lấy từ tài liệu TV2, chưa disassemble độc lập | Đúng nội dung checklist của TV2. Dòng 11 ghi feature dùng con trỏ của E1 là `false`: features ghi giá trị `false`, trạng thái `heuristic` (khớp). Đủ cho G1-TV2-01.04 ở mức TV1 đồng ý; không phải kiểm độc lập |
 | 2. Binary và commit chốt | 13 EXE build `20261118-094956`; nguồn khớp `0620b59`, `1befa67`, `dc9887b` | Khớp gói và báo cáo bàn giao TV2 |
-| 3. Nhãn E1, E2 | Giữ nhãn có mã API hashing, thuộc test; E1 exit 10, E2 exit 20, không marker | Khớp `configs/tv2/ground-truth-provisional.csv`: E1 positive, E2 positive |
+| 3. Nhãn E1, E2 | Giữ nhãn có mã API hashing, thuộc test; E1 exit 10, E2 exit 20, không marker | Nhãn khớp `configs/tv2/ground-truth-provisional.csv`: E1 positive, E2 positive. "Thuộc test" theo split đề xuất của TV2; split chính thức của TV4 xếp E1 `diagnostic`, E2 `diagnostic` |
 
-## Correctness trên bộ chung (batch `20261209-091442-620`)
+## Correctness trên bộ chung (hai batch)
 
 Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 đã commit, ZIP TV2 giữ cục bộ, binary TV2 và manifest của TV2, TV4. TV2 không chạy lại mẫu.
 
@@ -53,13 +82,18 @@ Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 
 | SHA-256 của ZIP bàn giao | `docs/TV1-COMMON-BINARY-CHECK.md` | Tính lại trên ZIP TV2 giữ cục bộ: `9B3E511707870102…` | Khớp |
 | 13/13 EXE khớp `SHA256SUMS.csv`, manifest JSON và manifest TV4 | `docs/TV1-COMMON-BINARY-CHECK.md`, `evidence/G2/TV1/G2-TV1-03/checksum-preflight.csv` | Tính SHA-256 từng EXE trong ZIP và binary TV2 cục bộ, so với `SHA256SUMS.csv`, `evidence/TV2-shared/build/20261118-094956/build-manifest.json`, `evaluation/manifest.csv` của TV4, bảng và CSV của TV1; so cả kích thước và build con: 13/13 khớp | Khớp |
 | Nguồn TV1 khớp `0620b59` (12/12), nguồn bộ chung khớp `1befa67` và `dc9887b` (17/17) | `docs/TV1-COMMON-BINARY-CHECK.md` | SHA-256 của input ghi trong manifest JSON so với nội dung Git, thử LF và CRLF: 12/12, 17/17, 17/17 | Khớp |
-| 27 lượt, ba lượt cho mỗi mẫu | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `correctness-summary.csv` có 27 dòng, 27 run ID khác nhau, hậu tố 1–3 cho cả chín mẫu | Khớp |
-| SHA-256 và build ID của từng lượt | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Mỗi dòng có SHA-256 bằng EXE tương ứng trong ZIP và `build_id` bằng build con `20261118-094958-476` trong `tv1/build-manifest.csv` của gói | Khớp |
-| Exit code, marker và stdout | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | B1, B2, P1–P5 exit 0, marker đúng 16 byte của `TV1_MARKER`: 21/21. E1 exit 10, E2 exit 20, không có marker: 6/6. Stdout trùng thông báo trong `samples/common/tv1_program.h`: có. Không timeout, không FAIL, collector `not_collected`: đúng | Khớp |
-| CSV khớp JSON từng lượt, stderr rỗng, không có tệp lạ | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | So 14 trường của mỗi dòng CSV với `run-metadata.json`: khớp; stderr rỗng: cả 27; mỗi thư mục run chỉ có tệp dự kiến: đúng | Khớp |
-| 103 tệp log công bố giữ nguyên byte | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `log-sha256.csv` có 103 dòng, trùng đúng tập 103 tệp đã commit, 103 SHA-256 khớp. Chỉ kiểm được bản công bố; bản gốc trên máy TV1 không có trong repo | Khớp |
-| Thời gian batch ghi trong báo cáo | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Lượt đầu bắt đầu 02:14:42.6832835 UTC, lượt cuối kết thúc 02:14:44.6833291 UTC ngày 2026-12-09; các lượt nối tiếp, không chồng nhau; batch ID (UTC+7) trước lượt đầu | Khớp |
-| Môi trường của batch | `evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md`, `evidence/G1/TV1/G1-TV1-01/README.md` | Biên bản preflight ghi adapter Ethernet đang hoạt động và có tuyến mặc định IPv4. TV1 xác nhận chưa tạo snapshot. Quy trình của TV1 (`docs/TV1-HUONG-DAN.md`, `docs/TV1-NEXT-STEPS.md` bước 2) yêu cầu snapshot sạch và ngắt mạng khi chạy mẫu | Không có minh chứng VM cô lập |
+| Batch `20261209-091442-620`: 27 lượt, ba lượt cho mỗi mẫu | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `correctness-summary.csv` có 27 dòng, 27 run ID khác nhau, hậu tố 1–3 cho cả chín mẫu | Khớp |
+| Batch `20261209-091442-620`: SHA-256 và build ID của từng lượt | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Mỗi dòng có SHA-256 bằng EXE tương ứng trong ZIP và `build_id` bằng build con `20261118-094958-476` trong `tv1/build-manifest.csv` của gói | Khớp |
+| Batch `20261209-091442-620`: exit code, marker và stdout | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | B1, B2, P1–P5 exit 0, marker đúng 16 byte của `TV1_MARKER`: 21/21. E1 exit 10, E2 exit 20, không có marker: 6/6. Stdout trùng thông báo trong `samples/common/tv1_program.h`: có. Không timeout, không FAIL, collector `not_collected`: đúng | Khớp |
+| Batch `20261209-091442-620`: CSV khớp JSON từng lượt, stderr rỗng, không có tệp lạ | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | So 14 trường của mỗi dòng CSV với `run-metadata.json`: khớp; stderr rỗng: cả 27; mỗi thư mục run chỉ có tệp dự kiến: đúng | Khớp |
+| Batch `20261209-091442-620`: 103 tệp log công bố giữ nguyên byte | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `log-sha256.csv` có 103 dòng, trùng đúng tập 103 tệp đã commit, 103 SHA-256 khớp. Chỉ kiểm được bản công bố; bản gốc trên máy TV1 không có trong repo | Khớp |
+| Batch `20261209-091442-620`: thời gian ghi trong báo cáo | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Lượt đầu bắt đầu 02:14:42.6832835 UTC, lượt cuối kết thúc 02:14:44.6833291 UTC ngày 2026-12-09; các lượt nối tiếp, không chồng nhau; batch ID (UTC+7) trước lượt đầu | Khớp |
+| Batch `20261211-203259-830`: 27 lượt, ba lượt cho mỗi mẫu | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `correctness-summary.csv` có 27 dòng, 27 run ID khác nhau, hậu tố 1–3 cho cả chín mẫu | Khớp |
+| Batch `20261211-203259-830`: SHA-256 và build ID của từng lượt | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Mỗi dòng có SHA-256 bằng EXE tương ứng trong ZIP và `build_id` bằng build con `20261118-094958-476` trong `tv1/build-manifest.csv` của gói | Khớp |
+| Batch `20261211-203259-830`: exit code, marker và stdout | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | B1, B2, P1–P5 exit 0, marker đúng 16 byte của `TV1_MARKER`: 21/21. E1 exit 10, E2 exit 20, không có marker: 6/6. Stdout trùng thông báo trong `samples/common/tv1_program.h`: có. Không timeout, không FAIL, collector `not_collected`: đúng | Khớp |
+| Batch `20261211-203259-830`: CSV khớp JSON từng lượt, stderr rỗng, không có tệp lạ | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | So 14 trường của mỗi dòng CSV với `run-metadata.json`: khớp; stderr rỗng: cả 27; mỗi thư mục run chỉ có tệp dự kiến: đúng | Khớp |
+| Batch `20261211-203259-830`: 103 tệp log công bố giữ nguyên byte | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | `log-sha256.csv` có 103 dòng, trùng đúng tập 103 tệp đã commit, 103 SHA-256 khớp. Chỉ kiểm được bản công bố; bản gốc trên máy TV1 không có trong repo | Khớp |
+| Batch `20261211-203259-830`: thời gian ghi trong báo cáo | `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` | Lượt đầu bắt đầu 13:32:59.9239236 UTC, lượt cuối kết thúc 13:33:01.5178802 UTC ngày 2026-12-11; các lượt nối tiếp, không chồng nhau; batch ID (UTC+7) trước lượt đầu | Khớp |
 
 ## Đối chiếu mô tả với binary
 
@@ -77,7 +111,7 @@ Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 
 | Duyệt hết tên export để phát hiện collision | `samples/common/tv1_resolver.h` | Sau khi ghi tên, mã vẫn quay lại vòng lặp: `RVA_0000130E  JMP 0x140001246` | Khớp |
 | Không duyệt PEB, không tự tính địa chỉ qua AddressOfFunctions | `docs/TV1-HUONG-DAN.md` phần giới hạn | Truy cập GS trong các hàm đã xuất: 0; đọc export +0x1C hoặc +0x24 trong hàm tìm tên: 0 | Khớp |
 
-## Đối chiếu tài liệu của TV1 (`1aadb9d`)
+## Đối chiếu tài liệu của TV1 (`d63711f`)
 
 | Điều TV1 ghi | Nguồn | Cách kiểm và bằng chứng | Kết quả |
 |---|---|---|---|
@@ -96,7 +130,7 @@ Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 
 | Bản UTF-8 của audit DJB2 khớp bản UTF-16 LE | `docs/TV1-REVIEW-RESPONSE.md` (R12) | Giải mã hai tệp và so từng ký tự sau khi đưa CRLF về LF; bản UTF-8 không có BOM | Khớp |
 | Audit process exit 0 | `evidence/G1/TV1/G1-TV1-03/README.md` | Không có log exit code. `docs/TV1-REVIEW-RESPONSE.md` ghi `missing` | Chưa có minh chứng trong repo |
 | Môi trường Windows của các run lịch sử | `README-TV1.md` | Câu "Windows 10 x64 VM" đã bị bỏ; `evidence/G1/TV1/G1-TV1-01/README.md` ghi môi trường lịch sử là chưa xác minh | TV1 ghi `missing` |
-| Windows VM hiện tại: Windows 10 Home 22H2, build 19045.6456, x64 | `evidence/G1/TV1/G1-TV1-01/README.md` | Bốn ảnh nguồn được TV1 giữ cục bộ vì có thông tin nhận diện, không có trong repo | Chưa kiểm được |
+| Windows VM hiện tại: Windows 10 Home 22H2, build 19045.6456, x64 | `evidence/G1/TV1/G1-TV1-01/README.md` | Bốn ảnh ngày 07/12 TV1 giữ cục bộ. Ảnh R9 `06-windows-cpu-information.png` (11/12) ghi Windows 10 Home, `10.0.19045`, 64-bit; ảnh `07-runtime-information.png` ghi PowerShell BuildVersion `10.0.19041.6456`. Chưa có ảnh đã commit ghi 22H2 | Khớp một phần |
 
 ## Điểm đề nghị TV1 xem
 
@@ -109,8 +143,8 @@ Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 
 | R5 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | TV1 đã công bố build ID và SHA-256, nhưng repo chưa có binary và source commit lúc build vẫn chưa xác minh. P1 của TV1 là `DDFB2A29…`, của TV2 là `0277D53B…`. Hai bản không được trộn địa chỉ. | TV1 gửi chính binary gốc cho TV2, hoặc nhóm chốt một bộ binary khác. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
 | R6 | Ghi nhận | `scripts/tv1-build.ps1:49` | Trường `build_flags` trong manifest bỏ sót `/utf-8` và `/INCREMENTAL:NO` đang được dùng. | Ghi đủ cờ để tái lập. | Đã sửa ở `e4ded37` |
 | R7 | Ghi nhận | `samples/common/tv1_program.h` | Với E1, MSVC báo C4702 (6 cảnh báo) và vẫn sinh đoạn mã không chạy tới. Công cụ quét tuyến tính sẽ thấy các lời gọi gián tiếp trong đoạn đó. | Nêu trong báo cáo khi so sánh công cụ. | Đã sửa ở `e4ded37` |
-| R8 | Nên sửa | `evidence/G1/TV1/G1-TV1-02/README.md` | Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02. | Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng. | Sửa một phần ở `e4ded37`. Phần còn thiếu TV1 ghi `missing`; đề xuất đóng với giới hạn (xem bảng phản hồi) |
-| R9 | Nên sửa | `README-TV1.md:18` | Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64. | TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động. | Sửa một phần ở `e4ded37`. Còn mở: batch `20261209-091442-620` không có minh chứng snapshot và ngắt mạng |
+| R8 | Nên sửa | `evidence/G1/TV1/G1-TV1-02/README.md` | Imports được ghi là đã xem qua dumpbin nhưng repo không có log hoặc ảnh. `docs/TV1-CHECKLIST.md` yêu cầu imports/strings, source commit và build/run logs cho G1-TV1-02. | Đưa log dumpbin, build log và run log của đúng các SHA-256 đã công bố vào thư mục minh chứng. | Sửa một phần ở `e4ded37`. Phần còn thiếu TV1 ghi `missing`. TV2 đóng với giới hạn ở review PR #11 |
+| R9 | Nên sửa | `README-TV1.md:18` | Ghi Windows 10 x64 VM, nhưng `evidence/G1/TV1/G1-TV1-01/README.md` vẫn là chưa thực hiện. TV3 ghi Windows 11 x64. | TV1 điền G1-TV1-01. Nhóm ghi rõ phiên bản Windows của từng kết quả động. | Sửa một phần ở `e4ded37`. Batch `20261209-091442-620` không được chấp thuận ngoại lệ (PR #11). `d63711f` thêm batch `20261211-203259-830` và chín ảnh. TV2 đóng với giới hạn ngày 11/12/2026 |
 | R10 | Cần phối hợp | `docs/TV1-TV3-HANDOFF.md` | Phương án B không tái tạo được SHA-256 cũ ngay cả khi cùng compiler, vì linker ghi thời điểm build vào PE header. Ở B1 của TV2, TimeDateStamp là 2026-11-18T02:49:59Z, trùng lúc build `20261118-094956` (UTC+7). `scripts/tv1-build.ps1` không dùng `/Brepro`. | Dùng Phương án A cho mọi thành viên, hoặc cân nhắc thêm `/Brepro` khi chốt bộ build mới. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
 | R11 | Cần phối hợp | `docs/TV1-HUONG-DAN.md:185` | Hướng dẫn yêu cầu gửi TV2 source commit và binary, nhưng gói bàn giao mới chỉ dành cho TV3. | Bổ sung TV2 và TV4 vào danh sách nhận cùng bộ binary. | Đã xử lý: nhóm chọn bộ binary chung ngày 07/12/2026 |
 | R12 | Ghi nhận | `evidence/G1/TV1/G1-TV1-03/audit-djb2.csv` | Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi. | Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng. | Đã sửa ở `e4ded37` |
@@ -138,7 +172,7 @@ Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 
 
 ## Binary của các thành viên
 
-Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 (nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`)). Cột TV1 là build lịch sử; correctness ngày 09/12/2026 của TV1 chạy trên cột TV2.
+Không ghép địa chỉ, ảnh hoặc log giữa các cột. Bộ chung của nhóm là cột TV2 (nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`)). Cột TV1 là build lịch sử; hai batch correctness ngày 09/12 và 11/12/2026 của TV1 chạy trên cột TV2.
 
 | Mẫu | TV1 | TV2 | TV3 | So sánh |
 |---|---|---|---|---|
@@ -161,5 +195,5 @@ Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và
 
 - TV2 không chạy các binary, nên chưa tự kiểm hành vi runtime, địa chỉ forwarded export hay collision trên DLL thật. Kết quả runtime ở trên là log của TV1.
 - Chưa có binary lịch sử của TV1 và binary của TV3 để tự tính SHA-256.
-- Chưa xem bốn ảnh VM, các tệp lịch sử gốc và 103 tệp log gốc trên máy TV1. Chỉ kiểm các bản TV1 đã commit.
-- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Chưa đối chiếu các commit TV3 ngày 11/12/2026, kể cả trace P1 trên binary khác P1 bộ chung.
+- Đã xem chín ảnh R9 bản công bố. Chưa xem ảnh gốc, bốn ảnh VM ngày 07/12, các tệp lịch sử gốc và log gốc của hai batch trên máy TV1. Chỉ kiểm các bản TV1 đã commit.
+- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Các bảng dynamic TV3 commit ngày 11/12/2026 được đối chiếu ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` (mục 5) và không có SHA-256 nào trùng bộ chung.

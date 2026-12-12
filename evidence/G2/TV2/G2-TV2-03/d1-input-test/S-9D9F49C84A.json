@@ -1,0 +1,21 @@
+{
+  "schema": "tv2-d1-static-input/1.0",
+  "sha256": "9D9F49C84A60E6297DED31BDE8CF0D34870607EDD58D8FA2FF4D9F2A4618B472",
+  "analysis_id": "A-20261211T135523514763Z-9D9F49C8",
+  "features_content_sha256": "33E53357F3B1F998A3A93BF96BA6337E7A3EA9B19987441B4B6AB456905D5E51",
+  "analysis_status": "ok",
+  "values": {
+    "imports_get_proc_address": 1,
+    "hash_like_loops": 1,
+    "non_import_indirect_calls": 6,
+    "get_proc_address_calls": 1,
+    "dynamic_name_calls": 1,
+    "export_names_enumerated": 1.0,
+    "export_name_to_hash": 1.0,
+    "hash_to_compare": 1.0,
+    "compare_to_name_selection": 1.0,
+    "selection_to_resolve": 1.0,
+    "resolve_to_pointer_use": 1.0
+  },
+  "missing": []
+}

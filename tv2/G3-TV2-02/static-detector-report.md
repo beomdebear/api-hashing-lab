@@ -1,6 +1,6 @@
 # Báo cáo phần static detector
 
-Trạng thái: **bản thảo**. Thiếu ảnh GUI Ghidra và số liệu D1. Bộ binary, nhãn, split và các mẫu `TV2C-*` do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`).
+Trạng thái: **bản thảo**. Thiếu số liệu D1. Bộ binary và các mẫu `TV2C-*` do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Kết quả chấm theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`).
 
 ## 1. Mục tiêu
 
@@ -27,48 +27,58 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 ## 5. Dữ liệu và quy trình
 
 - Build `20261118-094956`, MSVC `/Od /MD`, là bộ binary chung của nhóm. Lúc build cây nguồn có thay đổi chưa commit; đối chiếu sau đó cho thấy cả 17 tệp source giống nội dung commit `dc9887b`. Provenance ở `evidence/TV2-shared/build/20261118-094956/build-manifest.json`.
-- Tập phát triển: B1, B2, P1, TV2C-B3, TV2C-B4. Tập test: P2–P5, E1, E2, TV2C-B5, TV2C-B6. Năm mẫu probe chỉ dùng để quan sát compiler.
+- Split chính thức của TV4: dev gồm B1, B2, TV2C-B3, TV2C-B4, P1; test gồm TV2C-B5, TV2C-B6, P2–P5; `diagnostic` gồm E1, E2. E1, E2 có mã API hashing nhưng không tới hành vi ghi marker, nên được báo riêng và không tính vào metric chính.
+- Split tạm của TV2 ngày 18/11/2026 xếp E1, E2 vào test. Kết quả đó giữ trong `evidence/G3/TV2/G3-TV2-01/error-analysis.md`; nhãn hai bản trùng nhau ở cả 13 mẫu.
+- Năm mẫu probe chỉ có ở TV2, dùng để quan sát compiler.
 - Rule được khóa trước khi chạy test. Lock hiện tại `1.0.1`, tạo lúc `2026-11-18T10:13:26+07:00`, gồm checksum code, config, schema và manifest.
 - Commit `1befa67` do người dùng tạo chứa đúng các tệp của lock này; đã đối chiếu từng SHA-256.
 
 ## 6. Kết quả thực đo
 
-Run: dev `R-20261118T031326Z-dev-1.0.1`, test `R-20261118T031327Z-test-1.0.1`, probe `R-20261118T031328Z-probe-1.0.1`. Lock 1.0.0 và 1.0.1 cho cùng kết luận trên tập test.
+Run: dev `R-20261211T135522Z-dev-1.0.1-tv4split`, test `R-20261211T135522Z-test-1.0.1-tv4split`, diagnostic `R-20261211T135524Z-diagnostic-1.0.1-tv4split`, probe `R-20261118T031328Z-probe-1.0.1`. So với lượt 1.0.1 ngày 18/11/2026, lượt chấm theo split chính thức có 13/13 features và 26/26 prediction giống hệt (`evidence/G3/TV2/G3-TV2-01/official-split-results.md`). Lock 1.0.0 và 1.0.1 cho cùng kết luận trên tập test.
 
 | Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 |
-| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 |
-| test | d0 | 8 | 8 | 6 | 1 | 1 | 0 | 0 | 0.8571 | 1.0 | 0.9231 | 123.7 |
-| test | static-only | 8 | 8 | 6 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 123.7 |
+| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
+| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
+| test | d0 | 6 | 6 | 4 | 1 | 1 | 0 | 0 | 0.8 | 1.0 | 0.8889 | 138.5 |
+| test | static-only | 6 | 6 | 4 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 138.5 |
+| diagnostic | d0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
+| diagnostic | static-only | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
 
-### Từng mẫu của tập test
+### Từng mẫu của test và diagnostic
 
-| Mẫu | SHA-256 | Nhãn đề xuất | D0 | Static-only |
-|---|---|---|---|---|
-| E1 | 2916E4F9E886E863… | positive | positive (TP) | positive (TP) |
-| E2 | F24E0C6E2066452C… | positive | positive (TP) | positive (TP) |
-| P2 | C0A9BE62C1B2B7EF… | positive | positive (TP) | positive (TP) |
-| P3 | 9D9F49C84A60E629… | positive | positive (TP) | positive (TP) |
-| P4 | 9750799FF7B91A59… | positive | positive (TP) | positive (TP) |
-| P5 | 0ABF1577D295D3B1… | positive | positive (TP) | positive (TP) |
-| TV2C-B5 | EB8A4426E124E966… | negative | positive (FP) | negative (TN) |
-| TV2C-B6 | 6E7DCBA2D1CAAA8E… | negative | negative (TN) | negative (TN) |
+| Mẫu | Tập | SHA-256 | Nhãn TV4 | D0 | Static-only |
+|---|---|---|---|---|---|
+| P2 | test | C0A9BE62C1B2B7EF… | positive | positive (TP) | positive (TP) |
+| P3 | test | 9D9F49C84A60E629… | positive | positive (TP) | positive (TP) |
+| P4 | test | 9750799FF7B91A59… | positive | positive (TP) | positive (TP) |
+| P5 | test | 0ABF1577D295D3B1… | positive | positive (TP) | positive (TP) |
+| TV2C-B5 | test | EB8A4426E124E966… | negative | positive (FP) | negative (TN) |
+| TV2C-B6 | test | 6E7DCBA2D1CAAA8E… | negative | negative (TN) | negative (TN) |
+| E1 | diagnostic | 2916E4F9E886E863… | positive | positive (TP) | positive (TP) |
+| E2 | diagnostic | F24E0C6E2066452C… | positive | positive (TP) | positive (TP) |
 
-Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3-TV2-01/runs/R-20261118T031327Z-test-1.0.1/per-sample.csv`. Phân tích lỗi ở `evidence/G3/TV2/G3-TV2-01/error-analysis.md`.
+Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3-TV2-01/runs/R-20261211T135522Z-test-1.0.1-tv4split/per-sample.csv` và `evidence/G3/TV2/G3-TV2-01/runs/R-20261211T135524Z-diagnostic-1.0.1-tv4split/per-sample.csv`. Phân tích lỗi ở `evidence/G3/TV2/G3-TV2-01/error-analysis.md`.
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** D1 do TV4 tích hợp và chưa có kết quả, nên không có số liệu để so. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Đầu vào đề xuất cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do: telemetry của TV3 chưa có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
 | Ví dụ | Binary | Run | Điều quan sát |
 |---|---|---|---|
-| Chuỗi đầy đủ | P1, `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787` | `R-20261118T031326Z-dev-1.0.1` | Cả D0 và static-only báo dương; chuỗi RVA ở `evidence/G1/TV2/G1-TV2-03/p1-evidence-chain.md` |
-| Báo động nhầm của D0 | TV2C-B5, `EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38` | `R-20261118T031327Z-test-1.0.1` | D0 báo dương vì ba dấu hiệu cùng có mặt; static-only báo âm vì không có luồng tên export → hash |
+| Chuỗi đầy đủ | P1, `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787` | `R-20261211T135522Z-dev-1.0.1-tv4split` | Cả D0 và static-only báo dương; chuỗi RVA ở `evidence/G1/TV2/G1-TV2-03/p1-evidence-chain.md` |
+| Báo động nhầm của D0 | TV2C-B5, `EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38` | `R-20261211T135522Z-test-1.0.1-tv4split` | D0 báo dương vì ba dấu hiệu cùng có mặt; static-only báo âm vì không có luồng tên export → hash |
 
-D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test đề xuất, D0 không có FN.
+Ảnh GUI Ghidra có chú thích của hai ví dụ trên. Dải tối phía trên mỗi ảnh do script ghép sau khi chụp; cách tạo ảnh và điều TV2 đọc được trong từng ảnh ở `evidence/G1/TV2/G1-TV2-03/gui-images.md` và `evidence/G3/TV2/G3-TV2-01/gui-images.md`.
+
+![P1: tên export được hash rồi so với giá trị đích](../../evidence/G1/TV2/G1-TV2-03/images/P1-2-export-hash-compare.png)
+
+![TV2C-B5: GetProcAddress nhận hằng chuỗi tên API, không lấy tên từ hash](../../evidence/G3/TV2/G3-TV2-01/images/B5-FP-D0-resolve-by-name.png)
+
+D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thức, D0 không có FN.
 
 ## 9. Giới hạn đã quan sát
 
@@ -82,7 +92,7 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test đề xuất
 ## 10. Giới hạn chưa kiểm tra
 
 - Resolver tự tính địa chỉ qua AddressOfOrdinals và AddressOfFunctions, duyệt PEB, PE32, packer hoặc mã làm rối đều chưa có mẫu thử.
-- Chưa có kết quả chạy thực, API trace hay dữ liệu của TV3/TV4 trong phần này.
+- Chưa có API trace hay dữ liệu chạy thực của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát lúc chạy.
 
 ## 11. Tái lập
 

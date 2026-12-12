@@ -1,6 +1,8 @@
 # Phân tích kết quả và lỗi
 
-Nhãn và split do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.
+Các bảng dưới dùng nhãn và split do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.
+
+Theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`), nhãn trùng ở cả 13 mẫu; E1, E2 tách khỏi test thành nhóm `diagnostic`. Kết quả chấm lại theo split chính thức ở `evidence/G3/TV2/G3-TV2-01/official-split-results.md`. Lỗi duy nhất trên test chính thức vẫn là FP của D0 ở TV2C-B5.
 
 ## Tổng hợp
 
@@ -53,7 +55,7 @@ Static-only không có FP/FN trên tập test đề xuất. Với TV2C-B5, nó b
 
 - Lỗi mẫu: không phát hiện trong phần phân tích tĩnh. Phiên này không chạy các binary.
 - Lỗi công cụ: crash số dịch âm ở extractor 1.0.0 đã sửa ở 1.0.1; hai mẫu GCC vượt ngân sách vẫn còn.
-- Thiếu dữ liệu: chưa có dữ liệu của TV4 và TV3 để đối chiếu FP/FN.
+- Thiếu dữ liệu: telemetry của TV3 chưa có trên SHA-256 bộ chung, nên chưa đối chiếu được FP/FN với quan sát lúc chạy. TV4 chấm cùng prediction và ra cùng FP/FN, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
 - Dự đoán sai: FP của D0 trên TV2C-B5.
 
 ## Dữ liệu gốc

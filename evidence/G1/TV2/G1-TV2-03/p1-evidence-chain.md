@@ -43,6 +43,6 @@ Ba hằng dưới đây nằm trong `FUN_1400013f0`. Việc chúng ứng với A
 
 Phân tích tĩnh không xác định địa chỉ thực lúc chạy. Với forwarded export, địa chỉ trả về có thể nằm ở module khác như KernelBase.
 
-## Trạng thái ảnh
+## Ảnh GUI
 
-Ảnh decompile có chú thích từ GUI chưa có. Bản văn bản ở `p1-decompile-annotated.md` lấy từ decompiler chạy headless.
+Bốn ảnh GUI có chú thích (`P1-1-hash-loop.png` đến `P1-4-pointer-use.png`) và điều TV2 đọc được trong từng ảnh ở [gui-images.md](gui-images.md). Bản văn bản ở [p1-decompile-annotated.md](p1-decompile-annotated.md) lấy từ decompiler chạy headless.

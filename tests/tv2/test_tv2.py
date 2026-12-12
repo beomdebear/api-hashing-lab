@@ -193,7 +193,7 @@ class Rules(unittest.TestCase):
 
 
 class Evaluator(Temp):
-    def write_run(self, cases):
+    def write_run(self, cases, status=None):
         run = self.tmp / "run"
         folder = run / "predictions" / "d0"
         folder.mkdir(parents=True)
@@ -202,7 +202,7 @@ class Evaluator(Temp):
         for index, (label, verdict) in enumerate(cases):
             sha = f"{index:064X}"
             sample = f"S-{index}"
-            truth.append({"sample_id": sample, "sha256": sha, "label": label})
+            truth.append({"sample_id": sample, "sha256": sha, "label": label, **({"label_status": status} if status else {})})
             manifest.append({"sample_id": sample, "role": f"role{index}"})
             (folder / f"{sample}.json").write_text(json.dumps({
                 "sample": {"sample_id": sample, "sha256": sha}, "detector": {"name": "D0", "version": "t"},
@@ -231,6 +231,12 @@ class Evaluator(Temp):
         self.assertIsNone(result["precision"])
         self.assertIsNone(result["recall"])
         self.assertIsNone(result["f1"])
+
+    def test_label_status_comes_from_the_truth_file(self):
+        self.assertEqual(self.write_run([("negative", "negative")], status="approved")[0]["label_status"], "approved")
+
+    def test_missing_label_status_is_reported(self):
+        self.assertEqual(self.write_run([("negative", "negative")])[0]["label_status"], "not recorded")
 
     def test_unknown_is_not_counted_as_benign(self):
         report, rows = self.write_run([("negative", "unknown")])
@@ -263,6 +269,16 @@ class Pipeline(Temp):
                          out_root=str(self.tmp / "out"), lock=None, keep_input=False)
         with self.assertRaises(SystemExit):
             tv2run.run(args)
+
+    def test_diagnostic_split_requires_lock(self):
+        args = Namespace(manifest=str(CONFIG / "manifest-official-tv4.csv"), split="diagnostic", detectors="d0",
+                         out_root=str(self.tmp / "out"), lock=None, keep_input=False, tag="")
+        with self.assertRaises(SystemExit):
+            tv2run.run(args)
+
+    def test_official_manifest_has_no_label_column(self):
+        with open(CONFIG / "manifest-official-tv4.csv", newline="", encoding="utf-8") as handle:
+            self.assertNotIn("label", " ".join(csv.DictReader(handle).fieldnames))
 
     def test_lock_detects_a_changed_file(self):
         lock = self.tmp / "lock.json"

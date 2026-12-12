@@ -2,6 +2,8 @@
 
 Run: `R-20261118T031326Z-dev-1.0.1`. Nhãn do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Chỉ evaluator đọc nhãn.
 
+Nhãn chính thức của TV4 trùng nhãn đề xuất ở cả 5 mẫu dev; lượt chấm theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`) ở `evidence/G2/TV2/G2-TV2-01/runs/R-20261211T135522Z-dev-1.0.1-tv4split` cho cùng kết quả. Xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
+
 | Mẫu | Sample ID | SHA-256 | Nhãn đề xuất | Kết luận | KQ | Lý do | Bằng chứng đầu | ms |
 |---|---|---|---|---|---|---|---|---|
 | P1 | S-0277D53B11 | 0277D53B1124978B… | positive | positive | TP | all conditions passed: D0-C1, D0-C2, D0-C3 | D0-C3 RVA 0x15B1: call qword ptr [rsp + 0x68] | 125.2 |
