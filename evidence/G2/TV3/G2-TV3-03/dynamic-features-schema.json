@@ -5,8 +5,9 @@
     "missing": "Expected record or field was unavailable.",
     "not_measured": "The source did not collect this measurement.",
     "not_verified": "Available material does not establish the claim.",
-    "analysis_failed": "An analysis was attempted and hit an error or contradictory evidence."
+    "analysis_failed": "An analysis hit an error, contradictory evidence, or insufficient required input."
   },
+  "status_policy": "Preserve status tokens. Missing, unmeasured, and unverified values must not be converted to false or zero.",
   "dynamic_features": {
     "schema_version": {
       "type": "string",
@@ -64,11 +65,13 @@
       "null_token": "missing"
     },
     "marker_write_events": {
+      "description": "Use missing when the source cannot establish the count; zero is a measured count.",
       "type": "integer",
       "minimum": 0,
       "null_token": "missing"
     },
     "collector_status": {
+      "description": "For the TV2 common Procmon export, success verifies process lifecycle. The upstream audit records collector lock.",
       "type": "string",
       "enum": [
         "success",
