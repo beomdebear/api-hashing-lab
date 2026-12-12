@@ -2,16 +2,16 @@
 
 - **Người làm:** TV4
 - **Tuần:** 3 (`G1-TV4-03`)
-- **Nhánh:** `quyen-week2` (hoặc tách nhánh `quyen-week3` khi commit)
+- **Nhánh:** `quyen-week3`
 - **Công cụ / phiên bản:** Python `3.12.6` (standard library), Git
 - **Người kiểm tra chéo:** TV3
-- **Trạng thái:** Đã hoàn thiện schema hồ sơ chạy, công cụ ghép/truy xuất theo `run_id` (`build_run_profile.py`), unit test 2/2 PASS, hồ sơ P1 (`20261209-091442-620-P1-1.json`), biên bản tích hợp Tuần 3 và cập nhật `evaluation/ground-truth.csv`; ghi nhận rõ gap SHA-256 của trace TV3 để không ghép nhầm khác build.
+- **Trạng thái:** Đã cập nhật đủ 5 điểm review của TV3 trên PR #15 (phân biệt `same_run_evidence` vs `same_binary_evidence`, ràng buộc `binary_sha256_vm`, kiểm tra chất lượng nguồn static/dynamic, xác minh độc lập marker bởi TV4, 7/7 unit test gồm 5 negative test PASS) và cập nhật hồ sơ P1 với dữ liệu bộ chung mới nhất của TV3 (`dynamic-features-tv2-common-13.csv`).
 
 ## Đường dẫn minh chứng
 
-- Schema hồ sơ chạy: `schemas/run-profile.schema.json`
+- Schema hồ sơ chạy (`tv4-run-profile/1.1`): `schemas/run-profile.schema.json`
 - Script ghép và truy xuất theo `run_id`: `scripts/build_run_profile.py`
-- Unit test kiểm chứng ghép đúng & chặn lệch SHA-256: `scripts/test_build_run_profile.py`
+- Unit test (2 positive + 5 negative tests): `scripts/test_build_run_profile.py`
 - Hồ sơ chạy P1: `evidence/G1/TV4/G1-TV4-03/profiles/20261209-091442-620-P1-1.json`
 - Biên bản tích hợp Tuần 3 & rà soát nhãn: `evidence/G1/TV4/G1-TV4-03/week3-integration-minutes.md`
 - Bảng nhãn cập nhật tách `target_behavior_reached` và `evaluation_role`: `evaluation/ground-truth.csv`
@@ -19,7 +19,7 @@
 
 ## Lệnh và thao tác
 
-Chạy unit test:
+Chạy toàn bộ 7 unit test (gồm 5 negative test):
 
 ```powershell
 python -m unittest discover -s scripts -p "test_*.py" -v
@@ -31,18 +31,12 @@ Truy xuất binary, kết quả và minh chứng từ `run_id`:
 python scripts/build_run_profile.py lookup --profile-dir evidence/G1/TV4/G1-TV4-03/profiles --run-id 20261209-091442-620-P1-1
 ```
 
-## Kết quả mong đợi
-
-1. Từ `run_id` truy ra đúng `sample_id`, `role`, `sha256`, `binary_path`, kết quả marker và trạng thái bằng chứng tĩnh/động.
-2. Nếu bất kỳ nguồn static hoặc runtime trace nào lệch SHA-256 so với `evaluation/manifest.csv`, công cụ tự động từ chối ghép vào trường `matched` và ghi rõ nguyên nhân vào `mismatched_references`.
-3. `evaluation/ground-truth.csv` tách riêng nhãn kỹ thuật (`technique`) với việc hành vi mục tiêu có chạy tới hay không (`target_behavior_reached`) cho `E1`/`E2`.
-
 ## Kết quả thực tế
 
-- **Unit test:** `Ran 2 tests ... OK` (xác nhận cả kịch bản ghép đủ 3 nguồn khớp SHA-256 lẫn kịch bản chặn trace lệch SHA-256).
+- **Unit test:** `Ran 7 tests ... OK` (kiểm chứng đủ: ghép `same_run` hoàn chỉnh, chặn SHA lệch, tách `same_binary_only` khi khác `run_id`/PID, từ chối khi `binary_sha256_vm` rỗng/unverified, chặn static thiếu feature hoặc lỗi, chặn collector lỗi/`not_measured`, và chặn marker sai nội dung dù metadata TV1 báo `marker_content_ok=true`).
 - **Hồ sơ P1 (`20261209-091442-620-P1-1`):**
   - `sample_id = S-0277D53B11`, `role = P1`, `sha256 = 0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787`.
-  - `marker_verified = true` (khớp TV1 `origin/tv1@1aadb9d`).
-  - `static_status = matched` (khớp TV2 `origin/TV2@3c87301`, `analysis_id = A-20261118T031327031692Z-0277D53B`).
-  - `trace_status = sha256_mismatch_rejected` (2 bản ghi hiện có của TV3 thuộc build `20261206-*` có SHA khác nên bị chặn tự động, chờ TV3 thu lại trên bộ chung `20261118-094956`).
-
+  - `tv4_marker_verified = true` (`tv4_marker_file_content_and_sha256`).
+  - `static_status = matched_complete` (đủ 6/6 đặc trưng tĩnh từ TV2).
+  - `trace_status = same_binary_only` (liên kết 3 bản ghi TV3 `batch-03/04/05` cùng SHA-256 nhưng khác `run_id`/PID với lượt TV1 ngày 09/12; 2 bản ghi lịch sử build `20261206-*` giữ ở `mismatched_references`).
+  - `same_binary_linked = true`, `same_run_linked = false`, `d1_evidence_complete = false`.

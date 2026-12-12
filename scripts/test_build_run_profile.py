@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests cho scripts/build_run_profile.py (G1-TV4-03)."""
+"""Unit tests (positive + negative) cho scripts/build_run_profile.py (G1-TV4-03)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,15 @@ from build_run_profile import build_profile, lookup_profile
 
 P1_SHA = "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787"
 WRONG_SHA = "76FB3C5E20FFA228071FE49365C90B39FF80D4ECB924F85687A7C4B6C794075F"
+
+FULL_STATIC_VALUES = {
+    "export_names_enumerated": 1.0,
+    "export_name_to_hash": 1.0,
+    "hash_to_compare": 1.0,
+    "compare_to_name_selection": 1.0,
+    "selection_to_resolve": 1.0,
+    "resolve_to_pointer_use": 1.0,
+}
 
 
 class BuildRunProfileTests(unittest.TestCase):
@@ -39,6 +48,9 @@ class BuildRunProfileTests(unittest.TestCase):
             encoding="utf-8",
         )
 
+        self.marker_ok = self.root / "marker-ok.txt"
+        self.marker_ok.write_text("D08 LAB MARKER\n", encoding="utf-8")
+
         self.static_ok = self.root / "static-ok.json"
         self.static_ok.write_text(
             json.dumps(
@@ -47,7 +59,7 @@ class BuildRunProfileTests(unittest.TestCase):
                     "sha256": P1_SHA,
                     "analysis_id": "A-TEST-P1",
                     "analysis_status": "ok",
-                    "values": {"export_names_enumerated": 1.0},
+                    "values": FULL_STATIC_VALUES,
                     "missing": [],
                 }
             ),
@@ -57,55 +69,160 @@ class BuildRunProfileTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_rejects_mismatched_trace_sha256(self) -> None:
-        trace_bad = self.root / "trace-bad.csv"
-        trace_bad.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,trace_path\n"
-            f"P1_OLD,P1,{WRONG_SHA},8100,20261206-194137-497,success,procmon,old.PML\n",
-            encoding="utf-8",
-        )
-
-        profile = build_profile(
-            manifest_path=self.manifest,
-            run_metadata_path=self.run_meta,
-            marker_text="D08 LAB MARKER",
-            static_json_path=self.static_ok,
-            trace_csv_path=trace_bad,
-        )
-        self.assertEqual(profile["static_evidence"]["status"], "matched")
-        self.assertEqual(profile["runtime_trace"]["status"], "sha256_mismatch_rejected")
-        self.assertFalse(profile["integrity_summary"]["profile_complete"])
-        self.assertEqual(len(profile["runtime_trace"]["mismatched_references"]), 1)
-
-    def test_complete_profile_and_lookup_by_run_id(self) -> None:
-        trace_ok = self.root / "trace-ok.csv"
+    def test_complete_same_run_profile_and_lookup(self) -> None:
+        trace_ok = self.root / "trace-same-run.csv"
         trace_ok.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,procmon,p1.PML\n",
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
             encoding="utf-8",
         )
-
         profile = build_profile(
             manifest_path=self.manifest,
             run_metadata_path=self.run_meta,
-            marker_text="D08 LAB MARKER",
+            marker_file=self.marker_ok,
             static_json_path=self.static_ok,
-            trace_csv_path=trace_ok,
+            trace_csv_paths=[(trace_ok, "trace-same-run.csv")],
         )
+        self.assertTrue(profile["integrity_summary"]["same_run_linked"])
+        self.assertTrue(profile["integrity_summary"]["d1_evidence_complete"])
         self.assertTrue(profile["integrity_summary"]["profile_complete"])
 
         profiles_dir = self.root / "profiles"
         profiles_dir.mkdir()
-        (profiles_dir / "TEST-P1-RUN-001.json").write_text(
-            json.dumps(profile, indent=2), encoding="utf-8"
-        )
-
+        (profiles_dir / "TEST-P1-RUN-001.json").write_text(json.dumps(profile, indent=2), encoding="utf-8")
         found = lookup_profile(profiles_dir, "TEST-P1-RUN-001")
         self.assertEqual(found["sample_id"], "S-0277D53B11")
-        self.assertEqual(found["sha256"], P1_SHA)
-        self.assertTrue(found["profile_complete"])
+        self.assertTrue(found["d1_evidence_complete"])
+
+    def test_rejects_mismatched_trace_sha256(self) -> None:
+        trace_bad = self.root / "trace-bad-sha.csv"
+        trace_bad.write_text(
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"TEST-P1-RUN-001,P1,{WRONG_SHA},4242,20261206-194137-497,success,procmon,observed,true,old.PML\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_bad, "trace-bad-sha.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "sha256_mismatch_rejected")
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_same_sha_different_run_id_or_pid_is_same_binary_only(self) -> None:
+        trace_other_run = self.root / "trace-other-run.csv"
+        trace_other_run.write_text(
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"P1_20261211-053207-714,P1,{P1_SHA},7252,20261118-094956,success,procmon,not_measured,not_measured,batch.PML\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_other_run, "trace-other-run.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "same_binary_only")
+        self.assertEqual(len(profile["runtime_trace"]["same_run_evidence"]), 0)
+        self.assertEqual(len(profile["runtime_trace"]["same_binary_evidence"]), 1)
+        self.assertTrue(profile["integrity_summary"]["same_binary_linked"])
+        self.assertFalse(profile["integrity_summary"]["same_run_linked"])
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_unverified_vm_binary_sha256_is_rejected(self) -> None:
+        debug_unverified = self.root / "debug-unverified.csv"
+        debug_unverified.write_text(
+            "run_id,sample_id,sha256,binary_sha256_vm,debug_pid,resolution_status,indirect_call_status,evidence_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},,4242,observed,true,dbg.png\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            debug_csv_paths=[(debug_unverified, "debug-unverified.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "sha256_mismatch_rejected")
+        self.assertEqual(len(profile["runtime_trace"]["same_run_evidence"]), 0)
+        self.assertEqual(len(profile["runtime_trace"]["mismatched_references"]), 1)
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_static_failed_or_incomplete_features_blocks_completion(self) -> None:
+        static_incomplete = self.root / "static-incomplete.json"
+        static_incomplete.write_text(
+            json.dumps(
+                {
+                    "schema": "tv2-d1-static-input/1.0",
+                    "sha256": P1_SHA,
+                    "analysis_id": "A-INC",
+                    "analysis_status": "ok",
+                    "values": {"export_names_enumerated": 1.0},
+                    "missing": ["export_name_to_hash"],
+                }
+            ),
+            encoding="utf-8",
+        )
+        trace_ok = self.root / "trace-ok.csv"
+        trace_ok.write_text(
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=static_incomplete,
+            trace_csv_paths=[(trace_ok, "trace-ok.csv")],
+        )
+        self.assertEqual(profile["static_evidence"]["status"], "incomplete_or_failed")
+        self.assertFalse(profile["static_evidence"]["quality_ok"])
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_collector_failed_or_not_measured_blocks_d1_ready(self) -> None:
+        trace_not_measured = self.root / "trace-not-measured.csv"
+        trace_not_measured.write_text(
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,procmon,not_measured,not_measured,p1.PML\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_not_measured, "trace-not-measured.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "same_run_incomplete")
+        self.assertTrue(profile["integrity_summary"]["same_run_linked"])
+        self.assertFalse(profile["runtime_trace"]["d1_runtime_ready"])
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_marker_content_mismatch_fails_independent_verification(self) -> None:
+        bad_marker = self.root / "marker-bad.txt"
+        bad_marker.write_text("WRONG MARKER CONTENT\n", encoding="utf-8")
+        trace_ok = self.root / "trace-ok.csv"
+        trace_ok.write_text(
+            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=bad_marker,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_ok, "trace-ok.csv")],
+        )
+        self.assertTrue(profile["execution_and_marker"]["upstream_correctness_claimed"])
+        self.assertFalse(profile["execution_and_marker"]["tv4_marker_verified"])
+        self.assertEqual(profile["execution_and_marker"]["marker_verification_method"], "tv4_marker_file_mismatch")
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
 
 
 if __name__ == "__main__":
     unittest.main()
-
