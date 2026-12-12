@@ -62,7 +62,7 @@ Cột cuối ghi quyết định của TV2 nếu đã có (review PR #11 và bi�
 | R9 | WAITING_REVIEW | Batch `20261209-091442-620`: preflight ghi Ethernet hoạt động, có tuyến mặc định, chưa có snapshot. Batch `20261211-203259-830`: chín ảnh khớp SHA-256 công bố; snapshot và adapter ngắt có ảnh trước batch; 27 lượt khớp; không có minh chứng mạng lúc chạy (mục "Hồ sơ R9") | Quyết định TV2: batch `20261209-091442-620` không chấp thuận ngoại lệ (PR #11); batch `20261211-203259-830` đóng R9 với giới hạn (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`) |
 | R12 | resolved | Nội dung khớp bản UTF-16 LE. Git lưu bản UTF-8 với LF; CRLF chỉ xuất hiện khi checkout trên Windows với `core.autocrlf=true` | Đồng ý |
 | R13 | resolved | Đã có dòng trống sau danh sách trạng thái | Đồng ý |
-| R14 | resolved | `docs/TV1-NEXT-STEPS.md` dùng `build_id=20261118-094958-476` và giữ build cha trong hồ sơ batch; báo cáo correctness ghi cả hai ID | Quyết định TV2 (PR #11): đã xử lý |
+| R14 | resolved | `docs/TV1-NEXT-STEPS.md` (bản rút gọn, commit `5e09c88`) không còn bước checker và không yêu cầu `build_id=20261118-094956`; `evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md` ghi cả build chung `20261118-094956` và build con `20261118-094958-476` | Quyết định TV2 (PR #11): đã xử lý |
 | R15 | resolved | README G1-TV1-03 bỏ câu exit=0 và ghi log chưa tìm thấy; README G1-TV1-02 trỏ tới log imports; phản hồi ghi 18 tệp nguyên byte và 5 bản biên tập, đúng số tệp trong `historical/` và `publication-redacted/` | Quyết định TV2 (PR #11): đã xử lý |
 
 ## Ba câu hỏi trong static checklist
@@ -196,4 +196,4 @@ Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và
 - TV2 không chạy các binary, nên chưa tự kiểm hành vi runtime, địa chỉ forwarded export hay collision trên DLL thật. Kết quả runtime ở trên là log của TV1.
 - Chưa có binary lịch sử của TV1 và binary của TV3 để tự tính SHA-256.
 - Đã xem chín ảnh R9 bản công bố. Chưa xem ảnh gốc, bốn ảnh VM ngày 07/12, các tệp lịch sử gốc và log gốc của hai batch trên máy TV1. Chỉ kiểm các bản TV1 đã commit.
-- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Các bảng dynamic TV3 commit ngày 11/12/2026 được đối chiếu ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` (mục 5) và không có SHA-256 nào trùng bộ chung.
+- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Telemetry TV3 trên bộ chung được đối chiếu ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` (mục 5): telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).

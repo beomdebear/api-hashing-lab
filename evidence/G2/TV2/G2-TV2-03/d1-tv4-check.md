@@ -51,25 +51,66 @@ Trên bộ chung, 13/13 mẫu cùng kết luận nhị phân. E1 qua được nh
 | diagnostic | analysis_failed | 2 | dynamic: `missing_matching_dynamic_telemetry` ×2; static: `missing_static_input` ×2 |
 | test | analysis_failed | 6 | dynamic: `missing_matching_dynamic_telemetry` ×6; static: `missing_static_input` ×6 |
 
-- Dev dùng `d1-input-dev/` của TV2 nên nhánh static có dữ liệu; D1 vẫn `analysis_failed` vì thiếu telemetry khớp SHA-256.
+- Dev dùng `d1-input-dev/` của TV2 nên nhánh static có dữ liệu. Ở lượt TV4 đã commit, D1 vẫn `analysis_failed` vì bảng TV3 lúc đó không có SHA-256 nào khớp (mục 5.1).
 - Test và diagnostic không có đầu vào static: TV2 mới giao bản ghi cho tập dev. Từ lượt này TV2 giao thêm `evidence/G2/TV2/G2-TV2-03/d1-input-test/` và `evidence/G2/TV2/G2-TV2-03/d1-input-diagnostic/`, sinh từ run chính thức với lock 1.0.1.
 
 ## 5. Telemetry của TV3
+
+### 5.1. Bảng có trong nhánh `TV2`
 
 | Tệp | Commit cuối | Dòng | Cột SHA-256 | SHA-256 trùng bộ chung | Build |
 |---|---|---|---|---|---|
 | `evidence/G2/TV3/G2-TV3-03/dynamic-features.csv` | db2e0d2 | 9 | `sha256` | 0/9 | `20261206-194137-497` |
 | `evidence/G2/TV3/G2-TV3-03/debug-reference.csv` | db2e0d2 | 5 | `binary_sha256_vm`, `reported_host_sha256` | 0/3 | `20261122-173128-341`, `20261206-183911-669` |
 
-D1 ghép theo SHA-256, nên chưa thể có kết luận D1 nào cho tới khi TV3 thu telemetry trên đúng 13 binary của build `20261118-094956`.
+Đây là các bảng lịch sử, thu trên binary khác bộ chung. Kết luận "0 SHA-256 trùng" chỉ đúng cho các bảng này.
+
+### 5.2. Bảng 13 mẫu trên nhánh PR của TV3
+
+TV3 nêu PR #7 (`3e38ac8`) và PR #8 (`82b0509`) khi review PR #17 ngày 12/12/2026. TV2 đọc từng bảng tại commit ghi dưới đây bằng `git show` và không gộp nhánh TV3 vào `TV2`, để PR #17 không mang thêm tệp TV3 chưa được review.
+
+| PR, nhánh | Commit | Tệp (`commit:đường dẫn`, đọc bằng `git show`) | Dòng | SHA-256 trùng bộ chung | Batch | Build | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| PR #8 `tv3/g2-tv3-03` | `46634a2` (blob giống `82b0509`) | `46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv` | 39 | 13/13 | `batch-03`, `batch-04`, `batch-05` | `20261118-094956` | `collector_status`: `success` ×39; `api_resolution_status`: `not_measured` ×39; `indirect_call_status`: `not_measured` ×39; `module_map_status`: `not_measured` ×39; `memory_snapshot_status`: `not_measured` ×39 |
+| PR #7 `tv3/g2-tv3-02` | `3e38ac8` | `3e38ac8:evidence/G2/TV3/G2-TV3-02/tv2-common-13/reconciled-runs.csv` | 39 | 13/13 | `batch-03`, `batch-04`, `batch-05` | không ghi | `collector_status`: `lifecycle_verified` ×39 |
+
+### 5.3. D1 chạy thử trên đầu vào mới
+
+TV2 gọi các hàm của TV4 (`evaluate_static`, `aggregate_dynamic_runs`, `fuse_d1`) trong bộ nhớ với `configs/tv4/d1-config.json`, đầu vào static `d1-input-*` (cùng nội dung với bản ghi sinh từ run chính thức) và bảng dynamic 13 mẫu ở mục 5.2. Đây là lượt chạy thử của TV2, không thay lượt chạy tích hợp của TV4.
+
+| Mẫu | Tập | SHA-256 | Lượt TV3 khớp | Nhánh static D1 | Nhánh dynamic D1 | Tín hiệu dynamic | D1 |
+|---|---|---|---|---|---|---|---|
+| P1 | dev | `0277D53B1124978B…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| B1 | dev | `1B52E1BC5C2CA66B…` | 3 | `not_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| B2 | dev | `4332381DAC194876…` | 3 | `dynamic_resolution_observed` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| TV2C-B3 | dev | `DAA4113A94D76812…` | 3 | `dynamic_resolution_observed` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| TV2C-B4 | dev | `DCD2080F7D406A4D…` | 3 | `not_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| P5 | test | `0ABF1577D295D3B1…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| TV2C-B6 | test | `6E7DCBA2D1CAAA8E…` | 3 | `dynamic_resolution_observed` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| P4 | test | `9750799FF7B91A59…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| P3 | test | `9D9F49C84A60E629…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| P2 | test | `C0A9BE62C1B2B7EF…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| TV2C-B5 | test | `EB8A4426E124E966…` | 3 | `dynamic_resolution_observed` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| E1 | diagnostic | `2916E4F9E886E863…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+| E2 | diagnostic | `F24E0C6E2066452C…` | 3 | `api_hashing_detected` | `analysis_failed` | `api_resolution_not_measured` ×3 | `analysis_failed` |
+
+Kết quả: `analysis_failed` 13/13.
+
+### 5.4. Kết luận về telemetry
+
+- Đã có: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Chưa có: telemetry API-resolution và memory đủ điều kiện cho D1. D1 coi mỗi lượt có `api_resolution_status` = `not_measured` là `analysis_failed`, cần ít nhất 2 lượt hợp lệ, và `allow_static_fallback_when_dynamic_missing` = `false` nên không quay về kết luận static.
+- `analysis_failed` nghĩa là thiếu dữ liệu, không phải âm tính. Không tính các mẫu này là `not_detected` hay TN.
 
 ## 6. Bản freeze tuần 7 của TV4
 
 - `tv2_lock_ref` = `origin/TV2@3c87301:configs/tv2/locks/rule-lock-1.0.1.json`: giống `configs/tv2/locks/rule-lock-1.0.1.json` hiện tại.
 - `shared_binaries_sha256`: 13/13 SHA-256 khớp manifest của TV2.
 - `frozen_artifacts_sha256`: 4/11 tệp khớp nội dung trong repo (thử working tree, bản commit LF và bản CRLF). Không khớp: `evaluation/split.json`, `evaluation/evaluate.py`, `detectors/d1/d1_detector.py`, `configs/tv4/d1-config.json`, `schemas/prediction.schema.json`, `scripts/run-experiment.ps1`, `scripts/run-week2.ps1`. 7/7 tệp không khớp không đổi kể từ commit freeze `4130b20`, nên hash có thể đã được tính trên một nội dung khác bản đã commit. TV2 không kết luận nội dung nào đúng; cần TV4 giải thích hoặc tính lại.
+- Chưa coi freeze tuần 7 là đã xác minh cho tới khi TV4 nêu danh sách tệp, commit nguồn, chính xác byte đã hash (LF hay CRLF, working tree hay bản commit) và lệnh tái lập.
 
 ## 7. Việc còn lại
 
-- TV3: thu telemetry trên đúng 13 SHA-256 của bộ chung.
-- TV4: chạy lại D1 với `--static-dir` trỏ vào `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` khi có telemetry; ghi rõ nhánh static của D1 khác SR-R1; giải thích các hash freeze không khớp.
+- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2), cần vào `dev` qua PR #7, PR #8. Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.
+- TV4: sau khi nhận dữ liệu mới, chạy test tích hợp D1 với `--static-dir` trỏ vào `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` và `--dynamic-csv` trỏ vào bảng 13 mẫu của TV3; ghi trạng thái từng SHA-256 và nguyên nhân `analysis_failed` (thiếu API-resolution). Ghi rõ nhánh static của D1 khác SR-R1. Giải thích các hash freeze không khớp (mục 6).
+- TV2: khi PR #7, PR #8 vào `dev` và `TV2` đồng bộ, đổi `TV3_PR_TABLES` trong `detectors/tv2/tv2report.py` sang bản trong cây rồi chạy lại generator.

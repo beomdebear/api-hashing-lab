@@ -55,7 +55,7 @@ Static-only không có FP/FN trên tập test đề xuất. Với TV2C-B5, nó b
 
 - Lỗi mẫu: không phát hiện trong phần phân tích tĩnh. Phiên này không chạy các binary.
 - Lỗi công cụ: crash số dịch âm ở extractor 1.0.0 đã sửa ở 1.0.1; hai mẫu GCC vượt ngân sách vẫn còn.
-- Thiếu dữ liệu: telemetry của TV3 chưa có trên SHA-256 bộ chung, nên chưa đối chiếu được FP/FN với quan sát lúc chạy. TV4 chấm cùng prediction và ra cùng FP/FN, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
+- Thiếu dữ liệu: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`), nên chưa đối chiếu được FP/FN với quan sát resolve lúc chạy (mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). TV4 chấm cùng prediction và ra cùng FP/FN, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
 - Dự đoán sai: FP của D0 trên TV2C-B5.
 
 ## Dữ liệu gốc

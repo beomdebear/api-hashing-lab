@@ -1,6 +1,6 @@
 # Theo dõi task TV2
 
-Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức trong prompt. Tệp được sinh từ `detectors/tv2/tv2tasks.py`.
+Cập nhật: 2026-12-12T08:24:55+07:00. Trạng thái dùng đúng sáu mức trong prompt. Tệp được sinh từ `detectors/tv2/tv2tasks.py`.
 
 | Task | Nội dung | Trạng thái | Còn thiếu |
 |---|---|---|---|
@@ -11,8 +11,8 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | G2-TV2-02 | Đối chứng B3–B6 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Xác nhận cuối của TV4 cho TV2C-B3..B6: `evaluation/ground-truth.csv` ghi nhãn `approved` cho bốn mẫu, nhưng `evaluation/manifest.csv` vẫn ghi `record_status=proposed_control`. |
 | G2-TV2-03 | Static features, bàn giao D1 và khóa rule | Hoàn thành và đã kiểm chứng | Không thiếu phần của TV2. Ghi chú cho nhóm: nhánh static bên trong D1 khác SR-R1 ở hai điểm, và 7/11 hash trong freeze của TV4 không khớp nội dung đã commit (xem `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). |
 | G3-TV2-01 | Đánh giá và phân tích FP/FN | Hoàn thành và đã kiểm chứng | Không thiếu. |
-| G3-TV2-02 | Báo cáo static detector | Bị chặn ở phần cụ thể | Bảng D0/D1 thực đo: D1 của TV4 đã chạy nhưng 13/13 mẫu `analysis_failed`, vì telemetry TV3 chưa có SHA-256 nào trùng bộ chung (`evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). |
-| G3-TV2-03 | Kiểm tra cuối và review PoC TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Review PR #11 (11/12/2026) đã đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch 09/12, xác nhận R14/R15 (`evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md`). Review `d63711f`: hồ sơ R9 và batch `20261211-203259-830` khớp. TV2 đóng R9 với giới hạn, phê duyệt G1-TV1-02 và G1-TV1-03 (giới hạn R8) (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`). Đã đăng trên PR #11 (review `6300280977`, 21:23). Kiểm tra cuối 12/12/2026 sau khi có ảnh: thiếu 0 ảnh, 0 lỗi liên kết hoặc phiên bản (`evidence/G3/TV2/G3-TV2-03/final-check.md`). Báo cáo static chưa hoàn chỉnh: còn chờ bảng D0/D1 (G3-TV2-02.02). Chưa đối chiếu `docs/final-report-draft.md`, `docs/demo-script-10min.md` của TV4 với kết quả TV2. |
+| G3-TV2-02 | Báo cáo static detector | Bị chặn ở phần cụ thể | Bảng D0/D1 thực đo: D1 của TV4 đã chạy nhưng 13/13 mẫu `analysis_failed`. Telemetry lifecycle của TV3 đã khớp 13/13 SHA-256 bộ chung (PR #7, PR #8, chưa vào `dev`), nhưng API-resolution còn `not_measured`, nên D1 chạy thử vẫn `analysis_failed` (mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). |
+| G3-TV2-03 | Kiểm tra cuối và review PoC TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Review PR #11 (11/12/2026) đã đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch 09/12, xác nhận R14/R15 (`evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md`). Review `d63711f`: hồ sơ R9 và batch `20261211-203259-830` khớp. TV2 đóng R9 với giới hạn, phê duyệt G1-TV1-02 và G1-TV1-03 (giới hạn R8) (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`). Đã đăng trên PR #11 (review `6300280977`, 21:23). Kiểm tra cuối 12/12/2026 sau khi có ảnh: thiếu 0 ảnh, 0 lỗi liên kết hoặc phiên bản (`evidence/G3/TV2/G3-TV2-03/final-check.md`). Báo cáo static chưa hoàn chỉnh: còn chờ bảng D0/D1 (G3-TV2-02.02). Đối chiếu tài liệu cuối của TV4 ngày 12/12/2026: 11/11 ý so được khớp kết quả TV2; 12 điểm TV4 cần sửa hoặc giải thích (SR-R1 là 5 quan hệ, dòng TV2 trong checklist nghiệm thu, freeze hash, lượt P1 batch 09/12...), chưa gửi TV4 (`tv2/G3-TV2-03/tv4-docs-review.md`). |
 
 ## G1-TV2-01 — Cơ chế PE, imports, exports và địa chỉ hàm
 
@@ -30,7 +30,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có sơ đồ PE và ba luồng |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.02 — Viết ghi chú PE
 
@@ -46,7 +46,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Giải thích được import sẵn khác resolve lúc chạy |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.03 — Lập static-checklist
 
@@ -62,7 +62,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có dấu hiệu, vị trí, cách kiểm và lỗi hiểu nhầm |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.04 — Thống nhất dấu hiệu với TV1
 
@@ -78,7 +78,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có ghi nhận TV1 đồng ý hoặc yêu cầu sửa |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G1-TV2-02 — Phân tích B1/B2 bằng Ghidra
 
@@ -96,7 +96,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | MSVC |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có SHA-256 và provenance |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.02 — Phân tích headless
 
@@ -112,7 +112,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Ghidra 12.2, JDK 25 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có imports, strings, calls, decompile |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.03 — Lập bảng B1/B2
 
@@ -128,7 +128,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-02.02 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Chỉ ra B2 resolve theo tên, không hash |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.04 — Chụp ảnh GUI
 
@@ -144,7 +144,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có 6 ảnh B1/B2 từ Ghidra |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G1-TV2-03 — Chuỗi bằng chứng API hashing trong P1
 
@@ -162,7 +162,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-02.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Đủ export → hash → so sánh → resolve → dùng con trỏ |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-03.02 — Đối chiếu bằng Ghidra
 
@@ -178,7 +178,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-03.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Mọi lệnh chuỗi có trong Ghidra |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-03.03 — Chụp ảnh decompile chú thích
 
@@ -194,7 +194,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có 4 ảnh P1 |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-01 — Baseline D0
 
@@ -212,7 +212,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Capstone |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Chạy được trên binary thật |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-01.02 — Chạy tập phát triển
 
@@ -228,7 +228,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Rule lock |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có kết luận và vị trí bằng chứng từng mẫu |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-01.03 — Chụp ảnh match
 
@@ -244,7 +244,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có 3 ảnh D0-C1, C2, C3 |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-02 — Đối chứng B3–B6
 
@@ -262,7 +262,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | MSVC |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Đúng điều kiện B3/B6 và B4/B5 |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.02 — Phân tích bằng Ghidra và D0
 
@@ -278,7 +278,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có bảng dấu hiệu và FP/FN |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.03 — Chụp ảnh Ghidra
 
@@ -294,7 +294,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có ảnh B3, B4, B6 |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.04 — TV4 xác nhận mẫu
 
@@ -310,7 +310,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | TV4 |
 | Việc tiếp theo | Hỏi TV4, lưu câu trả lời vào `evidence/TV2-shared/team/` |
 | Tiêu chí xong | TV4 chấp nhận hoặc yêu cầu sửa |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-03 — Static features, bàn giao D1 và khóa rule
 
@@ -328,7 +328,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Mỗi đặc trưng có kiểu, trạng thái, bằng chứng |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.02 — Ví dụ thiếu bằng chứng
 
@@ -344,7 +344,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-03.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có ví dụ lỗi, không hỗ trợ, thiếu quan hệ |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.03 — Adapter cho D1
 
@@ -360,7 +360,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | TV4 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có bản ghi hợp lệ theo schema và TV4 dùng được |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.04 — Khóa rule bằng checksum
 
@@ -376,7 +376,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Lock kiểm tra được |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.05 — Commit khóa
 
@@ -392,7 +392,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có commit chứa đúng phiên bản lock |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-01 — Đánh giá và phân tích FP/FN
 
@@ -410,7 +410,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-03.04 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có prediction gốc từng mẫu |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.02 — Phân tích lỗi
 
@@ -426,7 +426,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G3-TV2-01.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có vị trí và lý do từng lỗi |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.03 — Chụp ảnh FP
 
@@ -442,7 +442,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có 4 ảnh FP của TV2C-B5 |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.04 — Đối chiếu cùng TV4
 
@@ -458,7 +458,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | TV4 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có kết quả theo split chính thức |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-02 — Báo cáo static detector
 
@@ -476,7 +476,7 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G3-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có cơ chế, rule, dữ liệu, kết quả, giới hạn |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-02.02 — Bảng D0/D1
 
@@ -488,11 +488,11 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Đầu ra | Bảng so sánh |
 | Kiểm tra đã chạy | Đọc kết quả D1 của TV4 trên dev, test, diagnostic |
 | Minh chứng | `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` |
-| Còn thiếu | Kết quả D1 có kết luận: cần telemetry TV3 trên SHA-256 bộ chung, rồi TV4 chạy lại D1 với `d1-input-*` |
+| Còn thiếu | Kết quả D1 có kết luận: cần telemetry API-resolution của TV3 trên 13 SHA-256 bộ chung (lifecycle đã có), rồi TV4 chạy lại D1 với `d1-input-*` |
 | Phụ thuộc | TV3, TV4 |
 | Việc tiếp theo | Chạy lại generator khi D1 có kết luận |
 | Tiêu chí xong | Có bảng D0/D1 cùng tập mẫu |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-03 — Kiểm tra cuối và review PoC TV1
 
@@ -510,20 +510,20 @@ Cập nhật: 2026-12-12T07:43:16+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Mỗi điểm có bằng chứng |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-03.02 — Kiểm tra phiên bản và liên kết
 
 | Mục | Nội dung |
 |---|---|
 | Trạng thái | Hoàn thành và đã kiểm chứng |
-| Đầu vào | Tài liệu, lock, run |
-| Vị trí thao tác | `detectors/tv2/tv2linkcheck.py` |
-| Đầu ra | `final-check.md` |
-| Kiểm tra đã chạy | Link checker; lượt 12/12/2026 sau khi có đủ 22 ảnh |
-| Minh chứng | `final-check.md` |
+| Đầu vào | Tài liệu, lock, run; tài liệu cuối của TV4 |
+| Vị trí thao tác | `detectors/tv2/tv2linkcheck.py`, `tv4_docs_review()` trong `detectors/tv2/tv2report.py` |
+| Đầu ra | `final-check.md`, `tv4-docs-review.md` |
+| Kiểm tra đã chạy | Link checker; lượt 12/12/2026 sau khi có đủ 22 ảnh. Đối chiếu metric, split, 13 SHA-256, gói ZIP, compiler trong báo cáo, demo, slide, README, checklist của TV4 với run chính thức |
+| Minh chứng | `final-check.md`, `tv2/G3-TV2-03/tv4-docs-review.md` |
 | Còn thiếu | Không |
 | Phụ thuộc | Các task trên |
 | Việc tiếp theo | Chạy lại khi có thay đổi |
 | Tiêu chí xong | Không thiếu file, cùng phiên bản |
-| Cập nhật | 2026-12-12T07:43:16+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
