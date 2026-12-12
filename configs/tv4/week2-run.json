@@ -1,0 +1,12 @@
+{
+  "schema": "tv4-week2-run-config/1.0",
+  "manifest_path": "evaluation/manifest.csv",
+  "output_root": "artifacts/runs/tv4/week2",
+  "sample_ids": ["B1", "B2"],
+  "timeout_seconds": 10,
+  "vm_requirements": {
+    "os": "Windows x64",
+    "network": "disconnected",
+    "snapshot": "clean lab snapshot before each experiment session"
+  }
+}

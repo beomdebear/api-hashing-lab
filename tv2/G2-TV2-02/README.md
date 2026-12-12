@@ -1,6 +1,6 @@
 # G2-TV2-02 — Đối chứng B3–B6
 
-Trạng thái: **Bị chặn ở phần cụ thể**.
+Trạng thái: **Đã kiểm tra, còn thiếu minh chứng nghiệm thu**.
 
 ## Tài liệu trong thư mục này
 
@@ -12,11 +12,11 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 - [`samples/tv2_controls/`](../../samples/tv2_controls)
 - [`evidence/G2/TV2/G2-TV2-02/control-signals.md`](../../evidence/G2/TV2/G2-TV2-02/control-signals.md)
 - [`evidence/G2/TV2/G2-TV2-02/ghidra-headless/`](../../evidence/G2/TV2/G2-TV2-02/ghidra-headless)
+- [`evidence/G2/TV2/G2-TV2-02/gui-images.md`](../../evidence/G2/TV2/G2-TV2-02/gui-images.md)
 
 ## Còn thiếu
 
-- Ảnh Ghidra từ GUI.
-- TV4 chưa xác nhận TV2C-B3..B6 là B3–B6 chính thức.
+- Xác nhận cuối của TV4 cho TV2C-B3..B6: `evaluation/ground-truth.csv` ghi nhãn `approved` cho bốn mẫu, nhưng `evaluation/manifest.csv` vẫn ghi `record_status=proposed_control`.
 
 ## Các bước
 
@@ -24,5 +24,5 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 |---|---|---|---|
 | G2-TV2-02.01 | Viết và build bốn mẫu đề xuất | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-02.02 | Phân tích bằng Ghidra và D0 | Hoàn thành và đã kiểm chứng | Không |
-| G2-TV2-02.03 | Chụp ảnh Ghidra | Bị chặn ở phần cụ thể | Ảnh GUI Ghidra: cần người dùng chạy [`scripts/tv2-capture-gui.ps1`](../../scripts/tv2-capture-gui.ps1) (xem [`tv2/HUONG-DAN-CHUP-ANH.md`](../HUONG-DAN-CHUP-ANH.md)) |
-| G2-TV2-02.04 | TV4 xác nhận mẫu | Bị chặn ở phần cụ thể | Xác nhận của TV4 |
+| G2-TV2-02.03 | Chụp ảnh Ghidra | Hoàn thành và đã kiểm chứng | Không |
+| G2-TV2-02.04 | TV4 xác nhận mẫu | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Nhãn ghi `approved` nhưng manifest vẫn ghi `proposed_control`; cần TV4 nói rõ đã nhận bốn mẫu làm đối chứng chính thức |

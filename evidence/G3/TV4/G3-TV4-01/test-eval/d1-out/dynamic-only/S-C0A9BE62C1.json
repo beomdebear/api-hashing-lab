@@ -1,0 +1,30 @@
+{
+  "schema": "tv4-prediction/1.0",
+  "detector": {
+    "name": "D1",
+    "version": "1.0.0",
+    "config_version": "1.0.0"
+  },
+  "mode": "dynamic-only",
+  "sample_id": "S-C0A9BE62C1",
+  "sha256": "C0A9BE62C1B2B7EF24692DAF842C80A91CF55E604B27C9F7D6E59CFDE4C74AE9",
+  "status": "analysis_failed",
+  "binary_verdict": "excluded_failed",
+  "reason": "Không có bản ghi telemetry dynamic/memory nào khớp SHA-256.",
+  "evidence": [
+    {
+      "source": "dynamic",
+      "signal": "missing_matching_dynamic_telemetry",
+      "detail": "0 runs matched SHA-256",
+      "ref": null
+    }
+  ],
+  "aggregation": {
+    "total_runs_considered": 0,
+    "valid_runs": 0,
+    "min_valid_runs_required": 2,
+    "rule": "majority_of_valid_runs>=2"
+  },
+  "analysis_ms": 0.004,
+  "generated_at_utc": "2026-12-11T07:34:41.997892+00:00"
+}

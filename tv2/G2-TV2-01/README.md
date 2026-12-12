@@ -1,6 +1,6 @@
 # G2-TV2-01 — Baseline D0
 
-Trạng thái: **Bị chặn ở phần cụ thể**.
+Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 ## Tài liệu trong thư mục này
 
@@ -12,10 +12,11 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 - [`configs/tv2/d0.json`](../../configs/tv2/d0.json)
 - [`evidence/G2/TV2/G2-TV2-01/d0-dev-results.md`](../../evidence/G2/TV2/G2-TV2-01/d0-dev-results.md)
 - [`evidence/G2/TV2/G2-TV2-01/runs/`](../../evidence/G2/TV2/G2-TV2-01/runs)
+- [`evidence/G2/TV2/G2-TV2-01/gui-images.md`](../../evidence/G2/TV2/G2-TV2-01/gui-images.md)
 
 ## Còn thiếu
 
-- Ảnh minh họa match từ GUI Ghidra.
+- Không thiếu.
 
 ## Các bước
 
@@ -23,4 +24,4 @@ Trạng thái: **Bị chặn ở phần cụ thể**.
 |---|---|---|---|
 | G2-TV2-01.01 | Viết extractor và rule D0 | Hoàn thành và đã kiểm chứng | Không |
 | G2-TV2-01.02 | Chạy tập phát triển | Hoàn thành và đã kiểm chứng | Không |
-| G2-TV2-01.03 | Chụp ảnh match | Bị chặn ở phần cụ thể | Ảnh GUI Ghidra: cần người dùng chạy [`scripts/tv2-capture-gui.ps1`](../../scripts/tv2-capture-gui.ps1) (xem [`tv2/HUONG-DAN-CHUP-ANH.md`](../HUONG-DAN-CHUP-ANH.md)) |
+| G2-TV2-01.03 | Chụp ảnh match | Hoàn thành và đã kiểm chứng | Không |

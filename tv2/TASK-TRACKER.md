@@ -1,18 +1,18 @@
 # Theo dõi task TV2
 
-Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức trong prompt. Tệp được sinh từ `detectors/tv2/tv2tasks.py`.
+Cập nhật: 2026-12-12T08:24:55+07:00. Trạng thái dùng đúng sáu mức trong prompt. Tệp được sinh từ `detectors/tv2/tv2tasks.py`.
 
 | Task | Nội dung | Trạng thái | Còn thiếu |
 |---|---|---|---|
-| G1-TV2-01 | Cơ chế PE, imports, exports và địa chỉ hàm | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | TV1 chưa xác nhận danh sách dấu hiệu chung. |
-| G1-TV2-02 | Phân tích B1/B2 bằng Ghidra | Bị chặn ở phần cụ thể | Ảnh imports, strings và lời gọi từ GUI Ghidra. |
-| G1-TV2-03 | Chuỗi bằng chứng API hashing trong P1 | Bị chặn ở phần cụ thể | Ảnh decompile có chú thích từ GUI Ghidra. |
-| G2-TV2-01 | Baseline D0 | Bị chặn ở phần cụ thể | Ảnh minh họa match từ GUI Ghidra. |
-| G2-TV2-02 | Đối chứng B3–B6 | Bị chặn ở phần cụ thể | Ảnh Ghidra từ GUI. TV4 chưa xác nhận TV2C-B3..B6 là B3–B6 chính thức. |
-| G2-TV2-03 | Static features, bàn giao D1 và khóa rule | Bị chặn ở phần cụ thể | Giao diện D1 thật và lịch mốc tuần 7 của nhóm chưa có. |
-| G3-TV2-01 | Đánh giá và phân tích FP/FN | Bị chặn ở phần cụ thể | Ảnh Ghidra của FP từ GUI. TV4 chưa duyệt nhãn, split và phần phân tích chung. |
-| G3-TV2-02 | Báo cáo static detector | Bị chặn ở phần cụ thể | Bảng D0/D1 thực đo: D1 chưa có. Ảnh chú thích từ GUI Ghidra. |
-| G3-TV2-03 | Kiểm tra cuối và review PoC TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | TV1 chưa phản hồi các điểm review. Thành viên TV2 chưa quyết định phê duyệt G1-TV1-02 và G1-TV1-03. Cần chạy lại kiểm tra cuối sau khi có ảnh. |
+| G1-TV2-01 | Cơ chế PE, imports, exports và địa chỉ hàm | Hoàn thành và đã kiểm chứng | Không thiếu phần của TV2. Giới hạn: TV1 đồng ý trong phạm vi tài liệu TV2 và khớp SHA-256, chưa disassemble độc lập (xem `tv2/G3-TV2-03/tv1-review.md`). |
+| G1-TV2-02 | Phân tích B1/B2 bằng Ghidra | Hoàn thành và đã kiểm chứng | Không thiếu. Giới hạn: bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu lấy từ export headless (`evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`). |
+| G1-TV2-03 | Chuỗi bằng chứng API hashing trong P1 | Hoàn thành và đã kiểm chứng | Không thiếu. Giới hạn: ảnh `P1-4-pointer-use.png` không chứa lời gọi resolver `0x1509`; quan hệ resolver → con trỏ được dùng ở `0x15B1` lấy từ `evidence/G1/TV2/G1-TV2-03/p1-evidence-chain.md`. |
+| G2-TV2-01 | Baseline D0 | Hoàn thành và đã kiểm chứng | Không thiếu. |
+| G2-TV2-02 | Đối chứng B3–B6 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Xác nhận cuối của TV4 cho TV2C-B3..B6: `evaluation/ground-truth.csv` ghi nhãn `approved` cho bốn mẫu, nhưng `evaluation/manifest.csv` vẫn ghi `record_status=proposed_control`. |
+| G2-TV2-03 | Static features, bàn giao D1 và khóa rule | Hoàn thành và đã kiểm chứng | Không thiếu phần của TV2. Ghi chú cho nhóm: nhánh static bên trong D1 khác SR-R1 ở hai điểm, và 7/11 hash trong freeze của TV4 không khớp nội dung đã commit (xem `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). |
+| G3-TV2-01 | Đánh giá và phân tích FP/FN | Hoàn thành và đã kiểm chứng | Không thiếu. |
+| G3-TV2-02 | Báo cáo static detector | Bị chặn ở phần cụ thể | Bảng D0/D1 thực đo: D1 của TV4 đã chạy nhưng 13/13 mẫu `analysis_failed`. Telemetry lifecycle của TV3 đã khớp 13/13 SHA-256 bộ chung (PR #7, PR #8, chưa vào `dev`), nhưng API-resolution còn `not_measured`, nên D1 chạy thử vẫn `analysis_failed` (mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). |
+| G3-TV2-03 | Kiểm tra cuối và review PoC TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | Review PR #11 (11/12/2026) đã đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch 09/12, xác nhận R14/R15 (`evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md`). Review `d63711f`: hồ sơ R9 và batch `20261211-203259-830` khớp. TV2 đóng R9 với giới hạn, phê duyệt G1-TV1-02 và G1-TV1-03 (giới hạn R8) (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`). Đã đăng trên PR #11 (review `6300280977`, 21:23). Kiểm tra cuối 12/12/2026 sau khi có ảnh: thiếu 0 ảnh, 0 lỗi liên kết hoặc phiên bản (`evidence/G3/TV2/G3-TV2-03/final-check.md`). Báo cáo static chưa hoàn chỉnh: còn chờ bảng D0/D1 (G3-TV2-02.02). Đối chiếu tài liệu cuối của TV4 ngày 12/12/2026: 11/11 ý so được khớp kết quả TV2; 12 điểm TV4 cần sửa hoặc giải thích (SR-R1 là 5 quan hệ, dòng TV2 trong checklist nghiệm thu, freeze hash, lượt P1 batch 09/12...), chưa gửi TV4 (`tv2/G3-TV2-03/tv4-docs-review.md`). |
 
 ## G1-TV2-01 — Cơ chế PE, imports, exports và địa chỉ hàm
 
@@ -30,7 +30,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có sơ đồ PE và ba luồng |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.02 — Viết ghi chú PE
 
@@ -46,7 +46,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Giải thích được import sẵn khác resolve lúc chạy |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.03 — Lập static-checklist
 
@@ -62,23 +62,23 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có dấu hiệu, vị trí, cách kiểm và lỗi hiểu nhầm |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-01.04 — Thống nhất dấu hiệu với TV1
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
 | Đầu vào | `tv2/G1-TV2-01/static-checklist.md` |
 | Vị trí thao tác | Trao đổi nhóm |
 | Đầu ra | Xác nhận của TV1 |
-| Kiểm tra đã chạy | Chưa có |
-| Minh chứng | Chưa có |
-| Còn thiếu | Xác nhận của TV1 |
-| Phụ thuộc | TV1 |
-| Việc tiếp theo | Gửi checklist cho TV1 |
+| Kiểm tra đã chạy | Đối chiếu bảng 12 dấu hiệu của TV1 với checklist và features trong `tv2/G3-TV2-03/tv1-review.md` (mục ba câu hỏi) |
+| Minh chứng | `evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md` (`d63711f`) |
+| Còn thiếu | TV1 dựa trên tài liệu TV2, không disassemble độc lập; câu "E1/E2 thuộc test" theo split đề xuất cũ, split TV4 xếp vào diagnostic |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có ghi nhận TV1 đồng ý hoặc yêu cầu sửa |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G1-TV2-02 — Phân tích B1/B2 bằng Ghidra
 
@@ -96,7 +96,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | MSVC |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có SHA-256 và provenance |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.02 — Phân tích headless
 
@@ -112,7 +112,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Ghidra 12.2, JDK 25 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có imports, strings, calls, decompile |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.03 — Lập bảng B1/B2
 
@@ -128,23 +128,23 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-02.02 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Chỉ ra B2 resolve theo tên, không hash |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-02.04 — Chụp ảnh GUI
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | Project Ghidra |
-| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | Bản sao project Ghidra đã phân tích |
+| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` (người dùng chạy 12/12/2026) |
 | Đầu ra | `evidence/G1/TV2/G1-TV2-02/images/` |
-| Kiểm tra đã chạy | Chưa chạy |
-| Minh chứng | Chưa có |
-| Còn thiếu | Ảnh GUI Ghidra: cần người dùng chạy `scripts/tv2-capture-gui.ps1` (xem `tv2/HUONG-DAN-CHUP-ANH.md`) |
-| Phụ thuộc | Người dùng |
-| Việc tiếp theo | Chạy script chụp ảnh |
+| Kiểm tra đã chạy | Mở 6 ảnh, so với phiếu 1–6 của `tv2/HUONG-DAN-CHUP-ANH.docx` và SHA-256 mẫu trên dải tiêu đề; khóa SHA-256 từng ảnh đã đọc trong `GUI_SEEN` của `detectors/tv2/tv2report.py` |
+| Minh chứng | `evidence/G1/TV2/G1-TV2-02/gui-images.md` |
+| Còn thiếu | Bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu dựa vào export headless |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có 6 ảnh B1/B2 từ Ghidra |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G1-TV2-03 — Chuỗi bằng chứng API hashing trong P1
 
@@ -162,7 +162,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-02.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Đủ export → hash → so sánh → resolve → dùng con trỏ |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-03.02 — Đối chiếu bằng Ghidra
 
@@ -178,23 +178,23 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G1-TV2-03.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Mọi lệnh chuỗi có trong Ghidra |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G1-TV2-03.03 — Chụp ảnh decompile chú thích
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | Project Ghidra |
-| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | Bản sao project Ghidra đã phân tích |
+| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` (người dùng chạy 12/12/2026) |
 | Đầu ra | `evidence/G1/TV2/G1-TV2-03/images/` |
-| Kiểm tra đã chạy | Chưa chạy |
-| Minh chứng | Bản văn bản headless |
-| Còn thiếu | Ảnh GUI Ghidra: cần người dùng chạy `scripts/tv2-capture-gui.ps1` (xem `tv2/HUONG-DAN-CHUP-ANH.md`) |
-| Phụ thuộc | Người dùng |
-| Việc tiếp theo | Chạy script chụp ảnh |
+| Kiểm tra đã chạy | Mở 4 ảnh, so với phiếu 7–10 của `tv2/HUONG-DAN-CHUP-ANH.docx` và SHA-256 mẫu trên dải tiêu đề; khóa SHA-256 từng ảnh đã đọc trong `GUI_SEEN` của `detectors/tv2/tv2report.py` |
+| Minh chứng | `evidence/G1/TV2/G1-TV2-03/gui-images.md` |
+| Còn thiếu | Ảnh P1-4 không có lời gọi resolver `0x1509` trong khung nhìn; quan hệ resolver → con trỏ nằm trong `p1-evidence-chain.md` |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có 4 ảnh P1 |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-01 — Baseline D0
 
@@ -212,7 +212,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Capstone |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Chạy được trên binary thật |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-01.02 — Chạy tập phát triển
 
@@ -228,23 +228,23 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Rule lock |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có kết luận và vị trí bằng chứng từng mẫu |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-01.03 — Chụp ảnh match
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | Project Ghidra |
-| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | Bản sao project Ghidra đã phân tích |
+| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` (người dùng chạy 12/12/2026) |
 | Đầu ra | `evidence/G2/TV2/G2-TV2-01/images/` |
-| Kiểm tra đã chạy | Chưa chạy |
-| Minh chứng | Chưa có |
-| Còn thiếu | Ảnh GUI Ghidra: cần người dùng chạy `scripts/tv2-capture-gui.ps1` (xem `tv2/HUONG-DAN-CHUP-ANH.md`) |
-| Phụ thuộc | Người dùng |
-| Việc tiếp theo | Chạy script chụp ảnh |
+| Kiểm tra đã chạy | Mở 3 ảnh, so với phiếu 11–13 của `tv2/HUONG-DAN-CHUP-ANH.docx` và SHA-256 mẫu trên dải tiêu đề; khóa SHA-256 từng ảnh đã đọc trong `GUI_SEEN` của `detectors/tv2/tv2report.py` |
+| Minh chứng | `evidence/G2/TV2/G2-TV2-01/gui-images.md` |
+| Còn thiếu | Không |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có 3 ảnh D0-C1, C2, C3 |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-02 — Đối chứng B3–B6
 
@@ -262,7 +262,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | MSVC |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Đúng điều kiện B3/B6 và B4/B5 |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.02 — Phân tích bằng Ghidra và D0
 
@@ -278,39 +278,39 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có bảng dấu hiệu và FP/FN |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.03 — Chụp ảnh Ghidra
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | Project Ghidra |
-| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | Bản sao project Ghidra đã phân tích |
+| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` (người dùng chạy 12/12/2026) |
 | Đầu ra | `evidence/G2/TV2/G2-TV2-02/images/` |
-| Kiểm tra đã chạy | Chưa chạy |
-| Minh chứng | Chưa có |
-| Còn thiếu | Ảnh GUI Ghidra: cần người dùng chạy `scripts/tv2-capture-gui.ps1` (xem `tv2/HUONG-DAN-CHUP-ANH.md`) |
-| Phụ thuộc | Người dùng |
-| Việc tiếp theo | Chạy script chụp ảnh |
+| Kiểm tra đã chạy | Mở 5 ảnh, so với phiếu 14–18 của `tv2/HUONG-DAN-CHUP-ANH.docx` và SHA-256 mẫu trên dải tiêu đề; khóa SHA-256 từng ảnh đã đọc trong `GUI_SEEN` của `detectors/tv2/tv2report.py` |
+| Minh chứng | `evidence/G2/TV2/G2-TV2-02/gui-images.md` |
+| Còn thiếu | Không |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có ảnh B3, B4, B6 |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-02.04 — TV4 xác nhận mẫu
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
+| Trạng thái | Đã kiểm tra, còn thiếu minh chứng nghiệm thu |
 | Đầu vào | Source và bảng dấu hiệu |
 | Vị trí thao tác | Trao đổi nhóm |
 | Đầu ra | Xác nhận TV4 |
-| Kiểm tra đã chạy | Chưa có |
-| Minh chứng | Chưa có |
-| Còn thiếu | Xác nhận của TV4 |
+| Kiểm tra đã chạy | So SHA-256, nhãn và trạng thái B3–B6 với `evaluation/manifest.csv`, `evaluation/ground-truth.csv` (TV4, 11/12/2026) |
+| Minh chứng | `evaluation/ground-truth.csv`, `evaluation/manifest.csv`, `evidence/G3/TV2/G3-TV2-01/official-split-results.md` |
+| Còn thiếu | Nhãn ghi `approved` nhưng manifest vẫn ghi `proposed_control`; cần TV4 nói rõ đã nhận bốn mẫu làm đối chứng chính thức |
 | Phụ thuộc | TV4 |
-| Việc tiếp theo | Gửi gói mẫu cho TV4 |
+| Việc tiếp theo | Hỏi TV4, lưu câu trả lời vào `evidence/TV2-shared/team/` |
 | Tiêu chí xong | TV4 chấp nhận hoặc yêu cầu sửa |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G2-TV2-03 — Static features, bàn giao D1 và khóa rule
 
@@ -328,7 +328,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Mỗi đặc trưng có kiểu, trạng thái, bằng chứng |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.02 — Ví dụ thiếu bằng chứng
 
@@ -344,23 +344,23 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-03.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có ví dụ lỗi, không hỗ trợ, thiếu quan hệ |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
-### G2-TV2-03.03 — Adapter đề xuất cho D1
+### G2-TV2-03.03 — Adapter cho D1
 
 | Mục | Nội dung |
 |---|---|
 | Trạng thái | Hoàn thành và đã kiểm chứng |
 | Đầu vào | Features |
 | Vị trí thao tác | `detectors/tv2/tv2d1adapter.py` |
-| Đầu ra | `d1-input-dev/` |
-| Kiểm tra đã chạy | Schema, test contract |
-| Minh chứng | `d1-input-dev/` |
-| Còn thiếu | D1 thật chưa có |
-| Phụ thuộc | Nhóm |
-| Việc tiếp theo | Thống nhất giao diện |
-| Tiêu chí xong | Có bản ghi hợp lệ theo schema đề xuất |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Đầu ra | `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` |
+| Kiểm tra đã chạy | Schema, test contract; đối chiếu `configs/tv4/d1-config.json` và kết quả D1 của TV4; chạy nhánh static của D1 trên 13 bản ghi |
+| Minh chứng | `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` |
+| Còn thiếu | Không |
+| Phụ thuộc | TV4 |
+| Việc tiếp theo | Không |
+| Tiêu chí xong | Có bản ghi hợp lệ theo schema và TV4 dùng được |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.04 — Khóa rule bằng checksum
 
@@ -376,7 +376,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Lock kiểm tra được |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G2-TV2-03.05 — Commit khóa
 
@@ -392,7 +392,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | Không |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có commit chứa đúng phiên bản lock |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-01 — Đánh giá và phân tích FP/FN
 
@@ -410,7 +410,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G2-TV2-03.04 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có prediction gốc từng mẫu |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.02 — Phân tích lỗi
 
@@ -426,39 +426,39 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G3-TV2-01.01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có vị trí và lý do từng lỗi |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.03 — Chụp ảnh FP
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | Project Ghidra |
-| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | Bản sao project Ghidra đã phân tích |
+| Vị trí thao tác | `scripts/tv2-capture-gui.ps1` (người dùng chạy 12/12/2026) |
 | Đầu ra | `evidence/G3/TV2/G3-TV2-01/images/` |
-| Kiểm tra đã chạy | Chưa chạy |
-| Minh chứng | Chưa có |
-| Còn thiếu | Ảnh GUI Ghidra: cần người dùng chạy `scripts/tv2-capture-gui.ps1` (xem `tv2/HUONG-DAN-CHUP-ANH.md`) |
-| Phụ thuộc | Người dùng |
-| Việc tiếp theo | Chạy script chụp ảnh |
+| Kiểm tra đã chạy | Mở 4 ảnh, so với phiếu 19–22 của `tv2/HUONG-DAN-CHUP-ANH.docx` và SHA-256 mẫu trên dải tiêu đề; khóa SHA-256 từng ảnh đã đọc trong `GUI_SEEN` của `detectors/tv2/tv2report.py` |
+| Minh chứng | `evidence/G3/TV2/G3-TV2-01/gui-images.md` |
+| Còn thiếu | Không |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có 4 ảnh FP của TV2C-B5 |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-01.04 — Đối chiếu cùng TV4
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái | Bị chặn ở phần cụ thể |
-| Đầu vào | `error-analysis.md` |
-| Vị trí thao tác | Trao đổi nhóm |
-| Đầu ra | Xác nhận TV4 |
-| Kiểm tra đã chạy | Chưa có |
-| Minh chứng | Chưa có |
-| Còn thiếu | Nhãn, split, dữ liệu TV4 |
+| Trạng thái | Hoàn thành và đã kiểm chứng |
+| Đầu vào | `error-analysis.md`, nhãn và split TV4 |
+| Vị trí thao tác | `scripts/tv2-evaluate-all.ps1 -Tag tv4split` |
+| Đầu ra | `evidence/G3/TV2/G3-TV2-01/official-split-results.md` |
+| Kiểm tra đã chạy | Chạy lại theo `evaluation/split.json` và chấm bằng `evaluation/ground-truth.csv`; so 26/26 kết quả với bảng của TV4; đọc phân tích FP của TV4 |
+| Minh chứng | `evidence/G3/TV2/G3-TV2-01/official-split-results.md`, `evaluation/error-analysis.md` (TV4, `62ada8e`) |
+| Còn thiếu | Không |
 | Phụ thuộc | TV4 |
-| Việc tiếp theo | Gửi bảng lỗi cho TV4 |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Có kết quả theo split chính thức |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-02 — Báo cáo static detector
 
@@ -467,7 +467,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Mục | Nội dung |
 |---|---|
 | Trạng thái | Hoàn thành và đã kiểm chứng |
-| Đầu vào | Run 1.0.1 |
+| Đầu vào | Run 1.0.1 theo split chính thức |
 | Vị trí thao tác | `detectors/tv2/tv2report.py` |
 | Đầu ra | `tv2/G3-TV2-02/static-detector-report.md` |
 | Kiểm tra đã chạy | Link checker, đối chiếu run |
@@ -476,7 +476,7 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Phụ thuộc | G3-TV2-01 |
 | Việc tiếp theo | Không |
 | Tiêu chí xong | Có cơ chế, rule, dữ liệu, kết quả, giới hạn |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-02.02 — Bảng D0/D1
 
@@ -486,13 +486,13 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Đầu vào | Kết quả D1 |
 | Vị trí thao tác | Báo cáo mục 7 |
 | Đầu ra | Bảng so sánh |
-| Kiểm tra đã chạy | Chưa có |
-| Minh chứng | Chỉ có D0 và static-only |
-| Còn thiếu | Kết quả D1 thực đo |
-| Phụ thuộc | Nhóm |
-| Việc tiếp theo | Chạy lại generator khi có D1 |
+| Kiểm tra đã chạy | Đọc kết quả D1 của TV4 trên dev, test, diagnostic |
+| Minh chứng | `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` |
+| Còn thiếu | Kết quả D1 có kết luận: cần telemetry API-resolution của TV3 trên 13 SHA-256 bộ chung (lifecycle đã có), rồi TV4 chạy lại D1 với `d1-input-*` |
+| Phụ thuộc | TV3, TV4 |
+| Việc tiếp theo | Chạy lại generator khi D1 có kết luận |
 | Tiêu chí xong | Có bảng D0/D1 cùng tập mẫu |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ## G3-TV2-03 — Kiểm tra cuối và review PoC TV1
 
@@ -501,29 +501,29 @@ Cập nhật: 2026-11-30T13:28:42+07:00. Trạng thái dùng đúng sáu mức t
 | Mục | Nội dung |
 |---|---|
 | Trạng thái | Hoàn thành và đã kiểm chứng |
-| Đầu vào | Source, docs TV1, Ghidra |
+| Đầu vào | Source, docs TV1, Ghidra, batch correctness và ảnh R9 của TV1 |
 | Vị trí thao tác | `tv2/G3-TV2-03/tv1-review.md` |
 | Đầu ra | Checklist review |
-| Kiểm tra đã chạy | Đối chiếu lệnh trong binary |
-| Minh chứng | `tv2/G3-TV2-03/tv1-review.md` |
-| Còn thiếu | TV1 chưa phản hồi; chưa quyết định phê duyệt G1-TV1-02, G1-TV1-03 |
-| Phụ thuộc | TV1, người dùng |
-| Việc tiếp theo | Gửi review (theo `c6c7a7a`) cho TV1 |
+| Kiểm tra đã chạy | Đối chiếu lệnh trong binary; kiểm lại hai batch (54 lượt, 206 tệp log), 13 SHA-256 bằng `tv1_batch()`; chín ảnh R9 bằng `tv1_r9()` và đọc từng ảnh |
+| Minh chứng | `tv2/G3-TV2-03/tv1-review.md`, `evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md`, `evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md` |
+| Còn thiếu | Không |
+| Phụ thuộc | Không |
+| Việc tiếp theo | Không |
 | Tiêu chí xong | Mỗi điểm có bằng chứng |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |
 
 ### G3-TV2-03.02 — Kiểm tra phiên bản và liên kết
 
 | Mục | Nội dung |
 |---|---|
 | Trạng thái | Hoàn thành và đã kiểm chứng |
-| Đầu vào | Tài liệu, lock, run |
-| Vị trí thao tác | `detectors/tv2/tv2linkcheck.py` |
-| Đầu ra | `final-check.md` |
-| Kiểm tra đã chạy | Link checker |
-| Minh chứng | `final-check.md` |
-| Còn thiếu | Chạy lại sau khi thêm ảnh |
+| Đầu vào | Tài liệu, lock, run; tài liệu cuối của TV4 |
+| Vị trí thao tác | `detectors/tv2/tv2linkcheck.py`, `tv4_docs_review()` trong `detectors/tv2/tv2report.py` |
+| Đầu ra | `final-check.md`, `tv4-docs-review.md` |
+| Kiểm tra đã chạy | Link checker; lượt 12/12/2026 sau khi có đủ 22 ảnh. Đối chiếu metric, split, 13 SHA-256, gói ZIP, compiler trong báo cáo, demo, slide, README, checklist của TV4 với run chính thức |
+| Minh chứng | `final-check.md`, `tv2/G3-TV2-03/tv4-docs-review.md` |
+| Còn thiếu | Không |
 | Phụ thuộc | Các task trên |
 | Việc tiếp theo | Chạy lại khi có thay đổi |
 | Tiêu chí xong | Không thiếu file, cùng phiên bản |
-| Cập nhật | 2026-11-30T13:28:42+07:00 |
+| Cập nhật | 2026-12-12T08:24:55+07:00 |

@@ -113,8 +113,8 @@ class Capture:
         for name, path in {
             "SwingUtilities": "javax.swing.SwingUtilities", "Window": "java.awt.Window", "Color": "java.awt.Color",
             "Image": "java.awt.image.BufferedImage", "ImageIO": "javax.imageio.ImageIO", "JFile": "java.io.File",
-            "List": "java.util.List", "AppInfo": "ghidra.framework.main.AppInfo",
-            "GTree": "docking.widgets.tree.GTree", "JTable": "javax.swing.JTable",
+            "ArrayList": "java.util.ArrayList", "AppInfo": "ghidra.framework.main.AppInfo",
+            "GTree": "docking.widgets.tree.GTree", "JTable": "javax.swing.JTable", "JTree": "javax.swing.JTree",
             "CommentType": "ghidra.program.model.listing.CommentType",
             "GoToService": "ghidra.app.services.GoToService", "ProgramManager": "ghidra.app.services.ProgramManager",
             "Colorizing": "ghidra.app.plugin.core.colorizer.ColorizingService",
@@ -203,9 +203,14 @@ class Capture:
             time.sleep(0.25)
         time.sleep(1.0)
         def draw():
-            view_tree = tree.getJTree()
+            # GTree.getJTree() is protected, so JPype cannot call it; take the JTree from the component tree.
+            view_tree = self.walk(tree, self.JTree)
+            if view_tree is None:
+                raise RuntimeError("JTree not found inside the Symbol Tree")
             size = view_tree.getPreferredSize()
-            width, height = max(size.width, 520), min(size.height, 2200)
+            # pyghidra exposes getters as properties: size.width is Dimension.getWidth() (a double),
+            # and Component.setSize only takes ints (second GUI run, 11/12/2026).
+            width, height = int(max(size.width, 520)), int(min(size.height, 2200))
             view_tree.setSize(width, height)
             view_tree.doLayout()
             return self.paint(view_tree, width, height)
@@ -213,19 +218,28 @@ class Capture:
 
     def strings(self, tool, program, shot):
         provider = self.provider(tool, "Defined Strings")
-        table = None
-        for _ in range(80):
+        # The table loads on a background thread: wait until it has rows and the count stops changing.
+        table, last, steady = None, -1, 0
+        for _ in range(120):
             table = self.edt(lambda: self.walk(provider.getComponent(), self.JTable))
-            if table is not None and table.getRowCount() > 0 and not provider.getComponent().isShowing() is False:
+            count = table.getRowCount() if table is not None else 0
+            steady = steady + 1 if count > 0 and count == last else 0
+            last = count
+            if steady >= 4:
                 break
             time.sleep(0.25)
-        time.sleep(1.5)
+        if table is None or table.getRowCount() == 0:
+            raise RuntimeError("Defined Strings table stayed empty")
+        log(f"defined strings rows: {table.getRowCount()}")
+        time.sleep(1.0)
         def draw():
             header = table.getTableHeader()
-            width = max(table.getWidth(), 1100)
-            rows = min(table.getRowCount(), 60)
-            head = max(header.getPreferredSize().height, 22)
-            body = rows * table.getRowHeight()
+            width = int(max(table.getWidth(), 1100))
+            # B2 has 79 defined strings and its API-name constants sit near the end
+            # (rows 69-71 in the headless export), so 60 rows would cut them off.
+            rows = min(table.getRowCount(), 150)
+            head = int(max(header.getPreferredSize().height, 22))  # .height is a double here too
+            body = int(rows * table.getRowHeight())
             table.setSize(width, table.getRowCount() * table.getRowHeight())
             table.doLayout()
             header.setSize(width, head)
@@ -250,10 +264,17 @@ class Capture:
         self.edt(lambda: tool.showComponentProvider(decompiler, True))
         address = base.add(shot["rva"])
         self.edt(lambda: goto.goTo(address))
-        for _ in range(120):
+        # DecompilerProvider.isBusy() is package-private; use the public controller instead and wait
+        # until it shows the function that contains the target address.
+        controller = decompiler.getController()
+        shown = None
+        for _ in range(160):
             time.sleep(0.25)
-            if not decompiler.isBusy():
+            function = controller.getFunction()
+            if function is not None and function.getBody().contains(address) and not controller.isDecompiling():
+                shown = function.getName()
                 break
+        log(f"decompiler at 0x{shot['rva']:X}: {shown or 'not ready after 40 s'}")
         time.sleep(1.6)
         frame = tool.getToolFrame()
         def draw():
@@ -261,18 +282,22 @@ class Capture:
             return self.paint(pane, pane.getWidth(), pane.getHeight())
         self.save(self.edt(draw), shot, program)
 
-    def annotate(self, tool, program, shots):
+    def annotate(self, tool, program, shot, clear=False):
+        """Adds (or removes) the comments of ONE shot. Shots of the same program reuse
+        some addresses with different wording, so comments must not be applied all at once."""
         colorizer = tool.getService(self.Colorizing.class_)
         color = self.Color(*COLOR)
         listing, base = program.getListing(), program.getImageBase()
         def apply():
             tx = program.startTransaction("TV2 evidence annotations (not saved)")
             try:
-                for shot in shots:
-                    for rva, text in shot.get("comments", {}).items():
-                        address = base.add(rva)
-                        listing.setComment(address, self.CommentType.PRE, text)
-                        if colorizer is not None:
+                for rva, text in shot.get("comments", {}).items():
+                    address = base.add(rva)
+                    listing.setComment(address, self.CommentType.PRE, None if clear else text)
+                    if colorizer is not None:
+                        if clear:
+                            colorizer.clearBackgroundColor(address, address)
+                        else:
                             colorizer.setBackgroundColor(address, address, color)
             finally:
                 program.endTransaction(tx, True)
@@ -285,6 +310,19 @@ class Capture:
             if jpype.isJVMStarted():
                 break
             time.sleep(0.25)
+        # pyghidra starts the JVM with Utility.jar only; GhidraLauncher.initializeGhidraEnvironment()
+        # adds the other jars a moment later. Looking classes up before that fails with
+        # "Class ghidra.framework.main.AppInfo is not found" (first GUI run, 11/12/2026).
+        for attempt in range(1200):
+            try:
+                jpype.JClass("ghidra.framework.main.AppInfo")
+                jpype.JClass("ghidra.app.services.GoToService")
+                break
+            except Exception:
+                if attempt == 1199:
+                    raise
+                time.sleep(0.5)
+        log("Ghidra classes are loaded")
         self.bind()
         project = None
         notified = False
@@ -303,7 +341,8 @@ class Capture:
         root = project.getProjectData().getRootFolder()
         names = [n for n in SHOTS if not self.only or n.replace(".exe", "") in self.only]
         first = root.getFile(names[0])
-        files = self.List.of(first)
+        files = self.ArrayList()
+        files.add(first)
         tool = self.edt(lambda: project.getToolServices().launchTool("CodeBrowser", files), 180)
         if tool is None:
             raise RuntimeError("CodeBrowser could not be started")
@@ -319,10 +358,11 @@ class Capture:
             program = self.edt(lambda: manager.openProgram(domain_file), 120)
             time.sleep(3)
             log(f"opened {name}; windows: " + "; ".join(self.windows()))
-            self.annotate(tool, program, SHOTS[name])
-            time.sleep(1)
             for shot in SHOTS[name]:
+                self.annotate(tool, program, shot)
+                time.sleep(0.5)
                 getattr(self, {"view": "code_view", "imports": "imports", "strings": "strings"}[shot["type"]])(tool, program, shot)
+                self.annotate(tool, program, shot, clear=True)
             self.edt(lambda: manager.closeProgram(program, True), 60)
             time.sleep(1)
 

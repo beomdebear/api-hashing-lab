@@ -1,89 +1,18 @@
-﻿# G2-TV3-01 – Module Map và chuẩn hóa RVA
+# G2-TV3-01 · Module map và RVA
 
-## 1. Thông tin nhiệm vụ
+Hai file JSON dùng schema v1. `source` cho biết công cụ quan sát, `evidence_source` là đường dẫn ảnh Memory Map từ repo root tại `source_commit`. `verification_status=observed` áp dụng cho module base được chụp. Trạng thái xác minh từng lời gọi nằm trong `api_addresses`. CSV là phép làm phẳng từng API, giữ toàn bộ trường session và API. File dữ liệu dùng UTF-8 không BOM.
 
-- Thành viên: TV3
-- Nhiệm vụ: G2-TV3-01
-- Môi trường: Windows 11 x64 trên VMware
-- Công cụ: x64dbg, PowerShell
-- Mẫu phân tích: B2 và P1
+| Phiên | Nguồn ghim | Module base | RVA CreateFileW |
+|---|---|---|---|
+| B2 PID 8560 | PR #4 · `586e8b4ca0360832874434df52017cd5375c23ad` | `0x00007FF8252C0000` | `0x570B0` |
+| P1 PID 8356 | PR #5 · `54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff` | `0x00007FFD3D140000` | `0x570B0` |
 
-## 2. Mục tiêu
+P1 có DLL version từ metadata PML PR #7, ghép theo PID 8356, đường dẫn image và kernel32 base trùng ảnh debug. Commit và đường dẫn nguồn version nằm trong hai trường `dll_version_evidence_*`. B2 thiếu DLL version. Hai phiên thiếu run ID gốc và SHA VM. Timestamp trên ảnh có độ phân giải phút, múi giờ chưa xác minh. Kết quả call target B2 PID 8088 được giữ ở PR #4 vì module map B2 ở đây thuộc PID 8560.
 
-Ghi nhận địa chỉ module và API trong quá trình thực thi.
-Chuẩn hóa địa chỉ dưới dạng module + RVA nhằm hỗ trợ
-so sánh kết quả giữa các phiên chạy.
+Mỗi RVA được tính bằng `returned_address - module_base`. B2 có thêm WriteFile `0x57580` và CloseHandle `0x56E00`. P1 có call target CreateFileW đã xác minh. Memory Map cho biết module và base. Memory snapshot, bytes vùng nhớ và chuỗi trong snapshot chưa thu, trạng thái `not_measured`.
 
-## 3. Công thức RVA
+Chạy `python -B evidence/G2/TV3/G2-TV3-01/validate_module_maps.py` sau khi fetch commit nguồn. Script kiểm tra phép trừ, đường dẫn Git phân biệt chữ hoa/thường và đồng bộ JSON/CSV. Sau khi các PR nguồn được merge, đối chiếu lại đường dẫn ở `dev` với các commit đã ghim.
 
-RVA = Địa chỉ API - Địa chỉ base của module
+## Đo độ ổn định
 
-## 4. Kết quả B2
-
-Phiên debug: PID 8560
-
-Module: kernel32.dll
-Module base: 0x00007FF8252C0000
-
-| API | Địa chỉ API | RVA |
-|---|---|---|
-| CreateFileW | 0x00007FF8253170B0 | 0x570B0 |
-| WriteFile | 0x00007FF825317580 | 0x57580 |
-| CloseHandle | 0x00007FF825316E00 | 0x56E00 |
-
-Nguồn minh chứng:
-evidence/G1/TV3/G1-TV3-02/
-
-## 5. Kết quả P1
-
-Phiên debug: PID 8356
-
-Module: kernel32.dll
-Module base: 0x00007FFD3D140000
-
-| API | Địa chỉ API | RVA |
-|---|---|---|
-| CreateFileW | 0x00007FFD3D1970B0 | 0x570B0 |
-
-Đã xác minh lời gọi gián tiếp CreateFileW tại:
-0x00007FF7A2FD15B1
-
-Nguồn minh chứng:
-evidence/G1/TV3/G1-TV3-03/
-
-## 6. So sánh
-
-B2 và P1 có địa chỉ base kernel32.dll khác nhau.
-Trong hai phiên được ghi nhận, RVA của CreateFileW
-đều bằng 0x570B0.
-
-Điều này minh họa lợi ích của việc sử dụng module + RVA.
-
-Tuy nhiên, đây là hai mẫu khác nhau. Chưa đủ dữ liệu
-để kết luận mức độ ổn định của RVA qua nhiều lần chạy
-độc lập cùng mẫu hoặc các phiên bản DLL khác nhau.
-
-## 7. Giới hạn
-
-- Dữ liệu lấy từ các ảnh x64dbg đã thu trước đó.
-- Chưa có memory dump gốc.
-- Chưa đo độ ổn định trên nhiều lần chạy cùng binary.
-- B2 chưa xác minh indirect call của WriteFile và CloseHandle.
-- Địa chỉ tuyệt đối chỉ áp dụng cho phiên debug tương ứng.
-
-## 8. Hướng dẫn kiểm tra lại
-
-1. Mở ảnh module map của đúng phiên debug.
-2. Ghi địa chỉ base của kernel32.dll.
-3. Lấy địa chỉ API đã được GetProcAddress trả về.
-4. Tính RVA bằng phép trừ hai địa chỉ.
-5. Đối chiếu kết quả với các file JSON.
-6. Ghi rõ PID để không trộn dữ liệu các phiên.
-
-## 9. Kết luận
-
-Đã chuẩn hóa địa chỉ API của B2 và P1 dưới dạng
-module + RVA và tạo dữ liệu có thể bàn giao cho TV4.
-
-Phần so sánh nhiều lần chạy và snapshot bộ nhớ
-cần được bổ sung nếu thực hiện nghiệm thu đầy đủ.
+Trên Windows VM, chạy lại cùng một binary trong ba phiên mới, mỗi phiên ghi run ID, PID, timestamp có múi giờ, SHA-256 của EXE, Windows build, đường dẫn kernel32 thực tế, SHA và version DLL. Dùng `Get-FileHash -LiteralPath $dll -Algorithm SHA256` và `(Get-Item -LiteralPath $dll).VersionInfo.FileVersion`. Lưu ảnh Memory Map và kết quả API cho từng phiên. Tính RVA theo từng base, so sánh theo cùng SHA EXE, SHA DLL và tên API, đồng thời ghi riêng sự thay đổi địa chỉ tuyệt đối. Hai phiên hiện tại thuộc hai mẫu và chỉ minh họa phép chuẩn hóa. Độ ổn định cùng binary đang `requires_vm_capture`.
