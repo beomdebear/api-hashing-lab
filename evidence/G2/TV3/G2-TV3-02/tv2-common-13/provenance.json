@@ -1,6 +1,9 @@
 {
   "archive": {
     "name": "TV3-13samples-3runs.zip",
+    "local_path": "D:\\api-hashing-lab\\TV3-13samples-3runs.zip",
+    "status": "local_only",
+    "shared_uri": null,
     "bytes": 101587800,
     "sha256": "cc6619e910124e607dc27520af57357801385ec4972dda671c7ae1ef5ca21213",
     "extracted_file_count": 126,
@@ -24,6 +27,17 @@
   "binary_bytes_locally_checked": 0,
   "vm_reported_matching_binary_count": 13,
   "pml_validation": "file_integrity_only",
+  "original_pml": {
+    "committed": false,
+    "handed_off_to_shared_storage": false
+  },
+  "collector_lock_status": "not_verified",
+  "pmc_saved_at_stage": "after_capture",
+  "batch_03_writefile": {
+    "csv_event_count": 0,
+    "marker_write_events": "missing",
+    "writefile_behavior_verified": false
+  },
   "vm_cross_check": {
     "verified_runs": 39,
     "repeatability_rows": 13

@@ -14,6 +14,7 @@ from reconcile_coverage import EXIT_STATUS, HERE, START_DETAIL, capture_clock, r
 
 BATCHES = ("batch-03", "batch-04", "batch-05")
 ZIP_NAME = "TV3-13samples-3runs.zip"
+ZIP_LOCAL_PATH = str(PureWindowsPath(r"D:\api-hashing-lab") / ZIP_NAME)
 ZIP_SHA256 = "cc6619e910124e607dc27520af57357801385ec4972dda671c7ae1ef5ca21213"
 BUILD_ID = "20261118-094956"
 TV1_BUILD_ID = "20261118-094958-476"
@@ -244,8 +245,10 @@ def audit(archive, root, binary_root):
             "all": batch["csv_event_count"], "WriteFile": batch["csv_writefile_events"],
         } for batch in coverage},
     }
+    batch_03 = coverage[0]
     provenance = {
-        "archive": {"name": ZIP_NAME, "bytes": archive.stat().st_size, "sha256": ZIP_SHA256,
+        "archive": {"name": ZIP_NAME, "local_path": ZIP_LOCAL_PATH, "status": "local_only",
+                    "shared_uri": None, "bytes": archive.stat().st_size, "sha256": ZIP_SHA256,
                     "extracted_file_count": len(files), "extracted_bytes": sum(row["bytes"] for row in files)},
         "build_id": BUILD_ID, "tv1_build_id": TV1_BUILD_ID,
         "reported_source_reference": SOURCE_REFERENCE, "manifest_git_head": build["git_head"],
@@ -256,6 +259,17 @@ def audit(archive, root, binary_root):
         "binary_bytes_locally_checked": len(scope) if binary_root is not None else 0,
         "vm_reported_matching_binary_count": 13,
         "pml_validation": "file_integrity_only",
+        "original_pml": {
+            "committed": False,
+            "handed_off_to_shared_storage": False,
+        },
+        "collector_lock_status": config["collector_lock_status"],
+        "pmc_saved_at_stage": config["pmc_saved_at_stage"],
+        "batch_03_writefile": {
+            "csv_event_count": batch_03["csv_writefile_events"],
+            "marker_write_events": batch_03["csv_marker_write_events"],
+            "writefile_behavior_verified": False,
+        },
         "vm_cross_check": {"verified_runs": len(runs), "repeatability_rows": len(repeated)},
         "reconciled_runs_sha256": hashlib.sha256(run_table).hexdigest(),
     }
