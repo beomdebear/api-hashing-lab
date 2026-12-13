@@ -2,15 +2,19 @@
 
 [dynamic-features.csv](dynamic-features.csv) chứa chín record Procmon của `trace_batch_20261206-050015`. [debug-reference.csv](debug-reference.csv) chứa năm quan sát x64dbg thuộc các PID 8560, 8088 và 8356. Phiên debugger và batch có provenance riêng. Script xuất hai bảng độc lập, với `run_id`, PID, SHA, build, timestamp và nguồn chứng cứ ở nơi có dữ liệu. Giữ `run_id=missing` và `binary_sha256_vm=not_verified` cho phiên debugger chưa có liên kết đáng tin cậy. SHA host báo cáo có cột riêng. Kể cả khi trùng tên mẫu hoặc hash, việc nối hai nguồn vẫn cần chứng cứ cùng run và build.
 
+## Phạm vi đề nghị approve PR #8
+
+Phạm vi bàn giao gồm schema `0.2.0-draft`, exporter và 39 dòng lifecycle của 13 binary bộ chung TV2. Nghiệm thu đầy đủ G2-TV3-03 và runtime D1 vẫn mở. [Review TV4 trên PR #8](https://github.com/beomdebear/api-hashing-lab/pull/8#issuecomment-7653125686)
+
 ## Schema đề xuất
 
-[dynamic-features-schema.json](dynamic-features-schema.json) mô tả schema CSV `0.2.0-draft`, thứ tự cột, kiểu và enum. `origin/dev` tại `d90769da59f84426b3a48214c7e3facc94d00987` có placeholder rỗng `schemas/features.schema.json`, `schemas/telemetry.schema.json` và `schemas/prediction.schema.json`. Nhánh `origin/TV2` tại `dc9887b638fde0d7825d5056927a6c338e41550f` có `schemas/tv2/d1-static-input-1.0.schema.json` với `sha256`, `analysis_id`, `features_content_sha256`, `analysis_status`, `values` và mảng `missing`. Đó là đề xuất đầu vào tĩnh. Chưa tìm thấy schema động được TV4 duyệt. Trạng thái đề xuất TV3 là `needs_reviewer`. TV4 cần chốt cách nối SHA-256 với phân tích tĩnh, giữ `run_id` để phân biệt nhiều lượt động, ánh xạ token thiếu sang `null` và lý do trong JSON, cùng quy tắc sử dụng record collector lỗi.
+[dynamic-features-schema.json](dynamic-features-schema.json) mô tả thứ tự cột, kiểu và enum của CSV `0.2.0-draft`. Trạng thái schema TV3 là `needs_reviewer`. [Quy tắc đầu vào D1 ở PR #16](https://github.com/beomdebear/api-hashing-lab/blob/4130b20c5ff24dd6a19b59748fc54eac96067d3f/evidence/G2/TV4/G2-TV4-02/scoring-rules.md) mô tả đầu vào tĩnh JSON từng mẫu (`tv2-d1-static-input/1.0`) và đầu vào động CSV với `debug-reference.csv` tùy chọn.
 
-- `missing` dùng khi trường hoặc tài liệu dự kiến còn thiếu.
-- `not_measured` dùng khi nguồn chưa đo đặc trưng.
-- `not_verified` dùng khi bằng chứng hiện có chưa xác minh được.
-- `analysis_failed` dùng khi đã phân tích và gặp lỗi hoặc xung đột.
-- `false` dành cho giá trị boolean âm tính có nguồn. Ô số có token `missing` chỉ khi schema cột cho phép.
+- `missing` dùng khi trường hoặc bằng chứng dự kiến còn thiếu, như exit code từ runner hoặc số sự kiện ghi marker trong CSV của batch-03.
+- `not_measured` dùng khi nguồn của lượt chạy chưa đo đặc trưng.
+- `not_verified` dùng khi có tài liệu liên quan nhưng tài liệu chưa đủ để xác minh, như PMC xuất sau capture.
+- `analysis_failed` dùng khi phân tích gặp lỗi, dữ liệu mâu thuẫn hoặc thiếu đầu vào bắt buộc theo quy tắc của bộ phân tích.
+- `false` và `0` là giá trị có bằng chứng. Khi đọc CSV, giữ nguyên các token trạng thái. Nếu chuyển sang JSON, cần giữ lý do đi kèm `null`.
 
 Procmon cung cấp vòng đời tiến trình và hoạt động file. Raw CSV còn chứa thống kê bộ nhớ tiến trình trong Process Exit, nhưng export hiện chưa trích các counter đó. Quan sát Memory Map x64dbg cung cấp tên module, base và RVA cho các API được ghi. Snapshot bytes, chuỗi trong bộ nhớ và nội dung vùng nhớ ở các PID batch chưa đo. Nhãn sample, marker và trường thiếu telemetry không dùng để suy ra API hashing.
 
@@ -37,10 +41,49 @@ Chế độ batch mới chỉ tạo `dynamic-features.csv`. Debugger lịch sử
 
 | Hạng mục nghiệm thu | Trạng thái | Đầu vào | Đầu ra | Phụ trách |
 |---|---|---|---|---|
-| Ba capture độc lập | `requires_vm_capture` | VM Windows, manifest và binary đã đối chiếu SHA, runner PR #7 | Ba PML/CSV, runner summary, verified summary và export riêng | TV3 |
-| Collector khóa | `requires_vm_capture` | Phiên bản Procmon, config replay và PMC xuất từ VM | PMC, SHA PMC, SHA Procmon và runner, ghi cấu hình cho từng lượt | TV3 |
-| Repeatability và tỷ lệ success | `requires_vm_capture` | Ba verified summary dùng chung build và cấu hình | Bảng theo batch và sample/SHA, số success trên số lượt thử, phân bố event count và nguyên nhân lỗi | TV3 |
-| Kiểu dữ liệu và enum D1 | `blocked` | Schema draft và hai export mẫu | Quyết định có ghi nhận về key, version, enum và cách dùng feature | TV4 |
+| Ba capture độc lập của bộ chung TV2 | `lifecycle_verified` | Ba CSV và runner summary được đối soát ở PR #7 | 39 feature record trong file riêng | TV3 |
+| Collector khóa | `not_verified` | PMC lưu sau capture | PMC và SHA PMC ở PR #7 | TV3 |
+| Repeatability lifecycle và Exit Status | `verified` | Ba batch cùng build, đối soát theo run/PID/SHA | 39/39 lifecycle, 13/13 cặp sample/SHA có Exit Status nhất quán | TV3 |
+| Kiểu dữ liệu và enum D1 | `needs_reviewer` | Schema draft và quy tắc D1 PR #16 | Bộ nạp đọc được CSV. TV4 cần xác nhận hợp đồng chính thức | TV4 |
 | Phạm vi memory features bổ sung | `needs_reviewer` | Module map hiện có và counter Process Exit nếu dùng | Danh sách phép đo được TV4 chọn và provenance cần thu | TV3/TV4 |
 
-Repo có một batch chứng minh lifecycle 9/9. Hai ảnh batch runner cũ chỉ ghi kết quả kiểm tra runner và thiếu cặp minh chứng độc lập cần cho repeatability.
+## Bộ chung TV2 · 39 lượt
+
+[dynamic-features-tv2-common-13.csv](dynamic-features-tv2-common-13.csv) chứa 13 mẫu mỗi batch cho `batch-03`, `batch-04` và `batch-05`. Bảng lịch sử 9 mẫu và hồ sơ x64dbg nằm trong các export riêng.
+
+- Đã đối chiếu 39/39 dòng theo `batch_id`, `run_id`, PID và SHA-256. TV4 xác nhận 39/39 lượt khớp SHA-256 của 13/13 binary trong manifest. Xem [bảng đối soát PR #7 tại `3e38ac8`](https://github.com/beomdebear/api-hashing-lab/blob/3e38ac8c1a97f0644f3d7863d0230b5ec818f052/evidence/G2/TV3/G2-TV3-02/tv2-common-13/reconciled-runs.csv). `run_status` ánh xạ Exit Status của Procmon thành 33 lượt `exit_zero` và 6 lượt `exit_nonzero`. Cả 39 `exit_code` là `missing` vì runner không ghi giá trị này. Exit Status do Procmon ghi ở sự kiện Process Exit, được giữ tại `trace_exit_code` trong bảng đối soát và chỉ dùng để suy ra `run_status` trong export. Trường `exit_code` dành riêng cho giá trị runner ghi.
+- `collector_status=success` biểu thị vòng đời đã xác minh. Collector lock vẫn là `not_verified` vì PMC được xuất sau capture. Kết quả xác minh được repeatability của vòng đời và Exit Status. Repeatability của số sự kiện dưới cùng cấu hình collector còn chưa xác minh.
+- CSV của `batch-03` thiếu telemetry `WriteFile`. Cả 13 lượt của batch giữ `marker_write_events=missing`. Việc thiếu telemetry để ngỏ hành vi ghi marker. `marker_created` lấy từ runner và được đối chiếu với sự hiện diện của tệp marker trong ZIP.
+- Cả 39 lượt ghi `api_resolution_status`, `indirect_call_status`, `module_map_status` và `memory_snapshot_status` là `not_measured`. Bằng chứng debugger lịch sử thuộc các phiên khác.
+- Theo [provenance PR #7](https://github.com/beomdebear/api-hashing-lab/blob/3e38ac8c1a97f0644f3d7863d0230b5ec818f052/evidence/G2/TV3/G2-TV3-02/tv2-common-13/provenance.json), ZIP gốc lưu tại `D:\api-hashing-lab\TV3-13samples-3runs.zip` với SHA-256 `cc6619e910124e607dc27520af57357801385ec4972dda671c7ae1ef5ca21213` và trạng thái `local_only`. Ba PML gốc nằm trong ZIP. TV1 xác nhận đã nhận và kiểm tra ZIP gốc, gồm SHA-256, kích thước và inventory 126/126 file. Provenance vẫn ghi `shared_uri: null`, nên đường dẫn truy cập ổn định cho cả nhóm còn chờ. [Final review TV1 trên PR #7](https://github.com/beomdebear/api-hashing-lab/pull/7#issuecomment-7642055357)
+- `source_path`, `trace_path` và `trace_csv_path` là đường dẫn thành viên tính từ gốc ZIP, nên `source_commit=missing`. Commit `3e38ac8` ghim audit và bảng đối soát. `build_commit=missing` vì manifest ghi cây nguồn có thay đổi. Tham chiếu `0620b59` và HEAD của manifest được lưu riêng trong provenance.
+
+Chạy từ worktree PR #8 khi worktree PR #7 nằm cạnh nó. Exporter xác minh SHA-256 của bảng đối soát theo provenance, rồi so sánh CSV tái tạo theo từng byte.
+
+```powershell
+$task = 'evidence/G2/TV3/G2-TV3-03'
+$auditPath = 'evidence/G2/TV3/G2-TV3-02/tv2-common-13'
+$auditCommit = '3e38ac8c1a97f0644f3d7863d0230b5ec818f052'
+$audit = Join-Path '../pr7' $auditPath
+foreach ($file in @('provenance.json', 'reconciled-runs.csv')) {
+    $expected = git rev-parse --verify "${auditCommit}:$auditPath/$file"
+    if ($LASTEXITCODE -ne 0) { throw "Missing audit blob for $file" }
+    $actual = git hash-object --no-filters -- (Join-Path $audit $file)
+    if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw "Audit file differs from PR #7 at $file" }
+}
+python -B "$task/export_features.py" --tv2-common $audit --check
+```
+
+## Đối chiếu đầu vào TV4 D1
+
+Đã kiểm tra CSV 39 dòng với [bộ nạp và bộ gộp D1 ở PR #16, commit `4130b20`](https://github.com/beomdebear/api-hashing-lab/blob/4130b20c5ff24dd6a19b59748fc54eac96067d3f/detectors/d1/d1_detector.py). D1 ghép theo SHA-256 và chuẩn hóa về chữ hoa. Bộ nạp đọc được hash chữ thường trong export, tạo đúng 13 nhóm với 3 lượt mỗi nhóm và giữ `run_id` trong bằng chứng từng lượt. Với CSV động, D1 đọc `sha256`, `run_id`, `collector_status`, `api_resolution_status`, `indirect_call_status`, `module_map_status` và `trace_path`. Bộ nạp hiện chưa dùng `memory_snapshot_status`.
+
+Theo [cấu hình D1 ở PR #16](https://github.com/beomdebear/api-hashing-lab/blob/4130b20c5ff24dd6a19b59748fc54eac96067d3f/configs/tv4/d1-config.json), mỗi mẫu cần ít nhất 2 lượt hợp lệ đồng thuận. Lượt hợp lệ cần collector thành công và API resolution được đo. D1 trả `analysis_failed` cho 13/13 mẫu, mỗi mẫu có 0/3 lượt hợp lệ (`excluded_failed` trong đánh giá nhị phân). Cấu hình D1 tắt fallback sang static-only. CSV đọc được qua giao diện hiện tại, còn schema TV3 giữ trạng thái `needs_reviewer`.
+
+## Deferred work
+
+- Đo API-resolution và indirect-call trên đúng 13 binary của bộ chung. Ghi `binary_sha256_vm` khớp manifest và `run_id` riêng từng lượt để nối quan sát resolve với đích gọi và loại trùng phiên.
+- Chốt hợp đồng schema và tích hợp D1 với TV4. TV4 đã đồng ý bốn token của draft và giữ lý do trong `evidence[]` khi xuất JSON. Còn cần chốt phiên bản chính thức, bằng chứng tối thiểu cho module map và memory snapshot, và đồng bộ cách D1 phân biệt âm tính có phép đo với trường hợp đã quan sát resolve nhưng thiếu bằng chứng indirect call.
+- Future collector freeze ở trạng thái `pending`. Trước capture mới, kiểm tra cấu hình Procmon, lưu PMC và ghi SHA-256 của PMC trước khi bắt đầu lượt đầu tiên.
+- Chia sẻ ZIP gốc qua URI ổn định cho cả nhóm và công bố SHA-256 kèm theo.
+- Nghiệm thu G3 dựa trên evidence đã đối soát và các giới hạn runtime, collector và khả năng truy cập archive còn mở.
