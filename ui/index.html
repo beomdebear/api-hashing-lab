@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Hashing Lab Dashboard · Đồ án D08</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">D08</div>
+        <div>
+          <h1>API Hashing Lab Dashboard</h1>
+          <p class="subtitle">Tái hiện &amp; phát hiện Dynamic API Resolution · Build chung <code>20261118-094956</code> · Base <code>dev</code> (post-PR #8)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-info" id="status-pill">Đang tải dữ liệu...</span>
+        <button class="btn-secondary" id="refresh-btn" type="button">Làm mới dữ liệu</button>
+      </div>
+    </header>
+
+    <div class="safety-banner" id="safety-banner">
+      <strong>Nguyên tắc phòng lab:</strong> API hashing là kỹ thuật che giấu tên API, <u>không</u> đồng nghĩa kết luận mã độc. Mọi mẫu PoC vô hại (chỉ ghi <code>D08 LAB MARKER</code>) và chỉ chạy trong Windows VM cô lập.
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab">1. Tổng quan &amp; So sánh Detector</button>
+      <button class="tab" data-tab="samples" role="tab">2. Danh mục 13 mẫu &amp; Tra cứu</button>
+      <button class="tab" data-tab="telemetry" role="tab">3. Telemetry TV3 (39 lượt PR #8)</button>
+      <button class="tab" data-tab="gallery" role="tab">4. Thư viện minh chứng</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>So sánh 4 chế độ phát hiện</h2>
+                <p class="muted">Số liệu đọc trực tiếp từ bộ đánh giá &amp; dữ liệu đã merge trên nhánh <code>dev</code></p>
+              </div>
+              <div class="segmented" id="split-selector">
+                <button class="seg active" data-split="test">Test (6)</button>
+                <button class="seg" data-split="dev">Dev (5)</button>
+                <button class="seg" data-split="diagnostic">Diagnostic (2)</button>
+              </div>
+            </div>
+            <div id="metrics-chart" class="chart-box"></div>
+            <div class="table-wrap">
+              <table class="data-table" id="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Chế độ</th>
+                    <th>Scored</th>
+                    <th>Failed</th>
+                    <th>TP / TN / FP / FN</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                    <th>FPR</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Phân tích nhanh lỗi &amp; giới hạn nổi bật</h2>
+                <p class="muted">Các điểm nhấn quan trọng khi trình bày bảo vệ đồ án</p>
+              </div>
+            </div>
+            <div class="insight-list">
+              <div class="insight insight-warn">
+                <div class="insight-title">False Positive của D0 trên đối chứng khó <code>B5</code></div>
+                <p><code>D0</code> kiểm tra 3 dấu hiệu rời (<code>GetProcAddress</code> + vòng hash + gọi gián tiếp) nên báo nhầm <strong>FP</strong> trên <code>B5</code> (hash dữ liệu &amp; resolve theo tên tách biệt). <code>STATIC-ONLY</code> kiểm tra chuỗi quan hệ 6 bước nên loại bỏ hoàn toàn FP (<code>FPR: 0.50 → 0.00</code>).</p>
+              </div>
+              <div class="insight insight-ok">
+                <div class="insight-title">Tổng quát hóa sang thuật toán &amp; biến thể mới (<code>P2–P5</code>)</div>
+                <p>Chỉ dùng <code>P1</code> (DJB2) trong tập <code>dev</code>; trên tập <code>test</code>, <code>STATIC-ONLY</code> nhận diện đúng 4/4 biến thể <code>P2</code> (FNV-1a), <code>P3</code> (CRC32), <code>P4</code> (đổi seed) và <code>P5</code> (đổi thứ tự).</p>
+              </div>
+              <div class="insight insight-info">
+                <div class="insight-title">Minh bạch trạng thái <code>analysis_failed</code> ở TV3 &amp; D1</div>
+                <p>TV3 đã hoàn tất <strong>39/39 lượt chạy</strong> trên đủ 13 mẫu bộ chung (PR #8, <code>collector_status=success</code>), nhưng <code>api_resolution_status</code> vẫn <code>not_measured</code>. D1 báo riêng <code>analysis_failed</code> thay vì âm thầm quy về âm tính hay fallback thành <code>static-only</code>.</p>
+              </div>
+              <div class="insight insight-neutral">
+                <div class="insight-title">Tách riêng nhóm <code>diagnostic</code> (<code>E1</code>, <code>E2</code>)</div>
+                <p><code>E1</code> (hash sai) và <code>E2</code> (dừng sớm) có cơ chế API hashing trong mã nguồn nhưng không chạy tới hành vi ghi marker; được báo cáo riêng để không làm méo metric chính.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAMPLES & LOOKUP -->
+      <section class="tab-panel" id="tab-samples">
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="sample-search" class="search-input" placeholder="Tra cứu theo role (P1, B5...), sample_id (S-0277...), SHA-256 hoặc run_id TV3..." />
+            <select id="filter-split" class="select-input">
+              <option value="all">Mọi tập (13)</option>
+              <option value="dev">Dev (5)</option>
+              <option value="test">Test (6)</option>
+              <option value="diagnostic">Diagnostic (2)</option>
+            </select>
+            <select id="filter-label" class="select-input">
+              <option value="all">Mọi nhãn</option>
+              <option value="positive">Positive (API hashing)</option>
+              <option value="negative">Negative (Đối chứng)</option>
+            </select>
+          </div>
+          <div class="samples-layout">
+            <div class="table-wrap">
+              <table class="data-table clickable" id="samples-table">
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Sample ID</th>
+                    <th>Biến thể</th>
+                    <th>Tập</th>
+                    <th>Nhãn</th>
+                    <th>D0</th>
+                    <th>Static-Only</th>
+                    <th>TV3 Runs</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <aside class="detail-panel" id="sample-detail">
+              <div class="empty-state">Chọn một mẫu trong bảng bên trái để xem hồ sơ chi tiết (SHA-256, static chain, 3 lượt chạy TV3 &amp; ảnh minh chứng).</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TV3 TELEMETRY -->
+      <section class="tab-panel" id="tab-telemetry">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>TV3 Dynamic Features – Bộ binary chung 13 mẫu × 3 lượt (PR #8)</h2>
+              <p class="muted">Nguồn: <code>evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv</code></p>
+            </div>
+            <div class="toolbar-inline">
+              <select id="tv3-filter-batch" class="select-input">
+                <option value="all">Tất cả batch</option>
+                <option value="batch-03">batch-03</option>
+                <option value="batch-04">batch-04</option>
+                <option value="batch-05">batch-05</option>
+              </select>
+              <input type="search" id="tv3-search" class="search-input" placeholder="Lọc theo mẫu, run_id, PID..." />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tv3-table">
+              <thead>
+                <tr>
+                  <th>Batch</th>
+                  <th>Mẫu</th>
+                  <th>Run ID</th>
+                  <th>PID</th>
+                  <th>Run Status</th>
+                  <th>Marker</th>
+                  <th>Events</th>
+                  <th>Collector</th>
+                  <th>API Resolution</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-header">
+            <div>
+              <h2>Tham chiếu Debugger x64dbg (<code>debug-reference.csv</code>)</h2>
+              <p class="muted">Các phiên x64dbg lịch sử ghi nhận <code>GetProcAddress</code> + địa chỉ trả về + RVA (tách biệt provenance với batch bộ chung)</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="debug-table">
+              <thead>
+                <tr>
+                  <th>Mẫu</th>
+                  <th>PID</th>
+                  <th>API</th>
+                  <th>Module</th>
+                  <th>Module Base</th>
+                  <th>Returned Addr</th>
+                  <th>RVA</th>
+                  <th>VM SHA-256</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GALLERY -->
+      <section class="tab-panel" id="tab-gallery">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Thư viện ảnh minh chứng (Ghidra · x64dbg · Procmon)</h2>
+              <p class="muted">Bấm vào ảnh để phóng to khi trình chiếu demo</p>
+            </div>
+            <select id="gallery-filter-owner" class="select-input">
+              <option value="all">Tất cả thành viên</option>
+            </select>
+          </div>
+          <div class="gallery-grid" id="gallery-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="lightbox-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="lightbox-close"></div>
+    <div class="modal-content">
+      <div class="modal-bar">
+        <span id="lightbox-caption"></span>
+        <button class="btn-secondary" id="lightbox-close-btn" type="button">Đóng (Esc)</button>
+      </div>
+      <img id="lightbox-img" alt="Minh chứng" />
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
