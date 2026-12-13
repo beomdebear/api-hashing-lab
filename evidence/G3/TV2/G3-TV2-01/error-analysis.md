@@ -6,14 +6,16 @@ Theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluati
 
 ## Tổng hợp
 
-| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 |
-| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 |
-| test | d0 | 8 | 8 | 6 | 1 | 1 | 0 | 0 | 0.8571 | 1.0 | 0.9231 | 123.7 |
-| test | static-only | 8 | 8 | 6 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 123.7 |
-| probe | d0 | 5 | 3 | 3 | 1 | 1 | 0 | 0 | 0.75 | 1.0 | 0.8571 | 147.6 |
-| probe | static-only | 5 | 3 | 2 | 1 | 0 | 0 | 2 | 1.0 | 1.0 | 1.0 | 147.6 |
+| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms | `metrics.json` median ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 | 33.6 |
+| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 33.6 | 33.6 |
+| test | d0 | 8 | 8 | 6 | 1 | 1 | 0 | 0 | 0.8571 | 1.0 | 0.9231 | 123.25 | 123.7 |
+| test | static-only | 8 | 8 | 6 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 123.25 | 123.7 |
+| probe | d0 | 5 | 3 | 3 | 1 | 1 | 0 | 0 | 0.75 | 1.0 | 0.8571 | 147.6 | 147.6 |
+| probe | static-only | 5 | 3 | 2 | 1 | 0 | 0 | 2 | 1.0 | 1.0 | 1.0 | 147.6 | 147.6 |
+
+Cột "Trung vị ms" là trung vị thông thường của thời gian trích đặc trưng từng mẫu, tính lại từ `per-sample.csv`: với số mẫu chẵn, lấy trung bình hai giá trị ở giữa. Cột "`metrics.json` median ms" chép nguyên trường `analysis_ms.median` của run; `detectors/tv2/tv2evaluate.py` tính trường này bằng `times[len(times) // 2]`, tức phần tử thứ ⌊n/2⌋+1 sau khi sắp xếp. Khi số mẫu chẵn, đó là giá trị giữa phía trên chứ không phải trung vị thông thường; khi số mẫu lẻ, hai cột bằng nhau. Các `metrics.json` đã lưu không bị sửa.
 
 Lượt test với lock 1.0.0 và 1.0.1 có 0/16 kết luận khác nhau. Runs 1.0.0 được giữ nguyên trong thư mục `runs/`.
 
@@ -48,14 +50,14 @@ Static-only không có FP/FN trên tập test đề xuất. Với TV2C-B5, nó b
 ## Hạn chế đã đo được của D0
 
 - Điều kiện D0-C3 phân biệt yếu: ngay B1 đã có 3 lời gọi gián tiếp ngoài IAT, đến từ mã khởi động CRT.
-- Quét tuyến tính tính cả mã không chạy tới được. Ở E1, 3 lời gọi tại 0x154F, 0x159E, 0x15AB nằm trong đoạn như vậy. Ghidra không disassemble đoạn này nên đây là khác biệt duy nhất trong `ghidra-crosscheck.csv`.
-- E1 có quan hệ resolve → dùng con trỏ ở mức `heuristic`, đúng với việc địa chỉ không được gọi trên đường chạy thật.
+- Quét tuyến tính tính cả mã mà luồng điều khiển không tới. Ở E1, extractor thấy 3 lời gọi gián tiếp tại 0x154F, 0x159E, 0x15AB mà Ghidra không disassemble; đây là khác biệt duy nhất trong `ghidra-crosscheck.csv`. Khi build E1, MSVC báo C4702 (mã không tới được) 6 lần (`evidence/TV2-shared/build/20261118-094956/E1.build.log`).
+- E1: quan hệ resolve → dùng con trỏ ở mức `heuristic`, giá trị `false` ("indirect calls exist; none was linked to the resolved address"). Hằng hash đích của CreateFileW trong E1 là `0x6b96c610` (`RVA_000014CE  MOV EDX,0x6b96c610`); XOR với DJB2("CreateFileW") `0xeb96c610` cho `0x80000000`. Như vậy binary có đủ mã resolve nhưng không có lời gọi nào nối được với địa chỉ resolve. TV2 không chạy E1; log correctness hai batch của TV1 ghi E1 exit 10, không marker ở 6/6 lượt.
 
 ## Phân biệt nguồn lỗi
 
 - Lỗi mẫu: không phát hiện trong phần phân tích tĩnh. Phiên này không chạy các binary.
 - Lỗi công cụ: crash số dịch âm ở extractor 1.0.0 đã sửa ở 1.0.1; hai mẫu GCC vượt ngân sách vẫn còn.
-- Thiếu dữ liệu: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`), nên chưa đối chiếu được FP/FN với quan sát resolve lúc chạy (mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). TV4 chấm cùng prediction và ra cùng FP/FN, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
+- Thiếu dữ liệu: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`), nên chưa đối chiếu được FP/FN với quan sát resolve lúc chạy (mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). TV4 chấm cùng prediction và ra cùng FP/FN, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
 - Dự đoán sai: FP của D0 trên TV2C-B5.
 
 ## Dữ liệu gốc

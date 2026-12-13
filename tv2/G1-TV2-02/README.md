@@ -17,7 +17,7 @@ Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 ## Còn thiếu
 
-- Không thiếu. Giới hạn: bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu lấy từ export headless ([`evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`](../../evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv)).
+- Không thiếu. Giới hạn: bảng Defined Strings trong ảnh không có cột tham chiếu; việc chuỗi tên API của B1 không được mã tham chiếu lấy từ export headless ([`evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv`](../../evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv)). Chú thích `B1-strings.png` đã hiệu đính ngày 13/12/2026 theo review TV1 trên PR #17; dải tiêu đề trong ảnh còn câu cũ, ảnh không chụp lại.
 
 ## Các bước
 

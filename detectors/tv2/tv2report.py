@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import statistics
 import struct
 import subprocess
 import sys
@@ -359,7 +360,7 @@ def missing_examples(data):
         (folder / f"{name}.prediction.json").write_text(json.dumps(prediction, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         body.append((name, meaning, doc["analysis"]["status"], " > ".join(SHORT[doc["features"][r]["status"]] for r in RELATIONS), prediction["verdict"]))
     shutil.rmtree(work)
-    for role, meaning in (("TV2C-B6", "Mẫu thật: có duyệt export nhưng thiếu bước hash"), ("E1", "Mẫu thật: có resolve nhưng không dùng địa chỉ"), ("B2", "Mẫu thật: không có chuỗi export")):
+    for role, meaning in (("TV2C-B6", "Mẫu thật: có duyệt export nhưng thiếu bước hash"), ("E1", "Mẫu thật: có mã resolve, không lời gọi nào nối với địa chỉ resolve"), ("B2", "Mẫu thật: không có chuỗi export")):
         doc = data.features(role)
         verdict = tv2rules.evaluate(doc, static)["verdict"]
         body.append((role, meaning, doc["analysis"]["status"], " > ".join(SHORT[doc["features"][r]["status"]] for r in RELATIONS), verdict))
@@ -392,16 +393,33 @@ def compare_versions():
     return sum(old[k] != new[k] for k in old), len(old)
 
 
-def metric_row(split, detector, item):
+METRIC_HEAD = ["Tập", "Detector", "Số mẫu", "Phân tích ok", "TP", "TN", "FP", "FN", "Unknown", "Precision", "Recall", "F1",
+               "Trung vị ms", "`metrics.json` median ms"]
+# Review TV1 on PR #17 (12/12/2026): the evaluator's "median" is times[n // 2], the upper middle value when n is even.
+# The stored metrics.json files stay as they are; the report recomputes the usual median from per-sample.csv.
+MEDIAN_NOTE = ("Cột \"Trung vị ms\" là trung vị thông thường của thời gian trích đặc trưng từng mẫu, tính lại từ `per-sample.csv`: "
+               "với số mẫu chẵn, lấy trung bình hai giá trị ở giữa. Cột \"`metrics.json` median ms\" chép nguyên trường `analysis_ms.median` của run; "
+               "`detectors/tv2/tv2evaluate.py` tính trường này bằng `times[len(times) // 2]`, tức phần tử thứ ⌊n/2⌋+1 sau khi sắp xếp. "
+               "Khi số mẫu chẵn, đó là giá trị giữa phía trên chứ không phải trung vị thông thường; khi số mẫu lẻ, hai cột bằng nhau. "
+               "Các `metrics.json` đã lưu không bị sửa.")
+
+
+def median_ms(results, detector):
+    """Usual median of per-sample analysis time: the mean of the two middle values when the count is even."""
+    times = [float(r["analysis_ms"]) for r in results if r["detector"] == detector and r["analysis_ms"] not in ("", None)]
+    return round(statistics.median(times), 2) if times else None
+
+
+def metric_row(split, detector, item, results):
     c = item["counts"]
     na = lambda v: "N/A" if v is None else v
     return (split, detector, item["samples_total"], item["analysis_succeeded"], c["TP"], c["TN"], c["FP"], c["FN"], c["UNKNOWN"],
-            na(item["precision"]), na(item["recall"]), na(item["f1"]), item["analysis_ms"]["median"])
+            na(item["precision"]), na(item["recall"]), na(item["f1"]), na(median_ms(results, detector.upper())), item["analysis_ms"]["median"])
 
 
 def analysis(data):
-    metrics = [metric_row(s, name, item) for s in ("dev", "test", "probe") for name, item in data.metrics[s]["detectors"].items()]
-    head = ["Tập", "Detector", "Số mẫu", "Phân tích ok", "TP", "TN", "FP", "FN", "Unknown", "Precision", "Recall", "F1", "Trung vị ms"]
+    metrics = [metric_row(s, name, item, data.results[s]) for s in ("dev", "test", "probe") for name, item in data.metrics[s]["detectors"].items()]
+    head = METRIC_HEAD
     changed, total = compare_versions()
     b5 = data.features("TV2C-B5")["features"]
     names = ghidra_names("TV2C-B5")
@@ -412,11 +430,16 @@ def analysis(data):
               if all(e["note"].startswith("inline") for e in data.features(role)["features"]["rel.export_name_to_hash"]["evidence"])]
     p1_gcc = data.features("VAR-P1-GCC-O2")["features"]
     e1 = data.features("E1")["features"]
+    e1_ptr = e1["rel.resolve_to_pointer_use"]
+    e1_c4702 = (ROOT / "evidence/TV2-shared/build" / BUILD / "E1.build.log").read_text(encoding="utf-8", errors="replace").count("C4702")
+    e1_line, e1_value, e1_xor = e1_target_hash()
+    e1_runs = [r for b in TV1_BATCHES for r in read_csv(ROOT / "evidence/G2/TV1/G2-TV1-03/correctness" / b / "correctness-summary.csv") if r["sample_id"] == "E1"]
+    e1_exit10 = sum(r["exit_code"] == "10" and r["marker_exists"] == "False" for r in e1_runs)
     crt_common = data.features("B1")["features"]["f.code.non_import_indirect_calls"]["value"]
     out = ["# Phân tích kết quả và lỗi", "",
            f"Các bảng dưới dùng nhãn và split do TV2 đề xuất, {TEAM_OK}. Các mẫu P1–P5, E1, E2 cùng một họ PoC và cùng cấu hình compiler, nên đây là thử nghiệm nội bộ, không phải đánh giá held-out của nhóm.", "",
            f"Theo {OFFICIAL_OK}, nhãn trùng ở cả 13 mẫu; E1, E2 tách khỏi test thành nhóm `diagnostic`. Kết quả chấm lại theo split chính thức ở `{OFFICIAL_DOC}`. Lỗi duy nhất trên test chính thức vẫn là FP của D0 ở TV2C-B5.", "",
-           "## Tổng hợp", "", table(head, metrics), "",
+           "## Tổng hợp", "", table(head, metrics), "", MEDIAN_NOTE, "",
            f"Lượt test với lock 1.0.0 và 1.0.1 có {changed}/{total} kết luận khác nhau. Runs 1.0.0 được giữ nguyên trong thư mục `runs/`.", "",
            "## Lỗi của tập test", "",
            table(["Mẫu", "Detector", "Loại", "Vị trí bằng chứng", "Vì sao sai", "Phân loại nguyên nhân"], [
@@ -431,8 +454,11 @@ def analysis(data):
            f"- Với MSVC `/O2`, static-only xác minh đủ chuỗi ở P1 và P3. Hàm hash đã được inline ở: {', '.join(inline) or 'không mẫu nào'}.", "",
            "## Hạn chế đã đo được của D0", "",
            f"- Điều kiện D0-C3 phân biệt yếu: ngay B1 đã có {crt_common} lời gọi gián tiếp ngoài IAT, đến từ mã khởi động CRT.",
-           f"- Quét tuyến tính tính cả mã không chạy tới được. Ở E1, 3 lời gọi tại 0x154F, 0x159E, 0x15AB nằm trong đoạn như vậy. Ghidra không disassemble đoạn này nên đây là khác biệt duy nhất trong `ghidra-crosscheck.csv`.",
-           f"- E1 có quan hệ resolve → dùng con trỏ ở mức `{e1['rel.resolve_to_pointer_use']['status']}`, đúng với việc địa chỉ không được gọi trên đường chạy thật.", "",
+           f"- Quét tuyến tính tính cả mã mà luồng điều khiển không tới. Ở E1, extractor thấy 3 lời gọi gián tiếp tại 0x154F, 0x159E, 0x15AB mà Ghidra không disassemble; đây là khác biệt duy nhất trong `ghidra-crosscheck.csv`. "
+           f"Khi build E1, MSVC báo C4702 (mã không tới được) {e1_c4702} lần (`evidence/TV2-shared/build/{BUILD}/E1.build.log`).",
+           f"- E1: quan hệ resolve → dùng con trỏ ở mức `{e1_ptr['status']}`, giá trị `{str(e1_ptr['value']).lower()}` (\"{e1_ptr['detail']}\"). "
+           f"Hằng hash đích của CreateFileW trong E1 là `{e1_value:#010x}` (`{e1_line}`); XOR với DJB2(\"CreateFileW\") `{djb2('CreateFileW'):#010x}` cho `{e1_xor:#010x}`. "
+           f"Như vậy binary có đủ mã resolve nhưng không có lời gọi nào nối được với địa chỉ resolve. TV2 không chạy E1; log correctness hai batch của TV1 ghi E1 exit 10, không marker ở {e1_exit10}/{len(e1_runs)} lượt.", "",
            "## Phân biệt nguồn lỗi", "",
            "- Lỗi mẫu: không phát hiện trong phần phân tích tĩnh. Phiên này không chạy các binary.",
            "- Lỗi công cụ: crash số dịch âm ở extractor 1.0.0 đã sửa ở 1.0.1; hai mẫu GCC vượt ngân sách vẫn còn.",
@@ -460,6 +486,13 @@ def find_asm(role, needle):
     return next((line.strip() for line in asm_lines(role) if needle in line.lower()), "")
 
 
+def e1_target_hash():
+    """The CreateFileW target E1 passes to its resolver (MOV EDX at RVA 0x14CE) and its XOR with DJB2("CreateFileW")."""
+    line = find_asm("E1", "RVA_000014CE")
+    value = int(line.upper().rsplit("0X", 1)[1], 16) if "MOV EDX,0X" in line.upper() else None
+    return line, value, (djb2("CreateFileW") ^ value) if value is not None else None
+
+
 TV1_COMMIT = "d63711f"
 TV1_PREV = "1aadb9d"
 TV1_FIX = "e4ded37"
@@ -473,6 +506,11 @@ TV1_R9 = "evidence/G1/TV1/G1-TV1-01/r9/20261211"
 REVIEW_FILE = "evidence/TV2-shared/team/2026-12-11-tv2-review-pr11.md"
 REVIEW_AT = "20:19:11 ngày 11/12/2026 (UTC+7)"
 R9_FILE = "evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md"
+# Second PR #11 review (GitHub API): posted on the PR head at that time, which only reworded TV1 docs after d63711f.
+REVIEW2_ID, REVIEW2_AT, TV1_PR11_HEAD = "6300280977", "21:23:06 ngày 11/12/2026 (UTC+7)", "5e09c88"
+# TV1 review of PR #17 (issue comment 7643089365, GitHub API), on TV2 commit 5e663f8.
+TV1_PR17_FILE = "evidence/TV2-shared/team/2026-12-12-tv1-review-pr17.md"
+TV1_PR17_AT, TV1_PR17_ON = "10:09:11 ngày 12/12/2026 (UTC+7)", "5e663f8"
 # What TV2 read in each published R9 image, keyed by file name. The SHA-256 prefix is the file that was read;
 # if TV1 replaces an image, the review row asks for a new reading instead of reusing this text.
 R9_SEEN = {
@@ -764,6 +802,9 @@ def tv1_r9(data):
     imports = {s: {r["library"].upper() for r in rows(EXPORT / s / "imports.csv")} for s in TV1_ROLES}
     network = sorted({lib for libs in imports.values() for lib in libs
                       if not (lib in ("KERNEL32.DLL", "VCRUNTIME140.DLL") or lib.startswith("API-MS-WIN-CRT-"))})
+    # DLL names the code itself refers to (the LoadLibraryW argument); import-table names have no code reference.
+    loaded = sorted({r["value"].lower() for s in TV1_ROLES for r in ghidra_strings(s)
+                     if r["value"].lower().endswith(".dll") and r["referenced_from_rva"]})
     preflight = (ROOT / "evidence/G2/TV1/G2-TV1-03/COMMON-BUILD-PREFLIGHT.md").read_text(encoding="utf-8-sig")
     online = "Adapter Ethernet hoạt động" in preflight and "tuyến mặc định" in preflight
     conditions = [
@@ -780,13 +821,15 @@ def tv1_r9(data):
          f"Batch `{TV1_BATCH}` chạy {start:%H:%M:%S}–{end:%H:%M:%S} (UTC+7). Hai ảnh đọc lại CSV sau phiên khớp từng dòng CSV", "Đạt"),
         ("Mạng tại lúc chạy (TV2 không yêu cầu)", "Không có",
          f"Không có ảnh hay log mạng trong khoảng {offline:%H:%M:%S}–{end:%H:%M:%S}. Checker không ghi trạng thái mạng", "Không có minh chứng"),
-        ("Mẫu có dùng mạng không", "Imports Ghidra của chín mẫu trên bộ chung",
-         f"DLL ngoài KERNEL32, VCRUNTIME140 và `api-ms-win-crt-*`: {', '.join(network) or 'không có'}. Ba API resolve động là API tệp (`{'`, `'.join(FILE_APIS)}`)",
-         "Không dùng mạng" if not network else "Có DLL khác"),
+        ("Dấu hiệu mạng trong binary (phân tích tĩnh)", "Imports và strings Ghidra của chín mẫu trên bộ chung",
+         f"DLL ngoài KERNEL32, VCRUNTIME140 và `api-ms-win-crt-*` trong bảng import: {', '.join(network) or 'không có'}. "
+         f"Tên DLL được mã tham chiếu (đối số `LoadLibraryW`): {', '.join(f'`{n}`' for n in loaded) or 'không có'}. Ba API resolve động là API tệp (`{'`, `'.join(FILE_APIS)}`). "
+         "Đây là bằng chứng tĩnh, không phải quan sát lúc chạy: không kết luận được mẫu có phát sinh lưu lượng mạng hay VM có cô lập suốt batch",
+         "Không thấy dấu hiệu mạng trong binary" if not network and loaded == ["kernel32.dll"] else "Có DLL khác"),
         ("Cấu hình CPU", "`01-vmware-cpu.png`, `06-windows-cpu-information.png`",
          "VMware cấp 2 socket × 2 lõi; Windows 10 Home chỉ dùng 1 socket nên guest thấy 2 lõi. Không ảnh hưởng correctness, cần ghi khi so thời gian với TV3", "Ghi nhận"),
     ]
-    return images, conditions, files_ok and seen_ok and not network, files_ok, seen_ok
+    return images, conditions, files_ok and seen_ok and not network and loaded == ["kernel32.dll"], files_ok, seen_ok
 
 
 def tv1_review(data):
@@ -800,6 +843,7 @@ def tv1_review(data):
     e2_strings = {r["value"]: r for r in ghidra_strings("E2")}
     e2_strcmp = next((r["call_rva"] for r in api_calls("E2", "strcmp")), "không thấy")
     e1_log = (ROOT / "evidence/TV2-shared/build" / BUILD / "E1.build.log").read_text(encoding="utf-8", errors="replace")
+    e1_line, _, e1_xor = e1_target_hash()
     def order(role):
         return [find_asm(role, f"RSP + {slot}],0x").split(",")[-1] for slot in ("0x80", "0x84", "0x88")]
     checks = [
@@ -808,7 +852,10 @@ def tv1_review(data):
         ("P3 dùng CRC32 phản chiếu", "`docs/TV1-HUONG-DAN.md` mục 4", f"`{find_asm('P3', '0xedb88320')}`", "Khớp"),
         ("P4 đổi seed thành 1337", "`docs/TV1-HUONG-DAN.md` mục 5", f"`{find_asm('P4', '0x539')}`", "Khớp"),
         ("P5 đổi thứ tự resolve", "`samples/common/tv1_program.h`", f"Thứ tự slot P1 = {order('P1')}, P5 = {order('P5')}", "Khớp"),
-        ("E1 đổi bit cao của hash CreateFileW", "`docs/TV1-HUONG-DAN.md` mục 6", f"`{find_asm('E1', '0x6b96c610')}`", "Khớp"),
+        ("E1 đổi bit cao (bit 31) của hash CreateFileW", "`docs/TV1-HUONG-DAN.md` mục 6",
+         f"`{e1_line}`; DJB2(\"CreateFileW\") = `{djb2('CreateFileW'):#010x}`, XOR hai giá trị = `{e1_xor:#010x}`. "
+         "Tĩnh chỉ thấy hằng đích; việc E1 thoát 10 vì không tìm được export khớp là log correctness của TV1",
+         "Khớp" if e1_xor == 0x80000000 else "Không khớp"),
         ("E2 dừng sớm nhưng giữ đường hashing", "`docs/TV1-HUONG-DAN.md` mục 6", f"`--continue` tham chiếu tại {e2_strings['--continue']['referenced_from_rva']}; `strcmp` tại {e2_strcmp}; chuỗi quan hệ tới resolve đã xác minh: {chain_e2}", "Khớp"),
         ("GetProcAddress nhận tên, không nhận hash", "`docs/TV1-HUONG-DAN.md` mục 3", "P1 + 0x13A7 nạp RDX từ biến tên, P1 + 0x13B1 gọi GetProcAddress", "Khớp"),
         ("Không nhúng tên API đích trong P1", "`docs/TV1-HUONG-DAN.md` mục 3", f"Không có ASCII/UTF-16 của ba tên trong file: {names_absent}; không import ba API này: {not (p1_imports & set(FILE_APIS))}", "Khớp"),
@@ -922,7 +969,8 @@ def tv1_review(data):
         ("1. Bộ dấu hiệu có khớp cơ chế PoC không",
          f"`{checklist_doc}`: {len(signs)} dấu hiệu phù hợp cơ chế trong phạm vi tài liệu TV2 tại `3c87301`. TV1 khớp SHA-256 chín mẫu; phần lệnh và luồng dữ liệu lấy từ tài liệu TV2, chưa disassemble độc lập",
          f"Đúng nội dung checklist của TV2. Dòng 11 ghi feature dùng con trỏ của E1 là `false`: features ghi giá trị `{str(e1_ptr['value']).lower()}`, trạng thái `{e1_ptr['status']}`"
-         + (" (khớp)" if e1_ptr["value"] is False and "`false`" in row11 else " (cần xem lại)") + ". Đủ cho G1-TV2-01.04 ở mức TV1 đồng ý; không phải kiểm độc lập"),
+         + (" (khớp)" if e1_ptr["value"] is False and "`false`" in row11 else " (cần xem lại)") + ". Đủ cho G1-TV2-01.04 ở mức TV1 đồng ý; không phải kiểm độc lập. "
+         f"TV1 xác nhận lại static checklist trong phạm vi tài liệu và SHA-256 khi review PR #17 (`{TV1_PR17_ON}`, `{TV1_PR17_FILE}`)"),
         ("2. Binary và commit chốt", f"13 EXE build `{BUILD}`; nguồn khớp `0620b59`, `1befa67`, `dc9887b`", "Khớp gói và báo cáo bàn giao TV2"),
         ("3. Nhãn E1, E2", "Giữ nhãn có mã API hashing, thuộc test; E1 exit 10, E2 exit 20, không marker",
          f"Nhãn khớp `configs/tv2/ground-truth-provisional.csv`: {e_labels}. \"Thuộc test\" theo split đề xuất của TV2; split chính thức của TV4 xếp {e_split}"),
@@ -950,12 +998,25 @@ def tv1_review(data):
     batch_note = "đã kiểm lại từng lượt ở cả hai batch và khớp" if batch_ok else "có mục không khớp ở phần correctness"
     status_text = ", ".join(f"{n} mục `{k}`" for k, n in status_count.most_common())
     ready = r9_ok and batch_ok
+    tv1_tree = last_commit("docs/TV1-REVIEW-RESPONSE.md")
+    pr11_dev = merged_at(TV1_PR11_HEAD, "origin/dev")
+    pr11_when = datetime.fromisoformat(git_out("log", "-1", "--format=%cI", pr11_dev).decode().strip()).strftime("%H:%M:%S ngày %d/%m/%Y") if pr11_dev else None
+    pr11_tv2 = merged_at(TV1_PR11_HEAD, "HEAD")
+    pr11_state = (f"PR #11 đã merge vào `dev` tại `{pr11_dev}` lúc {pr11_when} (UTC+7) với head `{TV1_PR11_HEAD}`" if pr11_dev
+                  else f"`{TV1_PR11_HEAD}` chưa có trong `origin/dev` trên máy này")
     text = ["# Review phần PoC của TV1", "",
-            f"- Phiên bản được review: `{TV1_COMMIT}` (11/12/2026, nhánh `tv1`, head của PR #11), đã có trong nhánh `TV2` qua merge `{TV1_MERGE}`. Lần review trước dùng `{TV1_PREV}`.",
+            f"- Phiên bản được review: `{TV1_COMMIT}` (11/12/2026, nhánh `tv1`, head của PR #11 lúc review), đã có trong nhánh `TV2` qua merge `{TV1_MERGE}`. Lần review trước dùng `{TV1_PREV}`.",
+            f"- Sau review, TV1 đẩy `{TV1_PR11_HEAD}` lúc 21:21:10 ngày 11/12/2026: chỉ sửa câu chữ trong tài liệu TV1, không đổi ảnh, CSV hay log của hai batch. {pr11_state}. "
+            + (f"`{TV1_PR11_HEAD}` vào `TV2` qua merge `{pr11_tv2}`. " if pr11_tv2 else "")
+            + f"Các bảng đối chiếu tài liệu TV1 bên dưới đọc bản trong cây `TV2` (commit cuối của `docs/TV1-REVIEW-RESPONSE.md`: `{tv1_tree}`).",
             "- Người thực hiện: AI hỗ trợ TV2. Không có tệp TV1 nào bị sửa nội dung.",
-            f"- Quyết định lần 1: TV2 đăng review PR #11 lúc {REVIEW_AT} trên `{TV1_PREV}`. Nội dung: đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch `{TV1_BATCH_OLD}`, R14/R15 đã xử lý, G1-TV1-02/03 chưa phê duyệt. Nguyên văn ở `{REVIEW_FILE}`.",
-            f"- Quyết định lần 2 (sau review `{TV1_COMMIT}`): thành viên TV2 đóng R9 với giới hạn theo batch `{TV1_BATCH}`, phê duyệt G1-TV1-02 và phê duyệt G1-TV1-03 với giới hạn R8. Biên bản `{R9_FILE}`.",
-            f"- TV1 trả lời R1–R15 trong `docs/TV1-REVIEW-RESPONSE.md`: {status_text}. Sau review lúc 20:19, TV1 thêm batch `{TV1_BATCH}` và chín ảnh cho R9.",
+            f"- Quyết định lần 1: TV2 đăng review PR #11 (`6299323538`, `COMMENTED`) lúc {REVIEW_AT} trên `{TV1_PREV}`. Nội dung: đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch `{TV1_BATCH_OLD}`, R14/R15 đã xử lý, G1-TV1-02/03 chưa phê duyệt. Nguyên văn ở `{REVIEW_FILE}`.",
+            f"- Quyết định lần 2 (nội dung review `{TV1_COMMIT}`): thành viên TV2 đóng R9 với giới hạn theo batch `{TV1_BATCH}`, phê duyệt G1-TV1-02 và phê duyệt G1-TV1-03 với giới hạn R8. "
+            f"Đăng trên PR #11: review `{REVIEW2_ID}` (`COMMENTED`) lúc {REVIEW2_AT} trên `{TV1_PR11_HEAD}`, head của PR lúc đó. Biên bản `{R9_FILE}`.",
+            f"- TV1 review PR #17 lúc {TV1_PR17_AT} trên commit TV2 `{TV1_PR17_ON}`: xác nhận đối chiếu R1–R15, R8/R9 đóng với giới hạn, static checklist trong phạm vi tài liệu và SHA-256, 22/22 ảnh Ghidra, 26/26 kết quả phân loại, 11/11 checksum lock; "
+            f"kết luận `APPROVE_WITH_LIMITATIONS` trong phạm vi chuyên môn TV1. Ba nhóm yêu cầu hiệu đính được xử lý ngày 13/12/2026. Biên bản `{TV1_PR17_FILE}`.",
+            f"- TV1 trả lời R1–R15 trong `docs/TV1-REVIEW-RESPONSE.md` (bản `{tv1_tree}`): {status_text}. Sau review lúc 20:19, TV1 thêm batch `{TV1_BATCH}` và chín ảnh cho R9."
+            + (" Bản này vẫn ghi R9 là `WAITING_REVIEW`, vì TV1 đẩy nó lúc 21:21:10, trước khi TV2 đăng quyết định đóng R9 lúc 21:23:06; TV1 chưa cập nhật dòng này." if tv1_status.get("R9") == "WAITING_REVIEW" else ""),
             f"- Binary kiểm tra: build `{BUILD}` do TV2 build lại từ source, là bộ chung nhóm đã chọn. TV1 chạy correctness hai lần trên chính bộ này (batch `{TV1_BATCH_OLD}` và `{TV1_BATCH}`).", "",
             "## Kết luận", "",
             f"Thành viên TV2 quyết định ngày 11/12/2026 theo đề xuất của AI trong bản review này (`{R9_FILE}`). Cột lý do được tính lại mỗi lần sinh tài liệu"
@@ -964,7 +1025,10 @@ def tv1_review(data):
                 ("R9", "Đóng với giới hạn",
                  "TV1 đã làm đủ bốn việc TV2 nhờ: có snapshot và adapter ngắt trước batch, có ảnh Snapshot Manager và ảnh trạng thái mạng, đã chạy lại 27 lượt với batch ID mới và cả 27 lượt khớp. "
                  "Giới hạn: không có minh chứng mạng từ lúc chụp ảnh mạng tới hết batch, ảnh tuyến không trọn, ảnh 08–09 là bản đọc lại sau phiên. "
-                 f"Chín mẫu không import DLL mạng, nên các giới hạn này không đổi kết quả correctness. Batch `{TV1_BATCH_OLD}` giữ quyết định không chấp thuận."
+                 "Correctness chỉ xét exit code, marker và stdout. Phân tích tĩnh không thấy dấu hiệu mạng trong chín binary (dòng \"Dấu hiệu mạng trong binary\" của bảng \"Hồ sơ R9\"), "
+                 "nhưng đó không phải quan sát lúc chạy, nên quyết định này không kết luận VM được cô lập suốt batch. "
+                 f"Batch `{TV1_BATCH_OLD}` giữ quyết định không chấp thuận. Hiệu đính 13/12/2026 theo review TV1 trên PR #17: review đã đăng ghi \"Chín mẫu không import DLL mạng nên các giới hạn này không đổi kết quả correctness\"; "
+                 "câu đó được thu hẹp như trên, quyết định không đổi."
                  if ready else "Có mục trong bảng \"Hồ sơ R9\" hoặc correctness không khớp"),
                 ("G1-TV1-02", "Phê duyệt",
                  f"B1/B2 đạt 6/6 ở mỗi batch, {batch_note}. Nội dung marker kiểm từ byte đã commit; ảnh 09 gắn cờ marker với run ID. Imports và strings trên cùng SHA-256 có ở export Ghidra của TV2, nguồn khớp `0620b59`. R8 đã đóng với giới hạn."),
@@ -978,7 +1042,7 @@ def tv1_review(data):
             f"SHA-256 của chín bản công bố khớp danh mục: {'có' if r9_files else 'không'}. Cột cuối là nội dung TV2 đọc trực tiếp từ ảnh"
             + ("." if r9_seen else "; có ảnh đã đổi sau lần đọc."), "",
             table(["Ảnh", "Giờ sửa ảnh gốc", "So với batch", "TV2 đọc được"], r9_images), "",
-            f"## Phản hồi của TV1 (`{TV1_COMMIT}`)", "",
+            f"## Phản hồi của TV1 (`docs/TV1-REVIEW-RESPONSE.md`, bản `{tv1_tree}`)", "",
             "Cột cuối ghi quyết định của TV2 nếu đã có (review PR #11 và biên bản R9). Các ô còn lại là kết quả kiểm của AI.", "",
             table(["Mã", "TV1 ghi", "TV2 kiểm", "Quyết định hoặc đề xuất"], response), "",
             "## Ba câu hỏi trong static checklist", "",
@@ -987,7 +1051,7 @@ def tv1_review(data):
             "Kiểm bằng `tv1_batch()` trong `detectors/tv2/tv2report.py`, trên tệp TV1 đã commit, ZIP TV2 giữ cục bộ, binary TV2 và manifest của TV2, TV4. TV2 không chạy lại mẫu.", "",
             table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], batch_rows), "",
             "## Đối chiếu mô tả với binary", "", table(["Mô tả được kiểm", "Nguồn", "Bằng chứng trên binary", "Kết quả"], checks), "",
-            f"## Đối chiếu tài liệu của TV1 (`{TV1_COMMIT}`)", "", table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], claim_rows), "",
+            f"## Đối chiếu tài liệu của TV1 (bản `{tv1_tree}` trong cây `TV2`)", "", table(["Điều TV1 ghi", "Nguồn", "Cách kiểm và bằng chứng", "Kết quả"], claim_rows), "",
             "## Điểm đề nghị TV1 xem", "", table(["Mã", "Mức", "Vị trí", "Nhận xét", "Đề xuất", "Tình trạng"], findings), "",
             "## Danh sách lỗi đã sửa", "",
             table(["Mã", "Lỗi", "Cách xử lý"], [(f[0], f[3], how_fixed(f)) for f in findings if f[5] in (fixed, fixed_prev, fixed_now, settled)]), "",
@@ -1017,13 +1081,13 @@ D1_CODE, D1_CONFIG, TV4_FREEZE = "detectors/d1/d1_detector.py", "configs/tv4/d1-
 TV4_DEV_EVAL = "evidence/G2/TV4/G2-TV4-03/dev-eval"
 TV4_EVAL = {"test": "evidence/G3/TV4/G3-TV4-01/test-eval", "diagnostic": "evidence/G3/TV4/G3-TV4-01/diagnostic-eval"}
 TV3_TABLES = ("evidence/G2/TV3/G2-TV3-03/dynamic-features.csv", "evidence/G2/TV3/G2-TV3-03/debug-reference.csv")
-# TV3 tables on the 13 shared SHA-256, still on TV3 PR branches that TV2 has not merged (TV3 review of PR #17,
-# 12/12/2026: PR #17 must not carry unreviewed TV3 files). Read at a pinned commit with `git show`. When these PRs
-# reach dev and TV2 syncs with dev, read the copies in the tree instead.
+# TV3 tables on the 13 shared SHA-256 (TV3 review of PR #17, 12/12/2026: PR #17 must not carry unreviewed TV3 files).
+# `rev` is the PR head TV2 checked. Once `rev` is in HEAD (the PR reached dev and TV2 merged dev), the copy in the tree
+# is read; until then the file is read at `rev` with `git show`. `also`: other commits TV2 or TV3 named for the same file.
 TV3_PR_TABLES = (
-    {"pr": "PR #8", "branch": "tv3/g2-tv3-03", "rev": "46634a2", "also": "82b0509", "kind": "dynamic",
+    {"pr": "PR #8", "branch": "tv3/g2-tv3-03", "rev": "9bb7bdc", "also": ("46634a2", "82b0509"), "kind": "dynamic",
      "path": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"},
-    {"pr": "PR #7", "branch": "tv3/g2-tv3-02", "rev": "3e38ac8", "also": None, "kind": "lifecycle",
+    {"pr": "PR #7", "branch": "tv3/g2-tv3-02", "rev": "3e38ac8", "also": (), "kind": "lifecycle",
      "path": "evidence/G2/TV3/G2-TV3-02/tv2-common-13/reconciled-runs.csv"},
 )
 TV3_STATUS_COLS = ("collector_status", "api_resolution_status", "indirect_call_status", "module_map_status", "memory_snapshot_status")
@@ -1048,17 +1112,41 @@ def last_commit(path):
 
 
 @cache
+def merged_at(rev, ref):
+    """The commit on ref's first-parent line that brought rev in (rev itself on a fast-forward); None if ref lacks rev."""
+    first = git_out("rev-list", "--first-parent", ref).decode().split()
+    if not first:
+        return None
+    if git_out("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}").decode().strip() in first:
+        return rev
+    later = set(git_out("rev-list", "--ancestry-path", f"{rev}..{ref}").decode().split())
+    hits = [c for c in first if c in later]
+    return hits[-1][:7] if hits else None
+
+
+@cache
 def tv3_pr_tables():
     """Each TV3 PR table read at its pinned commit. `rows` is None when the commit is not in the local repo."""
     shared = frozenset(r["sha256"].upper() for r in read_csv(ROOT / TV4_MANIFEST))
     out = []
     for t in TV3_PR_TABLES:
-        blob = git_out("show", f"{t['rev']}:{t['path']}")
+        blob_id = lambda rev: git_out("rev-parse", "--verify", "--quiet", f"{rev}:{t['path']}").strip()
+        dev, tv2 = merged_at(t["rev"], "origin/dev"), merged_at(t["rev"], "HEAD")
+        in_tree = bool(tv2) and blob_id("HEAD") == blob_id(t["rev"])
+        source = "HEAD" if in_tree else t["rev"]
+        blob = git_out("show", f"{source}:{t['path']}")
         rows = list(csv.DictReader(io.StringIO(blob.decode("utf-8-sig")))) if blob else None
-        same = bool(t["also"]) and git_out("rev-parse", f"{t['also']}:{t['path']}") == git_out("rev-parse", f"{t['rev']}:{t['path']}")
-        out.append({**t, "blob": blob, "rows": rows, "same_as_also": same, "shared": shared,
+        same = [a for a in t["also"] if blob_id(a) and blob_id(a) == blob_id(t["rev"])]
+        state = (f"đã vào `dev` ở `{dev}` và `TV2` ở `{tv2}`" if dev and tv2 else f"đã vào `dev` ở `{dev}`, chưa vào `TV2`" if dev
+                 else "chưa vào `dev`")
+        out.append({**t, "blob": blob, "rows": rows, "same_as": same, "shared": shared, "dev": dev, "tv2": tv2, "in_tree": in_tree,
+                    "source": source, "state": state, "changed_in_tree": bool(tv2) and not in_tree,
                     "shas": frozenset(r["sha256"].upper() for r in rows or [] if r.get("sha256"))})
     return out
+
+
+def tv3_pr_states():
+    return "; ".join(f"{t['pr']} {t['state']}" for t in sorted(tv3_pr_tables(), key=lambda t: t["pr"]))
 
 
 def tv3_pr_summary():
@@ -1068,7 +1156,7 @@ def tv3_pr_summary():
         return f"bảng telemetry 13 mẫu của TV3 ({dyn['pr']}, `{dyn['rev']}`) chưa đọc được trên máy này (cần `git fetch`)"
     unmeasured = sum(all(r.get(c) == "not_measured" for c in TV3_STATUS_COLS[1:]) for r in dyn["rows"])
     return (f"telemetry lifecycle của TV3 đã có trên {len(dyn['shas'] & dyn['shared'])}/{len(dyn['shared'])} SHA-256 bộ chung "
-            f"(PR #7, PR #8 của TV3, chưa vào `dev`), nhưng {unmeasured}/{len(dyn['rows'])} lượt chưa đo API-resolution, gọi gián tiếp, "
+            f"({tv3_pr_states()}), nhưng {unmeasured}/{len(dyn['rows'])} lượt chưa đo API-resolution, gọi gián tiếp, "
             "module map và memory (`not_measured`)")
 
 
@@ -1117,9 +1205,9 @@ def official_split(data):
     compared = [(r, tv4_outcome.get((mode[r["detector"]], r["sample_id"]))) for r in ours]
     agree = sum(r["outcome"] == other for r, other in compared if other)
     differ = [f"{r['role']} {r['detector']}: TV2 {r['outcome']}, TV4 {other}" for r, other in compared if other and other != r["outcome"]]
-    metrics = [metric_row(s, name, item) for s in OFFICIAL_SPLITS for name, item in data.official_metrics[s]["detectors"].items()]
-    head = ["Tập", "Detector", "Số mẫu", "Phân tích ok", "TP", "TN", "FP", "FN", "Unknown", "Precision", "Recall", "F1", "Trung vị ms"]
-    rows_out = [(s, r["detector"], *result_row(r)) for s in ("test", "diagnostic") for r in data.official_results[s]]
+    metrics = [metric_row(s, name, item, data.official_results[s]) for s in OFFICIAL_SPLITS for name, item in data.official_metrics[s]["detectors"].items()]
+    head = METRIC_HEAD
+    rows_out =[(s, r["detector"], *result_row(r)) for s in ("test", "diagnostic") for r in data.official_results[s]]
     sources = [(f"`{TV4_SPLIT}`", last_commit(TV4_SPLIT), f"`{split_doc['status']}`, phiên bản {split_doc['version']}, ngày {split_doc['approved_date']}"),
                (f"`{TV4_TRUTH}`", last_commit(TV4_TRUTH), f"{approved}/{len(official)} mẫu `label_status=approved`; E1, E2 `evaluation_role=diagnostic`"),
                (f"`{TV4_MANIFEST}`", last_commit(TV4_MANIFEST), f"`record_status=proposed_control` ở {', '.join(proposed) or 'không mẫu nào'}"),
@@ -1136,6 +1224,7 @@ def official_split(data):
            "- Năm mẫu probe compiler chỉ có ở TV2 và không thuộc split của TV4. Kết quả probe vẫn là lượt ngày 18/11/2026.", "",
            "## 3. Kết quả", "", table(head, metrics), "",
            "Nhóm `diagnostic` báo riêng, không cộng vào metric chính của dev hay test. Thời gian là thời gian trích đặc trưng của lượt này, đo trên máy host.", "",
+           MEDIAN_NOTE, "",
            "## 4. Từng mẫu của test và diagnostic", "",
            table(["Tập", "Detector", "Mẫu", "Sample ID", "SHA-256", "Nhãn TV4", "Kết luận", "KQ", "Lý do", "Bằng chứng đầu", "ms"], rows_out), "",
            "## 5. Kiểm lại", "",
@@ -1193,19 +1282,21 @@ def d1_check(data):
         values = {r[c].upper() for r in table_rows for c in cols if r.get(c)}
         builds = sorted({r.get("build_id", "") for r in table_rows if r.get("build_id")})
         tv3.append((f"`{path}`", last_commit(path), len(table_rows), ", ".join(f"`{c}`" for c in cols), f"{len(values & shared)}/{len(values)}", ", ".join(f"`{b}`" for b in builds) or "không ghi"))
-    # TV3 tables for the 13 shared SHA-256 on TV3 PR branches (pinned commits, not merged into TV2)
+    # TV3 tables for the 13 shared SHA-256: in the tree once the PR is merged into TV2, else at the PR head with `git show`
     tv3_pr = []
     for t in tv3_pr_tables():
-        rev = f"`{t['rev']}`" + (f" (blob giống `{t['also']}`)" if t["same_as_also"] else "")
+        rev = f"`{t['rev']}`" + (f" (blob giống {', '.join(f'`{a}`' for a in t['same_as'])})" if t["same_as"] else "")
+        where = (f"`{t['path']}` (trong cây, giống blob ở `{t['rev']}`)" if t["in_tree"] else f"`{t['rev']}:{t['path']}`"
+                 + (" (**bản trong cây đã khác**)" if t["changed_in_tree"] else ""))
         if t["rows"] is None:
-            tv3_pr.append((f"{t['pr']} `{t['branch']}`", rev, f"`{t['rev']}:{t['path']}`", "chưa đọc được: commit không có trên máy, chạy `git fetch`", "", "", "", ""))
+            tv3_pr.append((f"{t['pr']} `{t['branch']}`", t["state"], rev, where, "chưa đọc được: commit không có trên máy, chạy `git fetch`", "", "", "", ""))
             continue
         rows_ = t["rows"]
         batches = ", ".join(f"`{b}`" for b in sorted({r.get("batch_id", "") for r in rows_} - {""}))
         builds = ", ".join(f"`{b}`" for b in sorted({r.get("build_id", "") for r in rows_} - {""})) or "không ghi"
         states = "; ".join(f"`{c}`: " + ", ".join(f"`{v}` ×{n}" for v, n in sorted(Counter(r[c] for r in rows_).items()))
                            for c in TV3_STATUS_COLS if c in rows_[0])
-        tv3_pr.append((f"{t['pr']} `{t['branch']}`", rev, f"`{t['rev']}:{t['path']}`", len(rows_), f"{len(t['shas'] & t['shared'])}/{len(t['shas'])}", batches, builds, states))
+        tv3_pr.append((f"{t['pr']} `{t['branch']}`", t["state"], rev, where, len(rows_), f"{len(t['shas'] & t['shared'])}/{len(t['shas'])}", batches, builds, states))
     # Trial: TV4's own D1 functions, in memory, on TV2's d1-input records and the TV3 13-sample dynamic table
     dyn_table = next(t for t in tv3_pr_tables() if t["kind"] == "dynamic")
     trial, trial_status = [], Counter()
@@ -1267,9 +1358,10 @@ def d1_check(data):
            "### 5.1. Bảng có trong nhánh `TV2`", "",
            table(["Tệp", "Commit cuối", "Dòng", "Cột SHA-256", "SHA-256 trùng bộ chung", "Build"], tv3), "",
            "Đây là các bảng lịch sử, thu trên binary khác bộ chung. Kết luận \"0 SHA-256 trùng\" chỉ đúng cho các bảng này.", "",
-           "### 5.2. Bảng 13 mẫu trên nhánh PR của TV3", "",
-           "TV3 nêu PR #7 (`3e38ac8`) và PR #8 (`82b0509`) khi review PR #17 ngày 12/12/2026. TV2 đọc từng bảng tại commit ghi dưới đây bằng `git show` và không gộp nhánh TV3 vào `TV2`, để PR #17 không mang thêm tệp TV3 chưa được review.", "",
-           table(["PR, nhánh", "Commit", "Tệp (`commit:đường dẫn`, đọc bằng `git show`)", "Dòng", "SHA-256 trùng bộ chung", "Batch", "Build", "Trạng thái"], tv3_pr), "",
+           "### 5.2. Bảng 13 mẫu trong các PR của TV3", "",
+           "TV3 nêu PR #7 (`3e38ac8`) và PR #8 (`82b0509`) khi review PR #17 ngày 12/12/2026. TV2 không gộp riêng nhánh PR nào của TV3 vào `TV2`, để PR #17 không mang thêm tệp TV3 chưa được review. "
+           "PR đã vào `dev` và `TV2` (qua merge `dev`) được đọc trong cây; PR còn mở được đọc tại head ghi dưới đây bằng `git show`. Trạng thái merge tính từ `origin/dev` và `HEAD` trên máy này.", "",
+           table(["PR, nhánh", "Trạng thái merge", "Commit", "Tệp đã đọc", "Dòng", "SHA-256 trùng bộ chung", "Batch", "Build", "Trạng thái thu"], tv3_pr), "",
            "### 5.3. D1 chạy thử trên đầu vào mới", "",
            "TV2 gọi các hàm của TV4 (`evaluate_static`, `aggregate_dynamic_runs`, `fuse_d1`) trong bộ nhớ với `configs/tv4/d1-config.json`, đầu vào static `d1-input-*` (cùng nội dung với bản ghi sinh từ run chính thức) và bảng dynamic 13 mẫu ở mục 5.2. "
            "Đây là lượt chạy thử của TV2, không thay lượt chạy tích hợp của TV4.", "",
@@ -1289,9 +1381,11 @@ def d1_check(data):
            + "TV2 không kết luận nội dung nào đúng; cần TV4 giải thích hoặc tính lại.",
            "- Chưa coi freeze tuần 7 là đã xác minh cho tới khi TV4 nêu danh sách tệp, commit nguồn, chính xác byte đã hash (LF hay CRLF, working tree hay bản commit) và lệnh tái lập.", "",
            "## 7. Việc còn lại", "",
-           "- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2), cần vào `dev` qua PR #7, PR #8. Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.",
+           f"- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2; {tv3_pr_states()})."
+           + (f" Còn chờ {', '.join(t['pr'] for t in tv3_pr_tables() if not t['dev'])} vào `dev`." if any(not t["dev"] for t in tv3_pr_tables()) else "")
+           + " Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.",
            "- TV4: sau khi nhận dữ liệu mới, chạy test tích hợp D1 với `--static-dir` trỏ vào `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` và `--dynamic-csv` trỏ vào bảng 13 mẫu của TV3; ghi trạng thái từng SHA-256 và nguyên nhân `analysis_failed` (thiếu API-resolution). Ghi rõ nhánh static của D1 khác SR-R1. Giải thích các hash freeze không khớp (mục 6).",
-           "- TV2: khi PR #7, PR #8 vào `dev` và `TV2` đồng bộ, đổi `TV3_PR_TABLES` trong `detectors/tv2/tv2report.py` sang bản trong cây rồi chạy lại generator."]
+           "- TV2: generator tự đọc bản trong cây khi một PR của TV3 đã vào `TV2` qua merge `dev`. Nếu TV3 đẩy commit mới lên PR còn mở, cập nhật `rev` trong `TV3_PR_TABLES` của `detectors/tv2/tv2report.py` rồi chạy lại generator."]
     write(D1_CHECK_DOC, "\n".join(out))
 
 
@@ -1344,6 +1438,35 @@ GUI_SEEN = {
 }
 
 
+# Captions changed after the capture of 12/12/2026. The image keeps the old caption in its title band, so the page says so.
+CAPTION_REVISED = {
+    "B1-strings.png": ("Defined Strings: tên API thuộc bảng import, Ghidra không thấy mã nào tham chiếu các chuỗi này",
+                       "Hiệu đính 13/12/2026 theo review TV1 trên PR #17. Câu cũ nói quá điều ảnh cho thấy: bảng trong ảnh không có cột tham chiếu. "
+                       "Việc ba chuỗi không được mã tham chiếu lấy từ `evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1/strings.csv` (cột `referenced_from_rva` trống). "
+                       "Đọc bảng import của PE (không đọc từ ảnh): {hint_names}. Ảnh không chụp lại."),
+}
+
+
+def import_name_rvas(data, role, names):
+    """RVA of the name inside each import's Hint/Name entry, read from the thunk the loader overwrites."""
+    pe = PeFile.from_path(str(ROOT / data.manifest[role]["binary"]))
+    found = {}
+    for entry in pe.imports:
+        if entry.name in names:
+            thunk = struct.unpack("<Q", pe.read_rva(entry.iat_rva, 8))[0]
+            found[entry.name] = (entry.dll, (thunk & 0x7FFFFFFF) + 2)
+    return found
+
+
+def b1_hint_names(data):
+    strings = {r["value"]: int(r["rva"], 16) for r in ghidra_strings("B1")}
+    found = import_name_rvas(data, "B1", FILE_APIS)
+    parts = [f"{n} ở RVA {hx(found[n][1])} là tên trong mục Hint/Name của import {found[n][0]}"
+             + ("" if strings.get(n) == found[n][1] else f" (**khác** RVA chuỗi Ghidra {hx(strings[n]) if n in strings else 'không có'})")
+             for n in FILE_APIS if n in found]
+    return "; ".join(parts) or "không thấy ba API trong bảng import"
+
+
 def gui_shots():
     """Reads the shot list from the capture script itself, so names, RVAs and captions cannot drift."""
     spec = importlib.util.spec_from_file_location("tv2_gui_capture", ROOT / "scripts" / "ghidra" / "tv2_gui_capture.py")
@@ -1372,12 +1495,17 @@ def gui_images(data):
                 when = datetime.fromtimestamp(path.stat().st_mtime, timezone(timedelta(hours=7))).strftime("%d/%m %H:%M:%S")
                 read = bool(want) and digest.startswith(want)
                 cell, check = f"[`{name}`](images/{name})", seen if read else "Ảnh khác bản TV2 đã đọc: cần đọc lại"
-                figures += [f"### {name}", "", shot["note"] + ".", "", f"![{shot['note']}](images/{name})", ""]
+                revised = []
+                if name in CAPTION_REVISED:
+                    old, note = CAPTION_REVISED[name]
+                    revised = [f"Dải tiêu đề trong ảnh còn chú thích cũ: \"{old}\". " + note.format(hint_names=b1_hint_names(data)), ""]
+                figures += [f"### {name}", "", shot["note"] + ".", "", *revised, f"![{shot['note']}](images/{name})", ""]
             else:
                 digest, when, read, cell, check = "—", "—", False, f"`{name}`", "Chưa có ảnh"
             ok = ok and read
+            caption = shot["note"] + (" (chú thích hiệu đính 13/12/2026; dải tiêu đề trong ảnh còn câu cũ, xem mục Ảnh)" if name in CAPTION_REVISED else "")
             table_rows.append((cell, role, data.manifest[role]["sha256"][:8], where.get(shot["type"], f"RVA {hx(shot.get('rva', 0))}"),
-                               shot["note"], digest[:16], when, check))
+                               caption, digest[:16], when, check))
         status[folder] = ok
         task = Path(folder).name
         text = [f"# Ảnh GUI Ghidra của {task}", "",
@@ -1485,7 +1613,7 @@ def tv4_docs_review(data):
     findings = [
         ("Cần sửa", [(TV4_REPORT, "chuỗi 6 bước `SR-R1`"), (TV4_SLIDES, "6 mắt xích")],
          "Gọi SR-R1 là chuỗi 6 bước/6 mắt xích",
-         f"SR-R1 bắt buộc {sr_conditions} quan hệ (duyệt tên export → hash → so sánh → chọn tên → resolve); dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ (`configs/tv2/static-only.json`)",
+         f"SR-R1 bắt buộc {sr_conditions} quan hệ (duyệt tên export → hash → so sánh → chọn tên → resolve); dùng con trỏ được báo cáo nhưng không bắt buộc, vì ở E1 không có lời gọi nào nối được với địa chỉ resolve (`configs/tv2/static-only.json`)",
          "Ghi SR-R1 = 5 quan hệ bắt buộc. Chuỗi 6 bước vẫn đúng khi mô tả P1 trên Ghidra"),
         ("Cần sửa", [(TV4_CHECKLIST, "origin/TV2@3c87301")],
          "Dòng TV2: \"Ảnh Ghidra … Đạt\", trỏ `origin/TV2@3c87301`",
@@ -1552,14 +1680,14 @@ def tv4_docs_review(data):
             table(["#", "Mức", "Vị trí", "TV4 viết", "Đối chiếu TV2", "Đề nghị"], table_rows), "",
             "## 3. Ngoài phạm vi lần đối chiếu này", "",
             "- Chỗ chèn của TV1, TV3 trong báo cáo và phần runner của TV4.",
-            f"- Dòng TV3 trong checklist nghiệm thu. Telemetry mới của TV3 trên `tv3/g2-tv3-02`, `tv3/g2-tv3-03` (chưa gộp vào `TV2`) đã được kiểm ở mục 5 của `{D1_CHECK_DOC}`: {tv3_pr_summary()}.",
+            f"- Dòng TV3 trong checklist nghiệm thu. Telemetry mới của TV3 (`tv3/g2-tv3-02`, `tv3/g2-tv3-03`) đã được kiểm ở mục 5 của `{D1_CHECK_DOC}`: {tv3_pr_summary()}.",
             f"- Video demo dự phòng: {line_of(TV4_CHECKLIST, 'quay video dự phòng') or 'checklist TV4'} ghi còn chờ quay."]
     write(TV4_DOCS_FILE, "\n".join(text))
 
 
 def static_report(data, gui=None):
-    metrics = [metric_row(s, name, item) for s in OFFICIAL_SPLITS for name, item in data.official_metrics[s]["detectors"].items()]
-    head = ["Tập", "Detector", "Số mẫu", "Phân tích ok", "TP", "TN", "FP", "FN", "Unknown", "Precision", "Recall", "F1", "Trung vị ms"]
+    metrics = [metric_row(s, name, item, data.official_results[s]) for s in OFFICIAL_SPLITS for name, item in data.official_metrics[s]["detectors"].items()]
+    head = METRIC_HEAD
     compare = []
     for split in ("test", "diagnostic"):
         found = data.official_results[split]
@@ -1607,13 +1735,13 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 ## 4. Rule
 
 - **D0** ([chi tiết](../G2-TV2-01/d0-rule.md)): import `GetProcAddress`, có vòng giống hash, có lời gọi gián tiếp ngoài IAT. Rule chỉ xét đồng xuất hiện.
-- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
+- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì ở E1 không có lời gọi nào nối được với địa chỉ resolve (`rel.resolve_to_pointer_use` = `heuristic`, giá trị `false`) dù binary có đủ mã resolve.
 - Danh sách đặc trưng ở [features.md](../G2-TV2-03/features.md). Lịch sử thay đổi ở [rule-changelog.md](../G2-TV2-03/rule-changelog.md).
 
 ## 5. Dữ liệu và quy trình
 
 - Build `{BUILD}`, MSVC `/Od /MD`, là bộ binary chung của nhóm. Lúc build cây nguồn có thay đổi chưa commit; đối chiếu sau đó cho thấy cả 17 tệp source giống nội dung commit `dc9887b`. Provenance ở `evidence/TV2-shared/build/{BUILD}/build-manifest.json`.
-- Split chính thức của TV4: dev gồm B1, B2, TV2C-B3, TV2C-B4, P1; test gồm TV2C-B5, TV2C-B6, P2–P5; `diagnostic` gồm E1, E2. E1, E2 có mã API hashing nhưng không tới hành vi ghi marker, nên được báo riêng và không tính vào metric chính.
+- Split chính thức của TV4: dev gồm B1, B2, TV2C-B3, TV2C-B4, P1; test gồm TV2C-B5, TV2C-B6, P2–P5; `diagnostic` gồm E1, E2. E1, E2 có mã API hashing nhưng không tới hành vi ghi marker (log correctness của TV1: E1 exit 10, E2 exit 20, không marker), nên được báo riêng và không tính vào metric chính.
 - Split tạm của TV2 ngày 18/11/2026 xếp E1, E2 vào test. Kết quả đó giữ trong `evidence/G3/TV2/G3-TV2-01/error-analysis.md`; nhãn hai bản trùng nhau ở cả 13 mẫu.
 - Năm mẫu probe chỉ có ở TV2, dùng để quan sát compiler.
 - Rule được khóa trước khi chạy test. Lock hiện tại `{lock['lock_version']}`, tạo lúc `{lock['created_at']}`, gồm checksum code, config, schema và manifest.
@@ -1624,6 +1752,8 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 Run: dev `{run_dev}`, test `{run_test}`, diagnostic `{run_diag}`, probe `{run_probe}`. So với lượt 1.0.1 ngày 18/11/2026, lượt chấm theo split chính thức có {data.official_check[0]}/{data.official_check[1]} features và {data.official_check[2]}/{data.official_check[3]} prediction giống hệt (`{OFFICIAL_DOC}`). Lock 1.0.0 và 1.0.1 cho cùng kết luận trên tập test.
 
 {table(head, metrics)}
+
+{MEDIAN_NOTE}
 
 ### Từng mẫu của test và diagnostic
 
@@ -1651,7 +1781,7 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thứ
 - MSVC `/O2`: chuỗi vẫn được xác minh ở P1 và P3 dù hàm hash bị inline.
 - D0-C3 phân biệt yếu vì mã khởi động CRT đã có lời gọi gián tiếp ngoài IAT.
 - Hash-like loop của D0 báo nhầm trên mã runtime MinGW.
-- Quét tuyến tính của D0 tính cả mã không chạy tới được, như ba lời gọi trong E1.
+- Quét tuyến tính của D0 tính cả mã mà luồng điều khiển không tới, như ba lời gọi gián tiếp trong E1 mà Ghidra không disassemble (MSVC báo C4702 khi build E1).
 
 ## 10. Giới hạn chưa kiểm tra
 

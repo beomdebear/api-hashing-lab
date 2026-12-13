@@ -21,13 +21,13 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 ## 4. Rule
 
 - **D0** ([chi tiết](../G2-TV2-01/d0-rule.md)): import `GetProcAddress`, có vòng giống hash, có lời gọi gián tiếp ngoài IAT. Rule chỉ xét đồng xuất hiện.
-- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì E1 resolve mà không gọi địa chỉ.
+- **Static-only** (nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory): cả năm quan hệ duyệt tên export, tên → hash, hash → so sánh, so sánh → chọn tên, tên → resolve phải được xác minh. Việc dùng con trỏ được báo cáo nhưng không bắt buộc, vì ở E1 không có lời gọi nào nối được với địa chỉ resolve (`rel.resolve_to_pointer_use` = `heuristic`, giá trị `false`) dù binary có đủ mã resolve.
 - Danh sách đặc trưng ở [features.md](../G2-TV2-03/features.md). Lịch sử thay đổi ở [rule-changelog.md](../G2-TV2-03/rule-changelog.md).
 
 ## 5. Dữ liệu và quy trình
 
 - Build `20261118-094956`, MSVC `/Od /MD`, là bộ binary chung của nhóm. Lúc build cây nguồn có thay đổi chưa commit; đối chiếu sau đó cho thấy cả 17 tệp source giống nội dung commit `dc9887b`. Provenance ở `evidence/TV2-shared/build/20261118-094956/build-manifest.json`.
-- Split chính thức của TV4: dev gồm B1, B2, TV2C-B3, TV2C-B4, P1; test gồm TV2C-B5, TV2C-B6, P2–P5; `diagnostic` gồm E1, E2. E1, E2 có mã API hashing nhưng không tới hành vi ghi marker, nên được báo riêng và không tính vào metric chính.
+- Split chính thức của TV4: dev gồm B1, B2, TV2C-B3, TV2C-B4, P1; test gồm TV2C-B5, TV2C-B6, P2–P5; `diagnostic` gồm E1, E2. E1, E2 có mã API hashing nhưng không tới hành vi ghi marker (log correctness của TV1: E1 exit 10, E2 exit 20, không marker), nên được báo riêng và không tính vào metric chính.
 - Split tạm của TV2 ngày 18/11/2026 xếp E1, E2 vào test. Kết quả đó giữ trong `evidence/G3/TV2/G3-TV2-01/error-analysis.md`; nhãn hai bản trùng nhau ở cả 13 mẫu.
 - Năm mẫu probe chỉ có ở TV2, dùng để quan sát compiler.
 - Rule được khóa trước khi chạy test. Lock hiện tại `1.0.1`, tạo lúc `2026-11-18T10:13:26+07:00`, gồm checksum code, config, schema và manifest.
@@ -37,14 +37,16 @@ Import sẵn để loader điền IAT. Resolve động theo tên gọi `GetProcA
 
 Run: dev `R-20261211T135522Z-dev-1.0.1-tv4split`, test `R-20261211T135522Z-test-1.0.1-tv4split`, diagnostic `R-20261211T135524Z-diagnostic-1.0.1-tv4split`, probe `R-20261118T031328Z-probe-1.0.1`. So với lượt 1.0.1 ngày 18/11/2026, lượt chấm theo split chính thức có 13/13 features và 26/26 prediction giống hệt (`evidence/G3/TV2/G3-TV2-01/official-split-results.md`). Lock 1.0.0 và 1.0.1 cho cùng kết luận trên tập test.
 
-| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
-| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
-| test | d0 | 6 | 6 | 4 | 1 | 1 | 0 | 0 | 0.8 | 1.0 | 0.8889 | 138.5 |
-| test | static-only | 6 | 6 | 4 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 138.5 |
-| diagnostic | d0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
-| diagnostic | static-only | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
+| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms | `metrics.json` median ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 | 41.5 |
+| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 | 41.5 |
+| test | d0 | 6 | 6 | 4 | 1 | 1 | 0 | 0 | 0.8 | 1.0 | 0.8889 | 133.25 | 138.5 |
+| test | static-only | 6 | 6 | 4 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 133.25 | 138.5 |
+| diagnostic | d0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 124.3 | 131.9 |
+| diagnostic | static-only | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 124.3 | 131.9 |
+
+Cột "Trung vị ms" là trung vị thông thường của thời gian trích đặc trưng từng mẫu, tính lại từ `per-sample.csv`: với số mẫu chẵn, lấy trung bình hai giá trị ở giữa. Cột "`metrics.json` median ms" chép nguyên trường `analysis_ms.median` của run; `detectors/tv2/tv2evaluate.py` tính trường này bằng `times[len(times) // 2]`, tức phần tử thứ ⌊n/2⌋+1 sau khi sắp xếp. Khi số mẫu chẵn, đó là giá trị giữa phía trên chứ không phải trung vị thông thường; khi số mẫu lẻ, hai cột bằng nhau. Các `metrics.json` đã lưu không bị sửa.
 
 ### Từng mẫu của test và diagnostic
 
@@ -63,7 +65,7 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`); chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`); chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
@@ -87,12 +89,12 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thứ
 - MSVC `/O2`: chuỗi vẫn được xác minh ở P1 và P3 dù hàm hash bị inline.
 - D0-C3 phân biệt yếu vì mã khởi động CRT đã có lời gọi gián tiếp ngoài IAT.
 - Hash-like loop của D0 báo nhầm trên mã runtime MinGW.
-- Quét tuyến tính của D0 tính cả mã không chạy tới được, như ba lời gọi trong E1.
+- Quét tuyến tính của D0 tính cả mã mà luồng điều khiển không tới, như ba lời gọi gián tiếp trong E1 mà Ghidra không disassemble (MSVC báo C4702 khi build E1).
 
 ## 10. Giới hạn chưa kiểm tra
 
 - Resolver tự tính địa chỉ qua AddressOfOrdinals và AddressOfFunctions, duyệt PEB, PE32, packer hoặc mã làm rối đều chưa có mẫu thử.
-- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7, PR #8 của TV3, chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
 
 ## 11. Tái lập
 

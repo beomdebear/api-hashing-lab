@@ -37,7 +37,7 @@ def view(out, rva, note, comments=None):
 SHOTS = {
     "B1.exe": [
         {"type": "imports", "out": f"{G1_02}/B1-imports.png", "note": "Symbol Tree > Imports: CreateFileW, WriteFile, CloseHandle là import sẵn"},
-        {"type": "strings", "out": f"{G1_02}/B1-strings.png", "note": "Defined Strings: tên API thuộc bảng import, Ghidra không thấy mã nào tham chiếu các chuỗi này"},
+        {"type": "strings", "out": f"{G1_02}/B1-strings.png", "note": "Defined Strings: có chuỗi CreateFileW, WriteFile, CloseHandle; bảng không có cột tham chiếu"},
         view(f"{G1_02}/B1-calls.png", 0x1048, "Lời gọi API đi qua ô IAT do loader điền",
              {0x1048: "[TV2] CALL qua IAT: CreateFileW", 0x1099: "[TV2] CALL qua IAT: WriteFile", 0x10A8: "[TV2] CALL qua IAT: CloseHandle"}),
     ],

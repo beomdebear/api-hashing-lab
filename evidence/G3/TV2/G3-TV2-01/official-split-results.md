@@ -20,16 +20,18 @@ Detector, extractor và lock giữ nguyên (`configs/tv2/locks/rule-lock-1.0.1.j
 
 ## 3. Kết quả
 
-| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
-| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 |
-| test | d0 | 6 | 6 | 4 | 1 | 1 | 0 | 0 | 0.8 | 1.0 | 0.8889 | 138.5 |
-| test | static-only | 6 | 6 | 4 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 138.5 |
-| diagnostic | d0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
-| diagnostic | static-only | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 131.9 |
+| Tập | Detector | Số mẫu | Phân tích ok | TP | TN | FP | FN | Unknown | Precision | Recall | F1 | Trung vị ms | `metrics.json` median ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev | d0 | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 | 41.5 |
+| dev | static-only | 5 | 5 | 1 | 4 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 41.5 | 41.5 |
+| test | d0 | 6 | 6 | 4 | 1 | 1 | 0 | 0 | 0.8 | 1.0 | 0.8889 | 133.25 | 138.5 |
+| test | static-only | 6 | 6 | 4 | 2 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 133.25 | 138.5 |
+| diagnostic | d0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 124.3 | 131.9 |
+| diagnostic | static-only | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1.0 | 1.0 | 1.0 | 124.3 | 131.9 |
 
 Nhóm `diagnostic` báo riêng, không cộng vào metric chính của dev hay test. Thời gian là thời gian trích đặc trưng của lượt này, đo trên máy host.
+
+Cột "Trung vị ms" là trung vị thông thường của thời gian trích đặc trưng từng mẫu, tính lại từ `per-sample.csv`: với số mẫu chẵn, lấy trung bình hai giá trị ở giữa. Cột "`metrics.json` median ms" chép nguyên trường `analysis_ms.median` của run; `detectors/tv2/tv2evaluate.py` tính trường này bằng `times[len(times) // 2]`, tức phần tử thứ ⌊n/2⌋+1 sau khi sắp xếp. Khi số mẫu chẵn, đó là giá trị giữa phía trên chứ không phải trung vị thông thường; khi số mẫu lẻ, hai cột bằng nhau. Các `metrics.json` đã lưu không bị sửa.
 
 ## 4. Từng mẫu của test và diagnostic
 

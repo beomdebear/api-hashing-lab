@@ -11,7 +11,7 @@ Trạng thái: **Hoàn thành và đã kiểm chứng**.
 ## Minh chứng và sản phẩm liên quan
 
 - Thư mục minh chứng: [`evidence/G1/TV2/G1-TV2-01/`](../../evidence/G1/TV2/G1-TV2-01)
-- TV1 đồng ý 12 dấu hiệu: [`evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md`](../../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) (`d63711f`)
+- TV1 đồng ý 12 dấu hiệu: [`evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md`](../../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) (`d63711f`); TV1 xác nhận lại trong review PR #17 ngày 12/12/2026 ([`evidence/TV2-shared/team/2026-12-12-tv1-review-pr17.md`](../../evidence/TV2-shared/team/2026-12-12-tv1-review-pr17.md))
 
 ## Còn thiếu
 
