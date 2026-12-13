@@ -443,6 +443,77 @@ def find_asm(role, needle):
     return next((line.strip() for line in asm_lines(role) if needle in line.lower()), "")
 
 
+# Address cells of TV3 tables may hold a status token instead of an address: G1-TV3-02 writes `not_verified` where the
+# value was not observed (PR #4, final re-review by TV1). The token means "no observation", never a wrong address.
+TV3_ADDRESS_TOKENS = frozenset({"not_verified"})
+
+
+def tv3_address(value):
+    """One address cell of a TV3 table: int for a hex address, None for an accepted status token.
+    Any other text raises ValueError, so a new token is reported instead of being read as an address."""
+    text = (value or "").strip()
+    if text.lower() in TV3_ADDRESS_TOKENS:
+        return None
+    if re.fullmatch(r"0[xX][0-9a-fA-F]+", text):
+        return int(text, 16)
+    raise ValueError(f"không nhận ra giá trị {text!r}")
+
+
+def tv3_resolution_rva(rows):
+    """Checks RVA = observed address − module base for each row of `evidence/G1/TV3/api-resolution.csv`.
+
+    Observed addresses are RAX after resolve (`returned_address`) and the call target (`call_target_address`); every
+    one present must give the row's RVA. Older tables have no `call_target_address` column; a missing column is no
+    observation. Status per row: `ok`, `mismatch`, `not_verified` (no address observed, or no base/RVA) or
+    `unreadable` (a cell is neither a hex address nor an accepted token, or a needed column is missing)."""
+    out = []
+    for r in rows:
+        try:
+            columns = [k for k in ("returned_address", "call_target_address") if r.get(k) is not None]
+            if not columns:
+                raise ValueError("thiếu cột returned_address và call_target_address")
+            observed = [(k, tv3_address(r[k])) for k in columns]
+            base, rva = tv3_address(r["module_base"]), tv3_address(r["rva"])
+        except (KeyError, ValueError) as error:
+            out.append({"api": r.get("api", ""), "sources": (), "status": "unreadable", "detail": str(error)})
+            continue
+        present = [(k, v) for k, v in observed if v is not None]
+        if not present or base is None or rva is None:
+            status = "not_verified"
+        else:
+            status = "ok" if all(v - base == rva for _, v in present) else "mismatch"
+        out.append({"api": r.get("api", ""), "sources": tuple(k for k, _ in present), "status": status, "detail": ""})
+    return out
+
+
+def tv3_sha_values(text):
+    """SHA-256 of B1 and B2 from `evidence/G1/TV3/G1-TV3-02/README.md`: the table row `| B1 | `build` · `SHA` |`
+    (since PR #4), else the older `**SHA-256 B1:**` block. Each value is taken by its label, never by position."""
+    found = dict(re.findall(r"^\| (B1|B2) \| `[^`]+` · `([0-9A-F]{64})`", text, re.M))
+    return found or dict(re.findall(r"\*\*SHA-256 (B1|B2):\*\*\s*`([0-9A-F]{64})`", text))
+
+
+def tv3_resolution_summary(checked):
+    """(evidence text, verdict) for the TV3 RVA row of the TV1 review."""
+    count = Counter(c["status"] for c in checked)
+    with_address = count["ok"] + count["mismatch"]
+    via_target = sum(c["sources"] == ("call_target_address",) for c in checked)
+    text = (f"{len(checked)} dòng; {with_address} dòng có địa chỉ quan sát"
+            + (f" ({via_target} dòng chỉ có đích gọi vì `returned_address` = `not_verified`)" if via_target else "")
+            + f", {count['ok']}/{with_address} khớp RVA. Dòng không có địa chỉ quan sát (`not_verified`): {count['not_verified']}, tính là chưa xác minh, không tính là sai")
+    if count["unreadable"]:
+        text += ". Không đọc được: " + "; ".join(f"{c['api']}: {c['detail']}" for c in checked if c["status"] == "unreadable")
+    if count["mismatch"]:
+        verdict = "Sai"
+    elif count["unreadable"]:
+        verdict = "Không đọc được"
+    elif not with_address:
+        verdict = "Chưa xác minh"
+    else:
+        verdict = "Đúng phép tính" + (f"; {count['not_verified']} dòng chưa xác minh" if count["not_verified"] else "")
+    return text, verdict
+
+
 TV1_COMMIT = "c6c7a7a"
 
 
@@ -566,21 +637,20 @@ def tv1_review(data):
         ("R12", "Ghi nhận", "`evidence/G1/TV1/G1-TV1-03/audit-djb2.csv`", "Tệp mã hóa UTF-16 LE nên Git coi là nhị phân và công cụ đọc UTF-8 sẽ lỗi.", "Xuất lại bằng UTF-8, giữ tệp gốc nếu cần làm bằng chứng.", new),
         ("R13", "Ghi nhận", "`README-TV1.md:24`", "Thiếu dòng trống sau danh sách, nên đoạn văn bị nối vào gạch đầu dòng cuối khi hiển thị Markdown.", "Thêm một dòng trống.", new),
     ]
-    tv3_text = (ROOT / "evidence/G1/TV3/README.md").read_text(encoding="utf-8-sig")
-    tv3_sha = dict(zip(("B1", "B2"), re.findall(r"`([0-9A-F]{64})`", tv3_text)))
+    tv3_text = (ROOT / "evidence/G1/TV3/G1-TV3-02/README.md").read_text(encoding="utf-8-sig")
+    tv3_sha = tv3_sha_values(tv3_text)
     builds = []
     for s in ("B1", "B2", "P1"):
         shas = [claims[s]["sha256"], tv2_sha[s], tv3_sha.get(s)]
         builds.append((s, *[f"`{x[:16]}…`" if x else "Chưa có" for x in shas],
                        "Khác nhau" if len({x for x in shas if x}) > 1 else "Giống nhau"))
-    resolution = rows(ROOT / "evidence/G1/TV3/api-resolution.csv")
-    rva_ok = all(int(r["returned_address"], 16) - int(r["module_base"], 16) == int(r["rva"], 16) for r in resolution)
+    rva_text, rva_verdict = tv3_resolution_summary(tv3_resolution_rva(rows(ROOT / "evidence/G1/TV3/api-resolution.csv")))
     b2_call, b2_slot = find_asm("B2", "CALL qword ptr [RSP + 0x68]"), find_asm("B2", "MOV qword ptr [RSP + 0x68],RAX")
     b2_name = next(r for r in ghidra_strings("B2") if r["value"] == "CreateFileW")
     tv3_rows = [
         ("B2 gọi `GetProcAddress` với ba tên API", f"B2 của TV2 gọi `GetProcAddress` {len(api_calls('B2', 'GetProcAddress'))} lần; chuỗi `CreateFileW` được tham chiếu tại {b2_name['referenced_from_rva']}", "Phù hợp"),
         ("`call qword ptr [rsp+68]` tới `CreateFileW`", f"Địa chỉ trả về được lưu bằng `{b2_slot}` rồi gọi bằng `{b2_call}`", "Phù hợp về dạng lệnh"),
-        ("RVA trong `evidence/G1/TV3/api-resolution.csv`", f"Lấy địa chỉ trừ module base: {len(resolution)} dòng, {'đều đúng' if rva_ok else 'có dòng sai'}", "Đúng phép tính" if rva_ok else "Sai"),
+        ("RVA trong `evidence/G1/TV3/api-resolution.csv`", f"Lấy địa chỉ quan sát (RAX sau resolve và đích gọi, cột nào có) trừ module base: {rva_text}", rva_verdict),
         ("Exit code 30 là lỗi tạo marker", "`samples/common/tv1_program.h:98` đặt `rc = 30` khi `CreateFileW` thất bại", "Phù hợp"),
     ]
     text = ["# Review phần PoC của TV1", "",

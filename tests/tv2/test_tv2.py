@@ -293,6 +293,110 @@ class D1Contract(Temp):
         self.assertEqual(record["missing"], [])
 
 
+class Tv3ResolutionReader(unittest.TestCase):
+    """Reader for `evidence/G1/TV3/api-resolution.csv`: `not_verified` in an address cell means no observation."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tv2report
+        cls.report = tv2report
+
+    @staticmethod
+    def row(**cells):
+        base = {"api": "CreateFileW", "returned_address": "0x00007FF8253170B0", "call_target_address": "not_verified",
+                "module_base": "0x00007FF8252C0000", "rva": "0x570B0"}
+        return {**base, **cells}
+
+    def check(self, *rows):
+        return self.report.tv3_resolution_rva(rows)
+
+    def test_address_cell_accepts_hex_and_not_verified(self):
+        self.assertEqual(self.report.tv3_address("0x00007FF8253170B0"), 0x00007FF8253170B0)
+        self.assertEqual(self.report.tv3_address(" 0x570b0 "), 0x570B0)
+        for token in ("not_verified", "NOT_VERIFIED", " not_verified "):
+            self.assertIsNone(self.report.tv3_address(token))
+
+    def test_address_cell_rejects_unknown_text(self):
+        for value in ("", "n/a", "unknown", "7FF8253170B0", "0x", "0xZZ"):
+            with self.assertRaises(ValueError, msg=value):
+                self.report.tv3_address(value)
+
+    def test_returned_address_not_verified_uses_call_target(self):
+        (result,) = self.check(self.row(returned_address="not_verified", call_target_address="0x00007FF8253170B0"))
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["sources"], ("call_target_address",))
+
+    def test_both_addresses_checked_when_present(self):
+        (result,) = self.check(self.row(call_target_address="0x00007FF8253170B0"))
+        self.assertEqual((result["status"], result["sources"]), ("ok", ("returned_address", "call_target_address")))
+        (result,) = self.check(self.row(call_target_address="0x00007FF8253170C0"))
+        self.assertEqual(result["status"], "mismatch")
+
+    def test_no_observed_address_is_not_verified_not_wrong(self):
+        checked = self.check(self.row(returned_address="not_verified"), self.row())
+        self.assertEqual([c["status"] for c in checked], ["not_verified", "ok"])
+        text, verdict = self.report.tv3_resolution_summary(checked)
+        self.assertNotIn("Sai", verdict)
+        self.assertTrue(verdict.startswith("Đúng phép tính"), verdict)
+        self.assertIn("1 dòng chưa xác minh", verdict)
+        _, verdict = self.report.tv3_resolution_summary(self.check(self.row(returned_address="not_verified")))
+        self.assertEqual(verdict, "Chưa xác minh")
+
+    def test_wrong_rva_is_reported(self):
+        checked = self.check(self.row(rva="0x570C0"))
+        self.assertEqual(checked[0]["status"], "mismatch")
+        self.assertEqual(self.report.tv3_resolution_summary(checked)[1], "Sai")
+
+    def test_unknown_token_is_flagged_not_skipped(self):
+        checked = self.check(self.row(returned_address="pending"), self.row())
+        self.assertEqual(checked[0]["status"], "unreadable")
+        text, verdict = self.report.tv3_resolution_summary(checked)
+        self.assertEqual(verdict, "Không đọc được")
+        self.assertIn("pending", text)
+        self.assertEqual(self.check({"api": "WriteFile"})[0]["status"], "unreadable")
+
+    def test_table_without_call_target_column(self):
+        old = {"api": "CreateFileW", "returned_address": "0x00007FF8253170B0", "module_base": "0x00007FF8252C0000", "rva": "0x570B0"}
+        (result,) = self.check(old)
+        self.assertEqual((result["status"], result["sources"]), ("ok", ("returned_address",)))
+        (result,) = self.check({**old, "returned_address": "not_verified"})
+        self.assertEqual(result["status"], "not_verified")
+        (result,) = self.check({"api": "CreateFileW", "module_base": "0x1", "rva": "0x1"})
+        self.assertEqual(result["status"], "unreadable")
+
+    def test_sha_values_from_both_readme_layouts(self):
+        b1, b2, other = "E" * 64, "6" * 64, "8" * 64
+        table = (f"| Mẫu | Build | SHA-256 VM | Build TV1 |\n|---|---|---|---|\n"
+                 f"| B1 | `b-1` · `{b1}` | `not_verified` | `t-1` · `{other}` |\n"
+                 f"| B2 | `b-2` · `{b2}` | `not_verified` | `t-2` · `{other}` |\n")
+        blocks = f"**SHA-256 B1:**\n\n`{b1}`\n\n**SHA-256 B2:**\n\n`{b2}`\n"
+        self.assertEqual(self.report.tv3_sha_values(table), {"B1": b1, "B2": b2})
+        self.assertEqual(self.report.tv3_sha_values(blocks), {"B1": b1, "B2": b2})
+        self.assertEqual(self.report.tv3_sha_values("không có SHA-256"), {})
+
+    def test_sha_values_from_tv3_readme(self):
+        path = ROOT / "evidence" / "G1" / "TV3" / "G1-TV3-02" / "README.md"
+        if not path.is_file():
+            self.skipTest("chưa có README G1-TV3-02")
+        found = self.report.tv3_sha_values(path.read_text(encoding="utf-8-sig"))
+        self.assertEqual(sorted(found), ["B1", "B2"])
+        self.assertNotEqual(found["B1"], found["B2"])
+
+    def test_historical_g1_tv3_table(self):
+        path = ROOT / "evidence" / "G1" / "TV3" / "api-resolution.csv"
+        if not path.is_file():
+            self.skipTest("chưa có bảng G1-TV3")
+        with open(path, newline="", encoding="utf-8") as handle:
+            table = list(csv.DictReader(handle))
+        checked = self.report.tv3_resolution_rva(table)
+        self.assertNotIn("unreadable", [c["status"] for c in checked])
+        self.assertNotIn("mismatch", [c["status"] for c in checked])
+        for row, result in zip(table, checked):
+            if row["returned_address"].strip().lower() == "not_verified":
+                self.assertNotIn("returned_address", result["sources"])
+        self.assertTrue(self.report.tv3_resolution_summary(checked)[1].startswith("Đúng phép tính"))
+
+
 class Leakage(unittest.TestCase):
     FORBIDDEN = re.compile(r"ground-truth|tv1-hash-values|manifest-provisional|samples[/\\]|tv1_|audit", re.I)
 
