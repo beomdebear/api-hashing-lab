@@ -71,7 +71,7 @@ TV3 nêu PR #7 (`3e38ac8`) và PR #8 (`82b0509`) khi review PR #17 ngày 12/12/2
 
 | PR, nhánh | Trạng thái merge | Commit | Tệp đã đọc | Dòng | SHA-256 trùng bộ chung | Batch | Build | Trạng thái thu |
 |---|---|---|---|---|---|---|---|---|
-| PR #8 `tv3/g2-tv3-03` | đã vào `dev` ở `17882ae`, chưa vào `TV2` | `9bb7bdc` (blob giống `46634a2`, `82b0509`) | `9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv` | 39 | 13/13 | `batch-03`, `batch-04`, `batch-05` | `20261118-094956` | `collector_status`: `success` ×39; `api_resolution_status`: `not_measured` ×39; `indirect_call_status`: `not_measured` ×39; `module_map_status`: `not_measured` ×39; `memory_snapshot_status`: `not_measured` ×39 |
+| PR #8 `tv3/g2-tv3-03` | đã vào `dev` ở `17882ae` và `TV2` ở `5e15a22` | `9bb7bdc` (blob giống `46634a2`, `82b0509`) | `evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv` (trong cây, giống blob ở `9bb7bdc`) | 39 | 13/13 | `batch-03`, `batch-04`, `batch-05` | `20261118-094956` | `collector_status`: `success` ×39; `api_resolution_status`: `not_measured` ×39; `indirect_call_status`: `not_measured` ×39; `module_map_status`: `not_measured` ×39; `memory_snapshot_status`: `not_measured` ×39 |
 | PR #7 `tv3/g2-tv3-02` | đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb` | `3e38ac8` | `evidence/G2/TV3/G2-TV3-02/tv2-common-13/reconciled-runs.csv` (trong cây, giống blob ở `3e38ac8`) | 39 | 13/13 | `batch-03`, `batch-04`, `batch-05` | không ghi | `collector_status`: `lifecycle_verified` ×39 |
 
 ### 5.3. D1 chạy thử trên đầu vào mới
@@ -98,7 +98,7 @@ Kết quả: `analysis_failed` 13/13.
 
 ### 5.4. Kết luận về telemetry
 
-- Đã có: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Đã có: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae` và `TV2` ở `5e15a22`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
 - Chưa có: telemetry API-resolution và memory đủ điều kiện cho D1. D1 coi mỗi lượt có `api_resolution_status` = `not_measured` là `analysis_failed`, cần ít nhất 2 lượt hợp lệ, và `allow_static_fallback_when_dynamic_missing` = `false` nên không quay về kết luận static.
 - `analysis_failed` nghĩa là thiếu dữ liệu, không phải âm tính. Không tính các mẫu này là `not_detected` hay TN.
 
@@ -111,6 +111,6 @@ Kết quả: `analysis_failed` 13/13.
 
 ## 7. Việc còn lại
 
-- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2; PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`). Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.
+- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2; PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae` và `TV2` ở `5e15a22`). Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.
 - TV4: sau khi nhận dữ liệu mới, chạy test tích hợp D1 với `--static-dir` trỏ vào `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` và `--dynamic-csv` trỏ vào bảng 13 mẫu của TV3; ghi trạng thái từng SHA-256 và nguyên nhân `analysis_failed` (thiếu API-resolution). Ghi rõ nhánh static của D1 khác SR-R1. Giải thích các hash freeze không khớp (mục 6).
 - TV2: generator tự đọc bản trong cây khi một PR của TV3 đã vào `TV2` qua merge `dev`. Nếu TV3 đẩy commit mới lên PR còn mở, cập nhật `rev` trong `TV3_PR_TABLES` của `detectors/tv2/tv2report.py` rồi chạy lại generator.

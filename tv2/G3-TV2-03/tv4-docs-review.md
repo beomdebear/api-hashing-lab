@@ -40,5 +40,5 @@ Phạm vi G3-TV2-03: "liên kết minh chứng trong báo cáo". Đọc bản tr
 ## 3. Ngoài phạm vi lần đối chiếu này
 
 - Chỗ chèn của TV1, TV3 trong báo cáo và phần runner của TV4.
-- Dòng TV3 trong checklist nghiệm thu. Telemetry mới của TV3 (`tv3/g2-tv3-02`, `tv3/g2-tv3-03`) đã được kiểm ở mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Dòng TV3 trong checklist nghiệm thu. Telemetry mới của TV3 (`tv3/g2-tv3-02`, `tv3/g2-tv3-03`) đã được kiểm ở mục 5 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`: telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae` và `TV2` ở `5e15a22`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
 - Video demo dự phòng: `evidence/G3/TV4/G3-TV4-03/acceptance-checklist.md:13` ghi còn chờ quay.
