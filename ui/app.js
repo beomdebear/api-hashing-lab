@@ -2,8 +2,28 @@
   let state = {
     data: null,
     activeSplit: "test",
+    sampleSplitFilter: "all",
     selectedSampleId: null,
   };
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+  }
+
+  function jumpToRole(role) {
+    if (!state.data) return;
+    const found = state.data.samples.find((s) => s.role === role);
+    if (!found) return;
+    state.sampleSplitFilter = "all";
+    document.getElementById("sample-search").value = "";
+    document.getElementById("filter-label").value = "all";
+    document.querySelectorAll("#chip-split .seg").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+    state.selectedSampleId = found.sample_id;
+    switchTab("samples");
+    renderSamplesTable();
+    renderSampleDetail(found);
+  }
 
   const fmt = (v) => (v === null || v === undefined ? "N/A" : Number(v).toFixed(3));
   const esc = (s) =>
@@ -138,7 +158,7 @@
 
   function renderSamplesTable() {
     const q = document.getElementById("sample-search").value.trim().toLowerCase();
-    const splitF = document.getElementById("filter-split").value;
+    const splitF = state.sampleSplitFilter;
     const labelF = document.getElementById("filter-label").value;
 
     const filtered = state.data.samples.filter((s) => {
@@ -154,6 +174,8 @@
         inRun
       );
     });
+
+    document.getElementById("samples-count").textContent = `Đang hiển thị ${filtered.length} / ${state.data.samples.length} mẫu (bấm một dòng để xem chi tiết)`;
 
     const tbody = document.querySelector("#samples-table tbody");
     tbody.innerHTML = filtered
@@ -234,7 +256,7 @@
         <div class="kv-grid">
           <div class="kv-key">Biến thể</div><div class="kv-val">${esc(s.variant)} (${esc(s.technique_label)})</div>
           <div class="kv-key">Tập đánh giá</div><div class="kv-val"><code>${esc(s.split)}</code> · nhóm <code>${esc(s.group)}</code></div>
-          <div class="kv-key">SHA-256</div><div class="kv-val"><code>${esc(s.sha256)}</code></div>
+          <div class="kv-key">SHA-256</div><div class="kv-val"><code>${esc(s.sha256)}</code><button class="btn-copy" id="copy-sha-btn" type="button" data-sha="${esc(s.sha256)}">Copy</button></div>
           <div class="kv-key">Compiler</div><div class="kv-val">${esc(s.compiler)} (${esc(s.architecture)})</div>
           <div class="kv-key">Handoff ZIP</div><div class="kv-val"><code>${esc(s.handoff_path)}</code></div>
         </div>
@@ -263,6 +285,14 @@
     panel.querySelectorAll(".gallery-card").forEach((el) => {
       el.addEventListener("click", () => openLightbox(el.dataset.url, el.dataset.cap));
     });
+    const copyBtn = panel.querySelector("#copy-sha-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(copyBtn.dataset.sha);
+        copyBtn.textContent = "Đã copy!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
+      });
+    }
   }
 
   function renderTv3Tab() {
@@ -377,12 +407,11 @@
 
   // Wire events
   document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-    });
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("[data-jump-role]").forEach((btn) => {
+    btn.addEventListener("click", () => jumpToRole(btn.dataset.jumpRole));
   });
 
   document.querySelectorAll("#split-selector .seg").forEach((btn) => {
@@ -394,7 +423,24 @@
     });
   });
 
-  ["sample-search", "filter-split", "filter-label"].forEach((id) => {
+  document.querySelectorAll("#chip-split .seg").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#chip-split .seg").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.sampleSplitFilter = btn.dataset.val;
+      renderSamplesTable();
+    });
+  });
+
+  document.getElementById("clear-filters-btn").addEventListener("click", () => {
+    document.getElementById("sample-search").value = "";
+    document.getElementById("filter-label").value = "all";
+    state.sampleSplitFilter = "all";
+    document.querySelectorAll("#chip-split .seg").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+    renderSamplesTable();
+  });
+
+  ["sample-search", "filter-label"].forEach((id) => {
     document.getElementById(id).addEventListener("input", renderSamplesTable);
   });
   ["tv3-filter-batch", "tv3-search"].forEach((id) => {
