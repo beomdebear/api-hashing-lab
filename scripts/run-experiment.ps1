@@ -131,23 +131,35 @@ try {
         $descendantsBeforeKill = @(Get-DescendantProcessIds -RootPid $process.Id)
         $metadata.descendant_pids = $descendantsBeforeKill
 
-        try {
-            if ($PSVersionTable.PSVersion.Major -ge 7 -and $TaskkillPath -eq 'taskkill.exe') {
+        $treeKillError = $null
+        if ($PSVersionTable.PSVersion.Major -ge 7 -and $TaskkillPath -eq 'taskkill.exe') {
+            try {
                 $process.Kill($true)
-            } else {
+            } catch {
+                $treeKillError = $_.Exception.Message
+            }
+        } else {
+            $prevEap = $ErrorActionPreference
+            try {
+                $ErrorActionPreference = 'Continue'
                 $null = & $TaskkillPath /PID $process.Id /T /F 2>&1
-                if (-not $process.HasExited) {
+            } catch {
+                $treeKillError = $_.Exception.Message
+            } finally {
+                $ErrorActionPreference = $prevEap
+            }
+            if (-not $process.HasExited) {
+                try {
                     $process.Kill()
+                } catch [InvalidOperationException] {
+                    if (-not $process.HasExited) { $treeKillError = $_.Exception.Message }
+                } catch {
+                    $treeKillError = $_.Exception.Message
                 }
             }
-        } catch [InvalidOperationException] {
-            if (-not $process.HasExited) { throw }
         }
 
-        if (-not $process.WaitForExit(5000)) {
-            $metadata.process_terminated = $false
-            throw 'Tiến trình cha chưa xác nhận đã dừng sau timeout.'
-        }
+        $parentExited = $process.WaitForExit(5000)
 
         $deadline = [DateTimeOffset]::UtcNow.AddSeconds(5)
         $trackedDescendants = @($descendantsBeforeKill + @(Get-DescendantProcessIds -RootPid $process.Id) | Select-Object -Unique)
@@ -159,9 +171,21 @@ try {
         }
         $metadata.remaining_descendant_pids = $remaining
 
+        if (-not $parentExited) {
+            $metadata.process_terminated = $false
+            $msg = 'Tiến trình cha chưa xác nhận đã dừng sau timeout.'
+            if ($remaining.Count -gt 0) {
+                $msg += " Tiến trình con còn sống (PID: $($remaining -join ', '))."
+            }
+            if ($treeKillError) { $msg += " Chi tiết kill: $treeKillError" }
+            throw $msg
+        }
+
         if ($remaining.Count -gt 0) {
             $metadata.process_terminated = $false
-            throw "Tiến trình con vẫn còn sống sau timeout (PID: $($remaining -join ', '))."
+            $msg = "Tiến trình con vẫn còn sống sau timeout (PID: $($remaining -join ', '))."
+            if ($treeKillError) { $msg += " Chi tiết kill: $treeKillError" }
+            throw $msg
         }
 
         $metadata.process_terminated = $true

@@ -138,7 +138,47 @@ try {
         }
         Write-Log "Test 4 PASS: surviving child detected (run_id=$($t4Meta.run_id) status=$($t4Meta.status) process_terminated=$($t4Meta.process_terminated) surviving_child_pid=$t4ChildPid error='$t4Error')"
     } finally {
-        Stop-Process -Id $t4ChildPid -Force -ErrorAction SilentlyContinue
+        foreach ($remPid in @($t4ChildPid) + @($t4Meta.remaining_descendant_pids)) {
+            Stop-Process -Id $remPid -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    # Test 5: Negative test - taskkill writes to stderr or is missing -> MUST still run fallback kill parent AND populate remaining_descendant_pids
+    $t5Root = Join-Path $tempRoot 'test5-stderr-missing-taskkill'
+    $stderrKiller = Join-Path $tempRoot 'stderr-taskkill.cmd'
+    "@echo ERROR: simulated taskkill stderr failure 1>&2`r`n@exit /b 1" | Set-Content -LiteralPath $stderrKiller -Encoding ASCII
+
+    $t5Threw = $false
+    $t5Error = ''
+    try {
+        $null = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $cmdExe -Sha256 $cmdHash `
+            -TimeoutSeconds 3 -OutputRoot $t5Root -TaskkillPath $stderrKiller `
+            -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$childScript`"")
+    } catch {
+        $t5Threw = $true
+        $t5Error = $_.Exception.Message
+    }
+
+    $t5RunDirs = @(Get-ChildItem -LiteralPath $t5Root -Directory)
+    if ($t5RunDirs.Count -ne 1) {
+        throw 'Test 5 FAILED: expected exactly one run directory'
+    }
+    $t5Dir = $t5RunDirs[0].FullName
+    $t5Meta = Get-Content -LiteralPath (Join-Path $t5Dir 'run.json') -Raw | ConvertFrom-Json
+    $t5ChildPid = [int]((Get-Content -LiteralPath (Join-Path $t5Dir 'child.pid') -Raw).Trim())
+    $t5ParentAlive = $null -ne (Get-Process -Id $t5Meta.pid -ErrorAction SilentlyContinue)
+    try {
+        if (-not $t5Threw -or $t5ParentAlive -or $t5Meta.status -ne 'runner_failed' -or $t5Meta.process_terminated -ne $false) {
+            throw "Test 5 FAILED: fallback or failure status invalid (parentAlive=$t5ParentAlive, status=$($t5Meta.status), terminated=$($t5Meta.process_terminated))"
+        }
+        if (@($t5Meta.remaining_descendant_pids) -notcontains $t5ChildPid) {
+            throw "Test 5 FAILED: remaining_descendant_pids was empty or missing child PID $t5ChildPid"
+        }
+        Write-Log "Test 5 PASS: taskkill stderr handled, fallback killed parent (parent_alive=$t5ParentAlive) and remaining_descendant_pids recorded surviving_child_pid=$t5ChildPid (status=$($t5Meta.status), process_terminated=$($t5Meta.process_terminated))"
+    } finally {
+        foreach ($remPid in @($t5ChildPid) + @($t5Meta.remaining_descendant_pids)) {
+            Stop-Process -Id $remPid -Force -ErrorAction SilentlyContinue
+        }
     }
 
     if ($SaveEvidence) {
@@ -153,7 +193,7 @@ try {
         Write-Log "Saved verification log and timeout sample to $evDir"
     }
 
-    Write-Output 'ALL 4 WEEK 2 RUNNER TESTS PASSED.'
+    Write-Output 'ALL 5 WEEK 2 RUNNER TESTS PASSED.'
 } finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
