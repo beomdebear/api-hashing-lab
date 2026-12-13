@@ -2,35 +2,49 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.0.0",
-    "config_version": "1.0.0"
+    "version": "1.1.0",
+    "config_version": "1.1.0"
   },
   "mode": "d1",
   "sample_id": "S-1B52E1BC5C",
   "sha256": "1B52E1BC5C2CA66B7388DFD6AE2E15A5D296541487D9DAB2BC9345B2D87636D8",
   "status": "analysis_failed",
   "binary_verdict": "excluded_failed",
-  "reason": "Thiếu hoặc lỗi telemetry dynamic khớp SHA-256 (Không có bản ghi telemetry dynamic/memory nào khớp SHA-256.); D1 không tự coi là negative hay fallback static-only.",
+  "reason": "Thiếu hoặc lỗi telemetry dynamic khớp SHA-256 (Chỉ có 0/3 lượt dynamic độc lập hợp lệ (yêu cầu tối thiểu 2).); D1 không tự coi là negative hay fallback static-only.",
   "evidence": [
     {
       "source": "static",
       "signal": "no_api_hashing_static_evidence",
       "detail": "hash_like_loops=0, get_proc_address_calls=0.0",
-      "ref": "C:\\Users\\dvhn2\\AppData\\Local\\Temp\\tv4-g2-dev-inputs\\static\\S-1B52E1BC5C.json"
+      "ref": "origin/TV2@5e663f8:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-1B52E1BC5C.json"
     },
     {
       "source": "dynamic",
-      "signal": "missing_matching_dynamic_telemetry",
-      "detail": "0 runs matched SHA-256",
-      "ref": null
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=B1_20261211-053202-885 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=B1_20261211-054705-801 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=B1_20261211-054910-339 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     }
   ],
   "aggregation": {
-    "total_runs_considered": 0,
+    "raw_records_considered": 3,
+    "total_runs_considered": 3,
+    "invalid_run_id_records": 0,
     "valid_runs": 0,
     "min_valid_runs_required": 2,
-    "rule": "majority_of_valid_runs>=2"
+    "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.032,
-  "generated_at_utc": "2026-12-11T07:28:16.887737+00:00"
+  "analysis_ms": 0.048,
+  "generated_at_utc": "2026-12-13T12:44:16.119371+00:00"
 }

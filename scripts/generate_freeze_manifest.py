@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Sinh cấu hình khóa thí nghiệm cuối Tuần 7 và danh sách SHA-256 (G2-TV4-03)."""
+"""Sinh và xác minh cấu hình khóa thí nghiệm cuối Tuần 7 và danh sách SHA-256 (G2-TV4-03)."""
 
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime as dt
 import hashlib
@@ -17,6 +18,7 @@ FROZEN_FILES = [
     "detectors/d1/d1_detector.py",
     "configs/tv4/d1-config.json",
     "schemas/prediction.schema.json",
+    "schemas/d1-dynamic-input.schema.json",
     "schemas/run-profile.schema.json",
     "scripts/run-experiment.ps1",
     "scripts/run-week2.ps1",
@@ -28,7 +30,32 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
+def verify_freeze(freeze_json: Path) -> int:
+    data = json.loads(freeze_json.read_text(encoding="utf-8"))
+    expected: dict[str, str] = data.get("frozen_artifacts_sha256", {})
+    mismatches: list[str] = []
+    for rel, exp_hash in expected.items():
+        actual = sha256_file(Path(rel))
+        if actual != exp_hash:
+            mismatches.append(f"{rel}: expected={exp_hash} actual={actual}")
+    if mismatches:
+        print(f"FREEZE VERIFY FAILED ({len(mismatches)}/{len(expected)} mismatches):")
+        for item in mismatches:
+            print(f"  - {item}")
+        return 1
+    print(f"FREEZE VERIFY OK: {len(expected)}/{len(expected)} files matched SHA-256.")
+    return 0
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate or verify Week 7 freeze manifest.")
+    parser.add_argument("--verify", action="store_true", help="Kiểm tra SHA-256 trên đĩa khớp file khóa.")
+    args = parser.parse_args()
+
+    freeze_json = Path("configs/tv4/experiment-freeze-week7.json")
+    if args.verify:
+        return verify_freeze(freeze_json)
+
     hashes = {f: sha256_file(Path(f)) for f in FROZEN_FILES}
     binaries: dict[str, dict[str, str]] = {}
     with Path("evaluation/manifest.csv").open("r", encoding="utf-8-sig", newline="") as handle:
@@ -44,15 +71,15 @@ def main() -> int:
         "freeze_tag_suggested": "v0.7-g2-freeze",
         "frozen_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "shared_build_id": "20261118-094956",
-        "tv2_lock_ref": "origin/TV2@3c87301:configs/tv2/locks/rule-lock-1.0.1.json",
-        "tv3_schema_ref": "origin/tv3/g2-tv3-03@db2e0d2:evidence/G2/TV3/G2-TV3-03/dynamic-features-schema.json",
-        "run_aggregation_rule": "majority_of_3_runs_min_2_valid",
+        "tv2_lock_ref": "origin/TV2@5e663f8:configs/tv2/locks/rule-lock-1.0.1.json",
+        "tv3_schema_ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-schema.json",
+        "d1_dynamic_input_schema": "schemas/d1-dynamic-input.schema.json",
+        "run_aggregation_rule": "dedup_by_run_id_then_majority_of_3_runs_min_2_valid",
         "d1_fallback_policy": "strict_no_static_fallback_when_dynamic_missing",
         "frozen_artifacts_sha256": hashes,
         "shared_binaries_sha256": binaries,
     }
 
-    freeze_json = Path("configs/tv4/experiment-freeze-week7.json")
     freeze_json.write_text(json.dumps(freeze, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = ["# Frozen artifacts SHA-256 (Week 7 Freeze)", ""]
@@ -67,9 +94,8 @@ def main() -> int:
     sha_txt.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"Wrote {freeze_json} and {sha_txt}")
-    return 0
+    return verify_freeze(freeze_json)
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -2,8 +2,8 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.0.0",
-    "config_version": "1.0.0"
+    "version": "1.1.0",
+    "config_version": "1.1.0"
   },
   "mode": "static-only",
   "sample_id": "S-DAA4113A94",
@@ -16,10 +16,10 @@
       "source": "static",
       "signal": "get_proc_address_without_hash_chain",
       "detail": "imports_get_proc_address=1.0, get_proc_address_calls=1.0, chain={'export_names_enumerated': 0.0, 'export_name_to_hash': 0.0, 'hash_to_compare': 0.0, 'compare_to_name_selection': 0.0, 'selection_to_resolve': 0.0, 'resolve_to_pointer_use': 0.0}",
-      "ref": "C:\\Users\\dvhn2\\AppData\\Local\\Temp\\tv4-g2-dev-inputs\\static\\S-DAA4113A94.json"
+      "ref": "origin/TV2@5e663f8:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-DAA4113A94.json"
     }
   ],
   "aggregation": null,
-  "analysis_ms": 0.015,
-  "generated_at_utc": "2026-12-11T07:28:16.891265+00:00"
+  "analysis_ms": 0.03,
+  "generated_at_utc": "2026-12-13T12:44:16.122488+00:00"
 }

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Bộ phát hiện D1 tích hợp static (TV2) + dynamic/memory (TV3) (G2-TV4-02).
 
-Nguyên tắc thiết kế:
+Nguyên tắc thiết kế (cập nhật sau re-review TV3 trên PR #16):
 - Độc lập hoàn toàn với ground truth: KHÔNG đọc `evaluation/ground-truth.csv`,
   `role`, `variant` hay log tự khai của PoC.
 - Khớp dữ liệu giữa static JSON (TV2) và dynamic CSV (TV3) tuyệt đối theo `sha256`.
-- Xuất một trong 4 trạng thái chuẩn:
-    * `api_hashing_detected`
-    * `dynamic_resolution_observed`
-    * `not_detected`
-    * `analysis_failed` (báo riêng, không âm thầm quy về negative).
-- Mỗi kết luận luôn đi kèm danh sách `evidence` cụ thể.
+- Kiểm tra whitelist enum chặt cho `api_resolution_status` và `indirect_call_status`:
+  trường hợp `api_resolution_status=observed` + `indirect_call_status=not_measured`
+  trả `analysis_failed` (KHÔNG rơi xuống `not_detected`).
+- Khử trùng lặp theo `run_id`: hai bản ghi cùng `(sha256, run_id)` (ví dụ Procmon +
+  debugger của cùng một lượt, hoặc dòng bị lặp) được hợp nhất thành 1 lượt duy nhất;
+  bản ghi thiếu `run_id` hợp lệ không được đếm vào đa số `>= 2/3`.
+- Xuất một trong 4 trạng thái chuẩn: `api_hashing_detected`,
+  `dynamic_resolution_observed`, `not_detected`, `analysis_failed`.
 """
 
 from __future__ import annotations
@@ -31,16 +33,27 @@ STATUS_TO_BINARY: dict[str, str] = {
     "analysis_failed": "excluded_failed",
 }
 
+VALID_API_RESOLUTION = frozenset({"observed", "not_observed"})
+VALID_INDIRECT_CALL = frozenset({"true", "false", "observed", "not_observed"})
+INVALID_RUN_ID_TOKENS = frozenset({"", "missing", "none", "null", "n/a", "unknown"})
+
 
 def normalize_sha(value: str | None) -> str:
     return (value or "").strip().upper()
+
+
+def is_valid_sha256(value: str) -> bool:
+    return len(value) == 64 and all(ch in "0123456789ABCDEF" for ch in value)
 
 
 def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def load_static_dir(static_dir: Path | None) -> dict[str, tuple[dict[str, Any], str]]:
+def load_static_dir(
+    static_dir: Path | None,
+    ref_prefix: str | None = None,
+) -> dict[str, tuple[dict[str, Any], str]]:
     """Đọc thư mục JSON static đầu vào của TV2, lập chỉ mục theo SHA-256."""
     by_sha: dict[str, tuple[dict[str, Any], str]] = {}
     if static_dir is None or not static_dir.exists():
@@ -48,23 +61,28 @@ def load_static_dir(static_dir: Path | None) -> dict[str, tuple[dict[str, Any], 
     for path in sorted(static_dir.glob("*.json")):
         data = load_json(path)
         sha = normalize_sha(data.get("sha256"))
-        if sha:
-            by_sha[sha] = (data, str(path))
+        if is_valid_sha256(sha):
+            ref = f"{ref_prefix.rstrip('/')}/{path.name}" if ref_prefix else str(path)
+            by_sha[sha] = (data, ref)
     return by_sha
 
 
 def load_dynamic_csv(
     dynamic_csv: Path | None,
     debug_csv: Path | None = None,
+    dynamic_ref: str | None = None,
+    debug_ref: str | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Đọc bảng dynamic features (và debug reference nếu có) của TV3, nhóm theo SHA-256."""
     by_sha: dict[str, list[dict[str, Any]]] = {}
 
     if dynamic_csv is not None and dynamic_csv.exists():
         with dynamic_csv.open("r", encoding="utf-8-sig", newline="") as handle:
-            for row in csv.DictReader(handle):
-                sha = normalize_sha(row.get("sha256"))
-                if len(sha) != 64:
+            reader = csv.DictReader(handle)
+            has_vm_sha_col = "binary_sha256_vm" in (reader.fieldnames or [])
+            for row in reader:
+                sha = normalize_sha(row.get("binary_sha256_vm") if has_vm_sha_col else row.get("sha256"))
+                if not is_valid_sha256(sha):
                     continue
                 by_sha.setdefault(sha, []).append(
                     {
@@ -74,7 +92,8 @@ def load_dynamic_csv(
                         "api_resolution_status": (row.get("api_resolution_status") or "").strip().lower(),
                         "indirect_call_status": (row.get("indirect_call_status") or "").strip().lower(),
                         "module_map_status": (row.get("module_map_status") or "").strip().lower(),
-                        "ref": (row.get("trace_path") or str(dynamic_csv)).strip(),
+                        "memory_snapshot_status": (row.get("memory_snapshot_status") or "").strip().lower(),
+                        "ref": dynamic_ref or (row.get("trace_path") or str(dynamic_csv)).strip(),
                     }
                 )
 
@@ -82,19 +101,19 @@ def load_dynamic_csv(
         with debug_csv.open("r", encoding="utf-8-sig", newline="") as handle:
             for row in csv.DictReader(handle):
                 vm_sha = normalize_sha(row.get("binary_sha256_vm"))
-                if len(vm_sha) != 64:
+                if not is_valid_sha256(vm_sha):
                     continue
+                res_st = (row.get("resolution_status") or row.get("api_resolution_status") or "").strip().lower()
                 by_sha.setdefault(vm_sha, []).append(
                     {
                         "source": "memory",
                         "run_id": (row.get("run_id") or "").strip(),
-                        "collector_status": "success"
-                        if (row.get("resolution_status") or "").strip().lower() == "observed"
-                        else "incomplete",
-                        "api_resolution_status": (row.get("resolution_status") or "").strip().lower(),
+                        "collector_status": "success" if res_st in VALID_API_RESOLUTION else "incomplete",
+                        "api_resolution_status": res_st,
                         "indirect_call_status": (row.get("indirect_call_status") or "").strip().lower(),
                         "module_map_status": "observed" if row.get("module_base") else "missing",
-                        "ref": (row.get("evidence_path") or str(debug_csv)).strip(),
+                        "memory_snapshot_status": (row.get("memory_snapshot_status") or "not_measured").strip().lower(),
+                        "ref": debug_ref or (row.get("evidence_path") or str(debug_csv)).strip(),
                     }
                 )
 
@@ -127,7 +146,6 @@ def evaluate_static(
     chain_fields: list[str] = rules["required_chain_fields"]
     core_fields: list[str] = rules["strict_core_fields"]
 
-    # Null policy: bất kỳ trường chuỗi bắt buộc nào là null/missing -> analysis_failed, không tự coi là benign
     missing_required = [
         f for f in chain_fields if f in missing_fields or values.get(f) is None
     ]
@@ -197,51 +215,107 @@ def evaluate_static(
     )
 
 
+def merge_records_same_run(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Hợp nhất nhiều bản ghi cùng run_id (ví dụ Procmon + debugger) thành 1 lượt chạy duy nhất."""
+    merged = dict(records[0])
+    refs: list[str] = []
+    for rec in records:
+        if rec.get("ref") and rec["ref"] not in refs:
+            refs.append(str(rec["ref"]))
+        # Nếu bất kỳ nguồn nào của cùng run_id đã đo được trường hợp lệ trong whitelist, ưu tiên giá trị đã đo
+        if rec.get("collector_status") == "success":
+            merged["collector_status"] = "success"
+        if rec.get("api_resolution_status") in VALID_API_RESOLUTION:
+            merged["api_resolution_status"] = rec["api_resolution_status"]
+        if rec.get("indirect_call_status") in VALID_INDIRECT_CALL:
+            merged["indirect_call_status"] = rec["indirect_call_status"]
+        if rec.get("module_map_status") == "observed":
+            merged["module_map_status"] = "observed"
+    merged["ref"] = " | ".join(refs) if refs else None
+    merged["merged_record_count"] = len(records)
+    return merged
+
+
 def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Quy đổi một lượt chạy dynamic thành một trong 4 trạng thái chuẩn."""
-    if row["collector_status"] != "success":
+    """Quy đổi một lượt chạy dynamic (đã khử trùng run_id) theo whitelist enum nghiêm ngặt."""
+    run_id = (row.get("run_id") or "").strip()
+    if run_id.lower() in INVALID_RUN_ID_TOKENS:
+        return (
+            "analysis_failed",
+            {
+                "source": row["source"],
+                "signal": "missing_run_id_cannot_deduplicate",
+                "detail": f"Bản ghi thiếu run_id hợp lệ ('{run_id}'), không thể khử trùng lặp lượt chạy.",
+                "ref": row.get("ref"),
+            },
+        )
+
+    if row.get("collector_status") != "success":
         return (
             "analysis_failed",
             {
                 "source": row["source"],
                 "signal": "collector_not_success",
-                "detail": f"run_id={row['run_id']} collector_status={row['collector_status']}",
-                "ref": row["ref"],
+                "detail": f"run_id={run_id} collector_status={row.get('collector_status')}",
+                "ref": row.get("ref"),
             },
         )
 
-    res_status = row["api_resolution_status"]
-    ind_status = row["indirect_call_status"]
+    res_status = (row.get("api_resolution_status") or "").strip().lower()
+    ind_status = (row.get("indirect_call_status") or "").strip().lower()
 
-    if res_status in {"not_measured", "missing", "not_verified", "analysis_failed", ""}:
+    if res_status not in VALID_API_RESOLUTION:
         return (
             "analysis_failed",
             {
                 "source": row["source"],
-                "signal": "api_resolution_not_measured",
-                "detail": f"run_id={row['run_id']} api_resolution_status={res_status}",
-                "ref": row["ref"],
+                "signal": "api_resolution_not_measured_or_invalid",
+                "detail": f"run_id={run_id} api_resolution_status={res_status}",
+                "ref": row.get("ref"),
             },
         )
 
-    if res_status == "observed" and ind_status in {"true", "observed"}:
+    if res_status == "not_observed":
+        return (
+            "not_detected",
+            {
+                "source": row["source"],
+                "signal": "measured_no_runtime_dynamic_resolution",
+                "detail": f"run_id={run_id} api_resolution={res_status}, indirect_call={ind_status}",
+                "ref": row.get("ref"),
+            },
+        )
+
+    # res_status == "observed": bắt buộc indirect_call_status phải nằm trong whitelist đã đo
+    if ind_status not in VALID_INDIRECT_CALL:
+        return (
+            "analysis_failed",
+            {
+                "source": row["source"],
+                "signal": "indirect_call_not_measured_after_observed_resolve",
+                "detail": f"run_id={run_id} api_resolution=observed nhưng indirect_call_status={ind_status} (không quy về not_detected).",
+                "ref": row.get("ref"),
+            },
+        )
+
+    if ind_status in {"true", "observed"}:
         return (
             "dynamic_resolution_observed",
             {
                 "source": row["source"],
                 "signal": "runtime_resolve_and_indirect_call",
-                "detail": f"run_id={row['run_id']} api_resolution={res_status}, indirect_call={ind_status}",
-                "ref": row["ref"],
+                "detail": f"run_id={run_id} api_resolution={res_status}, indirect_call={ind_status}",
+                "ref": row.get("ref"),
             },
         )
 
     return (
-        "not_detected",
+        "dynamic_resolution_observed",
         {
             "source": row["source"],
-            "signal": "no_runtime_dynamic_resolution",
-            "detail": f"run_id={row['run_id']} api_resolution={res_status}, indirect_call={ind_status}",
-            "ref": row["ref"],
+            "signal": "runtime_resolve_observed_without_indirect_call",
+            "detail": f"run_id={run_id} api_resolution={res_status}, indirect_call={ind_status}",
+            "ref": row.get("ref"),
         },
     )
 
@@ -250,16 +324,17 @@ def aggregate_dynamic_runs(
     runs: list[dict[str, Any]],
     config: dict[str, Any],
 ) -> tuple[str, str, list[dict[str, Any]], dict[str, Any]]:
-    """Gộp nhiều lượt chạy theo quy tắc đa số (>= min_valid_runs_for_majority)."""
+    """Khử trùng lặp theo run_id rồi gộp đa số (>= min_valid_runs_for_majority)."""
     dyn_cfg = config["dynamic_rules"]
     min_valid = 1 if dyn_cfg.get("allow_single_run_in_dev") else int(dyn_cfg["min_valid_runs_for_majority"])
 
     if not runs:
         agg = {
+            "raw_records_considered": 0,
             "total_runs_considered": 0,
             "valid_runs": 0,
             "min_valid_runs_required": min_valid,
-            "rule": f"majority_of_valid_runs>={min_valid}",
+            "rule": f"dedup_by_run_id_then_majority>={min_valid}",
         }
         return (
             "analysis_failed",
@@ -268,25 +343,42 @@ def aggregate_dynamic_runs(
             agg,
         )
 
+    grouped_by_run_id: dict[str, list[dict[str, Any]]] = {}
+    invalid_run_id_records: list[dict[str, Any]] = []
+    for row in runs:
+        rid = (row.get("run_id") or "").strip()
+        if rid.lower() in INVALID_RUN_ID_TOKENS:
+            invalid_run_id_records.append(row)
+        else:
+            grouped_by_run_id.setdefault(rid, []).append(row)
+
+    dedup_runs = [merge_records_same_run(group) for group in grouped_by_run_id.values()]
+
     run_statuses: list[str] = []
     evidences: list[dict[str, Any]] = []
-    for row in runs:
+    for row in dedup_runs:
         st, ev = evaluate_dynamic_single_run(row)
+        run_statuses.append(st)
+        evidences.append(ev)
+    for bad_row in invalid_run_id_records:
+        st, ev = evaluate_dynamic_single_run(bad_row)
         run_statuses.append(st)
         evidences.append(ev)
 
     valid_statuses = [s for s in run_statuses if s != "analysis_failed"]
     agg = {
-        "total_runs_considered": len(runs),
+        "raw_records_considered": len(runs),
+        "total_runs_considered": len(dedup_runs),
+        "invalid_run_id_records": len(invalid_run_id_records),
         "valid_runs": len(valid_statuses),
         "min_valid_runs_required": min_valid,
-        "rule": f"majority_of_valid_runs>={min_valid}",
+        "rule": f"dedup_by_run_id_then_majority>={min_valid}",
     }
 
     if len(valid_statuses) < min_valid:
         return (
             "analysis_failed",
-            f"Chỉ có {len(valid_statuses)}/{len(runs)} lượt dynamic hợp lệ (yêu cầu tối thiểu {min_valid}).",
+            f"Chỉ có {len(valid_statuses)}/{len(dedup_runs)} lượt dynamic độc lập hợp lệ (yêu cầu tối thiểu {min_valid}).",
             evidences,
             agg,
         )
@@ -305,7 +397,7 @@ def aggregate_dynamic_runs(
         {
             "source": "aggregator",
             "signal": "majority_vote_passed",
-            "detail": f"status={top_status} ({top_count}/{len(valid_statuses)} valid runs)",
+            "detail": f"status={top_status} ({top_count}/{len(valid_statuses)} valid deduplicated runs)",
             "ref": None,
         }
     )
@@ -344,7 +436,7 @@ def fuse_d1(
     if s_status == "api_hashing_detected" and d_status == "dynamic_resolution_observed":
         return (
             "api_hashing_detected",
-            "Bằng chứng kép: static xác nhận chuỗi API hashing và runtime xác nhận resolve động + gọi gián tiếp.",
+            "Bằng chứng kép: static xác nhận chuỗi API hashing và runtime xác nhận resolve động.",
             combined_ev,
             d_agg,
         )
@@ -402,8 +494,8 @@ def predict_sample(
         "schema": "tv4-prediction/1.0",
         "detector": {
             "name": config.get("detector_name", "D1"),
-            "version": "1.0.0",
-            "config_version": config.get("version", "1.0.0"),
+            "version": "1.1.0",
+            "config_version": config.get("version", "1.1.0"),
         },
         "mode": mode,
         "sample_id": sample_id,
@@ -436,16 +528,19 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=Path("evaluation/manifest.csv"))
     parser.add_argument("--config", type=Path, default=Path("configs/tv4/d1-config.json"))
     parser.add_argument("--static-dir", type=Path, default=None)
+    parser.add_argument("--static-ref-prefix", type=str, default=None)
     parser.add_argument("--dynamic-csv", type=Path, default=None)
+    parser.add_argument("--dynamic-ref", type=str, default=None)
     parser.add_argument("--debug-csv", type=Path, default=None)
+    parser.add_argument("--debug-ref", type=str, default=None)
     parser.add_argument("--modes", nargs="+", default=["d1", "static-only", "dynamic-only"])
     parser.add_argument("--sample-ids", nargs="+", default=None)
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
 
     config = load_json(args.config)
-    static_map = load_static_dir(args.static_dir)
-    dynamic_map = load_dynamic_csv(args.dynamic_csv, args.debug_csv)
+    static_map = load_static_dir(args.static_dir, args.static_ref_prefix)
+    dynamic_map = load_dynamic_csv(args.dynamic_csv, args.debug_csv, args.dynamic_ref, args.debug_ref)
     targets = load_target_samples(args.manifest, args.sample_ids)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -465,7 +560,7 @@ def main() -> int:
                     "sha256": sha,
                     "status": pred["status"],
                     "analysis_ms": pred["analysis_ms"],
-                    "evidence_ref": str(pred_path),
+                    "evidence_ref": pred_path.as_posix(),
                 }
             )
 
@@ -484,4 +579,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

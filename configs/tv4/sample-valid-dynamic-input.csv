@@ -1,0 +1,8 @@
+schema_version,batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,module_map_status,memory_snapshot_status,trace_path
+0.2.0,batch-sample-01,P1_run_01,P1,0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787,7252,success,procmon,not_measured,not_measured,not_measured,not_measured,batch-sample-01/P1_run_01.PML
+0.2.0,batch-sample-01,P1_run_01,P1,0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787,7252,success,x64dbg,observed,true,observed,not_measured,batch-sample-01/P1_run_01_dbg.log
+0.2.0,batch-sample-02,P1_run_02,P1,0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787,8632,success,procmon,not_measured,not_measured,not_measured,not_measured,batch-sample-02/P1_run_02.PML
+0.2.0,batch-sample-02,P1_run_02,P1,0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787,8632,success,x64dbg,observed,true,observed,not_measured,batch-sample-02/P1_run_02_dbg.log
+0.2.0,batch-sample-01,B1_run_01,B1,1B52E1BC5C2CA66B7388DFD6AE2E15A5D296541487D9DAB2BC9345B2D87636D8,4100,success,x64dbg,not_observed,false,observed,not_measured,batch-sample-01/B1_run_01_dbg.log
+0.2.0,batch-sample-02,B1_run_02,B1,1B52E1BC5C2CA66B7388DFD6AE2E15A5D296541487D9DAB2BC9345B2D87636D8,4200,success,x64dbg,not_observed,false,observed,not_measured,batch-sample-02/B1_run_02_dbg.log
+

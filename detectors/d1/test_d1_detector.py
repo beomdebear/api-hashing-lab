@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests cho detectors/d1/d1_detector.py (G2-TV4-02)."""
+"""Unit tests (positive + negative) cho detectors/d1/d1_detector.py (G2-TV4-02)."""
 
 from __future__ import annotations
 
@@ -150,7 +150,59 @@ class D1DetectorTests(unittest.TestCase):
         self.assertEqual(pred["status"], "analysis_failed")
         self.assertEqual(pred["binary_verdict"], "excluded_failed")
 
+    def test_negative_observed_resolve_with_unmeasured_indirect_is_analysis_failed(self) -> None:
+        """Blocking #1: api_resolution=observed + indirect_call=not_measured KHÔNG được trả not_detected."""
+        dynamic_map = {
+            P1_SHA: [
+                {"source": "dynamic", "run_id": "r1", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "not_measured", "module_map_status": "not_measured", "ref": "t1"},
+                {"source": "dynamic", "run_id": "r2", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "not_measured", "module_map_status": "not_measured", "ref": "t2"},
+            ]
+        }
+        pred = predict_sample("S-0277D53B11", P1_SHA, "dynamic-only", {}, dynamic_map, self.config)
+        self.assertEqual(pred["status"], "analysis_failed")
+        self.assertEqual(pred["binary_verdict"], "excluded_failed")
+
+    def test_negative_duplicate_run_id_not_counted_as_two_independent_runs(self) -> None:
+        """Blocking #2: hai dòng trùng run_id chỉ tính là 1 lượt, không đủ ngưỡng đa số 2/3."""
+        dynamic_map = {
+            P1_SHA: [
+                {"source": "dynamic", "run_id": "dup-run-1", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "t1"},
+                {"source": "memory", "run_id": "dup-run-1", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "t1-dbg"},
+            ]
+        }
+        pred = predict_sample("S-0277D53B11", P1_SHA, "dynamic-only", {}, dynamic_map, self.config)
+        self.assertEqual(pred["status"], "analysis_failed")
+        self.assertEqual(pred["aggregation"]["raw_records_considered"], 2)
+        self.assertEqual(pred["aggregation"]["total_runs_considered"], 1)
+        self.assertEqual(pred["aggregation"]["valid_runs"], 1)
+
+    def test_procmon_and_debugger_same_run_id_merged_for_two_distinct_runs(self) -> None:
+        """Hợp nhất Procmon (not_measured) + debugger (observed/true) cùng run_id trên 2 lượt độc lập."""
+        dynamic_map = {
+            P1_SHA: [
+                {"source": "dynamic", "run_id": "run-A", "collector_status": "success", "api_resolution_status": "not_measured", "indirect_call_status": "not_measured", "module_map_status": "not_measured", "ref": "pm-A"},
+                {"source": "memory", "run_id": "run-A", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "dbg-A"},
+                {"source": "dynamic", "run_id": "run-B", "collector_status": "success", "api_resolution_status": "not_measured", "indirect_call_status": "not_measured", "module_map_status": "not_measured", "ref": "pm-B"},
+                {"source": "memory", "run_id": "run-B", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "dbg-B"},
+            ]
+        }
+        pred = predict_sample("S-0277D53B11", P1_SHA, "d1", {P1_SHA: self.p1_static}, dynamic_map, self.config)
+        self.assertEqual(pred["status"], "api_hashing_detected")
+        self.assertEqual(pred["aggregation"]["raw_records_considered"], 4)
+        self.assertEqual(pred["aggregation"]["total_runs_considered"], 2)
+        self.assertEqual(pred["aggregation"]["valid_runs"], 2)
+
+    def test_negative_missing_run_id_rejected_from_majority(self) -> None:
+        dynamic_map = {
+            P1_SHA: [
+                {"source": "dynamic", "run_id": "missing", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "t1"},
+                {"source": "dynamic", "run_id": "", "collector_status": "success", "api_resolution_status": "observed", "indirect_call_status": "true", "module_map_status": "observed", "ref": "t2"},
+            ]
+        }
+        pred = predict_sample("S-0277D53B11", P1_SHA, "dynamic-only", {}, dynamic_map, self.config)
+        self.assertEqual(pred["status"], "analysis_failed")
+        self.assertEqual(pred["aggregation"]["valid_runs"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -1,12 +1,13 @@
 {
-  "schema": "tv4-d1-config/1.0",
-  "version": "1.0.0",
+  "schema": "tv4-d1-config/1.1",
+  "version": "1.1.0",
   "detector_name": "D1",
   "input_contract": {
     "static_format": "per-sample JSON directory (tv2-d1-static-input/1.0)",
-    "dynamic_format": "consolidated CSV (TV3 dynamic-features.csv + optional debug-reference.csv)",
+    "dynamic_format": "consolidated CSV (schemas/d1-dynamic-input.schema.json v1.0.0; sample configs/tv4/sample-valid-dynamic-input.csv)",
     "join_key": "sha256",
-    "null_policy": "Giá trị null hoặc trường nằm trong danh sách missing không được tự coi là benign (0.0); nếu rơi vào trường bắt buộc thì đánh dấu nguồn tương ứng là analysis_failed."
+    "dedup_key": "run_id",
+    "null_policy": "Giá trị null, trường missing hoặc giá trị ngoài whitelist enum không được quy về benign (0.0/not_detected); chuyển sang analysis_failed."
   },
   "static_rules": {
     "required_chain_fields": [
@@ -33,12 +34,15 @@
     "min_valid_runs_for_majority": 2,
     "allow_single_run_in_dev": false,
     "require_collector_success": true,
+    "valid_api_resolution_enum": ["observed", "not_observed"],
+    "valid_indirect_call_enum": ["true", "false", "observed", "not_observed"],
+    "observed_resolve_with_unmeasured_indirect_status": "analysis_failed",
+    "deduplicate_by_run_id": true,
     "dynamic_only_can_emit_api_hashing": false,
-    "notes": "Theo thiết kế đồ án, chỉ thấy GetProcAddress và gọi gián tiếp ở runtime là dynamic_resolution_observed, chưa đủ kết luận API hashing nếu không có bằng chứng vòng hash."
+    "notes": "Khử trùng lặp theo run_id (hợp nhất Procmon + debugger cùng run_id thành 1 lượt duy nhất). Chỉ khi api_resolution_status=not_observed mới tính là âm tính có phép đo (not_detected); nếu api_resolution_status=observed nhưng indirect_call_status=not_measured thì trả analysis_failed."
   },
   "fusion_rules": {
     "allow_static_fallback_when_dynamic_missing": false,
     "policy": "D1 yêu cầu cả nguồn static và nguồn dynamic hợp lệ khớp SHA-256. Nếu một trong hai nguồn analysis_failed hoặc thiếu/lệch SHA-256, D1 trả về analysis_failed để không ngụy trang static-only thành D1."
   }
 }
-
