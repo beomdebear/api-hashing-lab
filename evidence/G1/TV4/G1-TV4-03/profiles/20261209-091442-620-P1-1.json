@@ -1,7 +1,7 @@
 {
   "schema": "tv4-run-profile/1.1",
   "run_id": "20261209-091442-620-P1-1",
-  "generated_at_utc": "2026-12-12T14:05:48.952156+00:00",
+  "generated_at_utc": "2026-12-13T12:38:08.746432+00:00",
   "sample": {
     "sample_id": "S-0277D53B11",
     "role": "P1",
@@ -22,7 +22,7 @@
     "tv4_marker_verified": true,
     "marker_verification_method": "tv4_marker_file_content_and_sha256",
     "marker_content": "D08 LAB MARKER",
-    "marker_sha256": "211953C4771FE1442F8ADA8B6818BA5C701A842861D229C5BEC5C53B4665863E",
+    "marker_sha256": "73804B0F305C0C9FCC5F938FF32DE550041FE685679023FBB637694C2CA8F187",
     "collector_status": "not_collected",
     "source_ref": "origin/tv1@5e09c88:evidence/G2/TV1/G2-TV1-03/correctness/20261209-091442-620/20261209-091442-620-P1-1/run-metadata.json"
   },

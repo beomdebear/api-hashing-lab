@@ -34,7 +34,8 @@ REQUIRED_STATIC_CHAIN_FEATURES = (
     "resolve_to_pointer_use",
 )
 
-UNMEASURED_TOKENS = {"", "missing", "not_measured", "not_verified", "analysis_failed", "unknown"}
+VALID_MEASURED_API_RESOLUTION = frozenset({"observed", "not_observed"})
+VALID_MEASURED_INDIRECT_CALL = frozenset({"true", "false", "observed", "not_observed"})
 
 
 def normalize_sha(value: str | None) -> str:
@@ -103,8 +104,12 @@ def verify_marker_independently(
         method = "tv4_marker_file_content_and_sha256" if tv4_verified else "tv4_marker_file_mismatch"
     elif marker_text is not None:
         observed_text = marker_text.strip()
-        tv4_verified = observed_text == EXPECTED_MARKER_TEXT
-        method = "tv4_marker_text_checked" if tv4_verified else "tv4_marker_text_mismatch"
+        tv4_verified = False
+        method = (
+            "marker_text_only_no_file"
+            if observed_text == EXPECTED_MARKER_TEXT
+            else "tv4_marker_text_mismatch"
+        )
 
     return {
         "upstream_correctness_claimed": upstream_claimed,
@@ -177,11 +182,15 @@ def parse_static_evidence(
 
 
 def is_record_d1_runtime_ready(record: dict[str, Any]) -> bool:
-    """Bản ghi runtime chỉ đủ cho D1 khi collector thành công và có đo API resolution + indirect call."""
+    """Bản ghi runtime chỉ đủ cho D1 khi collector=success và status nằm trong whitelist enum đã đo."""
     collector_ok = str(record.get("collector_status") or "").lower() == "success"
     api_res = str(record.get("api_resolution_status") or "").lower()
     ind_call = str(record.get("indirect_call_status") or "").lower()
-    return collector_ok and api_res not in UNMEASURED_TOKENS and ind_call not in UNMEASURED_TOKENS
+    return (
+        collector_ok
+        and api_res in VALID_MEASURED_API_RESOLUTION
+        and ind_call in VALID_MEASURED_INDIRECT_CALL
+    )
 
 
 def inspect_trace_csv(
