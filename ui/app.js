@@ -90,47 +90,47 @@
       })
       .join("");
 
-    // SVG bar chart
+    // SVG bar chart (Light theme)
     const modes = ["d0", "static_only", "d1", "dynamic_only"];
     const modeNames = ["D0", "STATIC-ONLY", "D1", "DYNAMIC-ONLY"];
     const series = [
-      { key: "coverage", name: "Coverage", color: "#38bdf8" },
-      { key: "precision", name: "Precision", color: "#22c55e" },
-      { key: "recall", name: "Recall", color: "#f59e0b" },
-      { key: "f1", name: "F1", color: "#a78bfa" },
+      { key: "coverage", name: "Coverage", color: "#1e40af" },
+      { key: "precision", name: "Precision", color: "#15803d" },
+      { key: "recall", name: "Recall", color: "#d97706" },
+      { key: "f1", name: "F1", color: "#6d28d9" },
     ];
-    const W = 640, H = 220, L = 44, T = 20, CW = 570, CH = 145;
+    const W = 620, H = 195, L = 40, T = 18, CW = 555, CH = 128;
     const gw = CW / modes.length;
-    const bw = 22;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px">`;
+    const bw = 20;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:195px">`;
     for (let i = 0; i <= 5; i++) {
       const v = i * 0.2;
       const y = T + CH - v * CH;
-      svg += `<line x1="${L}" y1="${y}" x2="${L + CW}" y2="${y}" stroke="#1e293b" />`;
-      svg += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${v.toFixed(1)}</text>`;
+      svg += `<line x1="${L}" y1="${y}" x2="${L + CW}" y2="${y}" stroke="#e2e8f0" />`;
+      svg += `<text x="${L - 8}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10">${v.toFixed(1)}</text>`;
     }
     modes.forEach((mk, i) => {
       const md = m[mk];
       const gx = L + i * gw + 18;
-      svg += `<text x="${L + (i + 0.5) * gw}" y="${T + CH + 18}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">${modeNames[i]}</text>`;
+      svg += `<text x="${L + (i + 0.5) * gw}" y="${T + CH + 16}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">${modeNames[i]}</text>`;
       series.forEach((s, j) => {
         const val = md[s.key];
         const bx = gx + j * (bw + 5);
         if (val === null || val === undefined) {
-          svg += `<text x="${bx + bw / 2}" y="${T + CH - 5}" text-anchor="middle" fill="#64748b" font-size="9">N/A</text>`;
+          svg += `<text x="${bx + bw / 2}" y="${T + CH - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">N/A</text>`;
         } else {
           const bh = Math.max(2, val * CH);
           const by = T + CH - bh;
           svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${s.color}" />`;
-          svg += `<text x="${bx + bw / 2}" y="${by - 4}" text-anchor="middle" fill="#e2e8f0" font-size="9">${val.toFixed(2)}</text>`;
+          svg += `<text x="${bx + bw / 2}" y="${by - 3}" text-anchor="middle" fill="#0f172a" font-size="9">${val.toFixed(2)}</text>`;
         }
       });
     });
-    let lx = 140;
+    let lx = 135;
     series.forEach((s) => {
-      svg += `<rect x="${lx}" y="${H - 16}" width="10" height="10" rx="2" fill="${s.color}" />`;
-      svg += `<text x="${lx + 15}" y="${H - 7}" fill="#cbd5e1" font-size="11">${s.name}</text>`;
-      lx += 95;
+      svg += `<rect x="${lx}" y="${H - 14}" width="10" height="10" rx="2" fill="${s.color}" />`;
+      svg += `<text x="${lx + 14}" y="${H - 5}" fill="#334155" font-size="11">${s.name}</text>`;
+      lx += 92;
     });
     svg += "</svg>";
     document.getElementById("metrics-chart").innerHTML = svg;
