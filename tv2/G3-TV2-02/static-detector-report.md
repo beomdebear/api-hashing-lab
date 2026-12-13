@@ -65,7 +65,7 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`); chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`); chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
@@ -94,7 +94,7 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thứ
 ## 10. Giới hạn chưa kiểm tra
 
 - Resolver tự tính địa chỉ qua AddressOfOrdinals và AddressOfFunctions, duyệt PEB, PE32, packer hoặc mã làm rối đều chưa có mẫu thử.
-- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
 
 ## 11. Tái lập
 

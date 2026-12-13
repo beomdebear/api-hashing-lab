@@ -190,7 +190,7 @@ Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và
 |---|---|---|
 | B2 gọi `GetProcAddress` với ba tên API | B2 của TV2 gọi `GetProcAddress` 3 lần; chuỗi `CreateFileW` được tham chiếu tại 0x1058 | Phù hợp |
 | `call qword ptr [rsp+68]` tới `CreateFileW` | Địa chỉ trả về được lưu bằng `RVA_0000106A  MOV qword ptr [RSP + 0x68],RAX` rồi gọi bằng `RVA_00001102  CALL qword ptr [RSP + 0x68]` | Phù hợp về dạng lệnh |
-| RVA trong `evidence/G1/TV3/api-resolution.csv` | Lấy địa chỉ quan sát (RAX sau resolve, hoặc đích gọi) trừ module base: 4 dòng, đều đúng | Đúng phép tính |
+| RVA trong `evidence/G1/TV3/api-resolution.csv` | Lấy địa chỉ quan sát (RAX sau resolve và đích gọi, cột nào có) trừ module base: 4 dòng; 4 dòng có địa chỉ quan sát (1 dòng chỉ có đích gọi vì `returned_address` = `not_verified`), 4/4 khớp RVA. Dòng không có địa chỉ quan sát (`not_verified`): 0, tính là chưa xác minh, không tính là sai | Đúng phép tính |
 | Exit code 30 là lỗi tạo marker | `samples/common/tv1_program.h:98` đặt `rc = 30` khi `CreateFileW` thất bại | Phù hợp |
 
 ## Phạm vi chưa kiểm
@@ -198,4 +198,4 @@ Binary của TV3 khác binary của TV2, nên bảng này chỉ so cơ chế và
 - TV2 không chạy các binary, nên chưa tự kiểm hành vi runtime, địa chỉ forwarded export hay collision trên DLL thật. Kết quả runtime ở trên là log của TV1.
 - Chưa có binary lịch sử của TV1 và binary của TV3 để tự tính SHA-256.
 - Đã xem chín ảnh R9 bản công bố. Chưa xem ảnh gốc, bốn ảnh VM ngày 07/12, các tệp lịch sử gốc và log gốc của hai batch trên máy TV1. Chỉ kiểm các bản TV1 đã commit.
-- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Telemetry TV3 trên bộ chung được đối chiếu ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` (mục 5): telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 chưa vào `dev`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Bảng TV3 chỉ dùng `evidence/G1/TV3/G1-TV3-02/README.md` và `evidence/G1/TV3/api-resolution.csv`. Telemetry TV3 trên bộ chung được đối chiếu ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md` (mục 5): telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` ở `adc3261` và `TV2` ở `20ac7fb`; PR #8 đã vào `dev` ở `17882ae`, chưa vào `TV2`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
