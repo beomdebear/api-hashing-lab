@@ -100,7 +100,46 @@ try {
     if ($t3Meta.status -ne 'timed_out' -or -not $t3Meta.process_terminated -or $parentAlive -or $childAlive) {
         throw "Test 3 FAILED: timeout/process-tree handling invalid (status=$($t3Meta.status), terminated=$($t3Meta.process_terminated), parentAlive=$parentAlive, childAlive=$childAlive)"
     }
+    if (@($t3Meta.descendant_pids) -notcontains $childPid -or @($t3Meta.remaining_descendant_pids).Count -ne 0) {
+        throw "Test 3 FAILED: run.json did not record descendant_pids=$childPid and empty remaining_descendant_pids"
+    }
     Write-Log "Test 3 PASS: run_id=$($t3Meta.run_id) status=$($t3Meta.status) parent_pid=$($t3Meta.pid) child_pid=$childPid duration_ms=$($t3Meta.duration_ms) process_terminated=$($t3Meta.process_terminated) parent_alive=$parentAlive child_alive=$childAlive"
+
+    # Test 4: Negative test - surviving child after parent-only fallback MUST fail cleanup (status=runner_failed, process_terminated=false)
+    $t4Root = Join-Path $tempRoot 'test4-surviving-child'
+    $noopKiller = Join-Path $tempRoot 'noop-taskkill.cmd'
+    '@exit /b 1' | Set-Content -LiteralPath $noopKiller -Encoding ASCII
+
+    $t4Threw = $false
+    $t4Error = ''
+    try {
+        $null = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $cmdExe -Sha256 $cmdHash `
+            -TimeoutSeconds 3 -OutputRoot $t4Root -TaskkillPath $noopKiller `
+            -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$childScript`"")
+    } catch {
+        $t4Threw = $true
+        $t4Error = $_.Exception.Message
+    }
+
+    $t4RunDirs = @(Get-ChildItem -LiteralPath $t4Root -Directory)
+    if ($t4RunDirs.Count -ne 1) {
+        throw 'Test 4 FAILED: expected exactly one run directory'
+    }
+    $t4Dir = $t4RunDirs[0].FullName
+    $t4Meta = Get-Content -LiteralPath (Join-Path $t4Dir 'run.json') -Raw | ConvertFrom-Json
+    $t4ChildPidFile = Join-Path $t4Dir 'child.pid'
+    $t4ChildPid = [int]((Get-Content -LiteralPath $t4ChildPidFile -Raw).Trim())
+    try {
+        if (-not $t4Threw -or $t4Meta.status -ne 'runner_failed' -or $t4Meta.process_terminated -ne $false) {
+            throw "Test 4 FAILED: runner did not report runner_failed/process_terminated=false when child survived (status=$($t4Meta.status), terminated=$($t4Meta.process_terminated))"
+        }
+        if (@($t4Meta.remaining_descendant_pids) -notcontains $t4ChildPid) {
+            throw "Test 4 FAILED: remaining_descendant_pids did not record surviving child PID $t4ChildPid"
+        }
+        Write-Log "Test 4 PASS: surviving child detected (run_id=$($t4Meta.run_id) status=$($t4Meta.status) process_terminated=$($t4Meta.process_terminated) surviving_child_pid=$t4ChildPid error='$t4Error')"
+    } finally {
+        Stop-Process -Id $t4ChildPid -Force -ErrorAction SilentlyContinue
+    }
 
     if ($SaveEvidence) {
         $evDir = [IO.Path]::GetFullPath($EvidenceDir)
@@ -114,7 +153,7 @@ try {
         Write-Log "Saved verification log and timeout sample to $evDir"
     }
 
-    Write-Output 'ALL 3 WEEK 2 RUNNER TESTS PASSED.'
+    Write-Output 'ALL 4 WEEK 2 RUNNER TESTS PASSED.'
 } finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue

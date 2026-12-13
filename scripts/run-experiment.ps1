@@ -17,13 +17,57 @@ param(
 
     [string]$OutputRoot = '',
 
-    [string[]]$Arguments = @()
+    [string[]]$Arguments = @(),
+
+    [string]$TaskkillPath = 'taskkill.exe'
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $OutputRoot) {
     $OutputRoot = Join-Path $PSScriptRoot '../artifacts/runs/tv4'
 }
+
+function Get-DescendantProcessIds([int]$RootPid) {
+    $allProcs = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId, ParentProcessId)
+    $byParent = @{}
+    foreach ($p in $allProcs) {
+        $ppid = [int]$p.ParentProcessId
+        if (-not $byParent.ContainsKey($ppid)) {
+            $byParent[$ppid] = New-Object System.Collections.Generic.List[int]
+        }
+        $byParent[$ppid].Add([int]$p.ProcessId)
+    }
+
+    $result = New-Object System.Collections.Generic.List[int]
+    $queue = New-Object System.Collections.Generic.Queue[int]
+    $visited = New-Object System.Collections.Generic.HashSet[int]
+    $null = $visited.Add($RootPid)
+    $queue.Enqueue($RootPid)
+
+    while ($queue.Count -gt 0) {
+        $current = $queue.Dequeue()
+        if ($byParent.ContainsKey($current)) {
+            foreach ($child in $byParent[$current]) {
+                if ($visited.Add($child)) {
+                    $result.Add($child)
+                    $queue.Enqueue($child)
+                }
+            }
+        }
+    }
+    return @($result)
+}
+
+function Get-AliveProcessIds([int[]]$Pids) {
+    $alive = New-Object System.Collections.Generic.List[int]
+    foreach ($pidItem in $Pids) {
+        if ($null -ne (Get-Process -Id $pidItem -ErrorAction SilentlyContinue)) {
+            $alive.Add($pidItem)
+        }
+    }
+    return @($alive)
+}
+
 $executable = Get-Item -LiteralPath $Binary
 if ($executable.PSIsContainer -or $executable.Extension -ne '.exe') {
     throw 'Binary phải là một tệp .exe của bộ mẫu marker.'
@@ -50,6 +94,8 @@ $metadata = [ordered]@{
     exit_code = $null
     duration_ms = $null
     pid = $null
+    descendant_pids = @()
+    remaining_descendant_pids = @()
     process_terminated = $null
     marker_sha256 = $null
     stdout = 'stdout.log'
@@ -82,11 +128,14 @@ try {
         $metadata.process_terminated = $true
     } else {
         $metadata.status = 'timed_out'
+        $descendantsBeforeKill = @(Get-DescendantProcessIds -RootPid $process.Id)
+        $metadata.descendant_pids = $descendantsBeforeKill
+
         try {
-            if ($PSVersionTable.PSVersion.Major -ge 7) {
+            if ($PSVersionTable.PSVersion.Major -ge 7 -and $TaskkillPath -eq 'taskkill.exe') {
                 $process.Kill($true)
             } else {
-                $null = & taskkill.exe /PID $process.Id /T /F 2>&1
+                $null = & $TaskkillPath /PID $process.Id /T /F 2>&1
                 if (-not $process.HasExited) {
                     $process.Kill()
                 }
@@ -94,10 +143,27 @@ try {
         } catch [InvalidOperationException] {
             if (-not $process.HasExited) { throw }
         }
+
         if (-not $process.WaitForExit(5000)) {
             $metadata.process_terminated = $false
-            throw 'Tiến trình chưa xác nhận đã dừng sau timeout.'
+            throw 'Tiến trình cha chưa xác nhận đã dừng sau timeout.'
         }
+
+        $deadline = [DateTimeOffset]::UtcNow.AddSeconds(5)
+        $trackedDescendants = @($descendantsBeforeKill + @(Get-DescendantProcessIds -RootPid $process.Id) | Select-Object -Unique)
+        $metadata.descendant_pids = $trackedDescendants
+        $remaining = @(Get-AliveProcessIds -Pids $trackedDescendants)
+        while ($remaining.Count -gt 0 -and [DateTimeOffset]::UtcNow -lt $deadline) {
+            Start-Sleep -Milliseconds 150
+            $remaining = @(Get-AliveProcessIds -Pids $trackedDescendants)
+        }
+        $metadata.remaining_descendant_pids = $remaining
+
+        if ($remaining.Count -gt 0) {
+            $metadata.process_terminated = $false
+            throw "Tiến trình con vẫn còn sống sau timeout (PID: $($remaining -join ', '))."
+        }
+
         $metadata.process_terminated = $true
     }
 } catch {

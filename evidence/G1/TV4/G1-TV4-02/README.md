@@ -6,16 +6,16 @@
 - **Công cụ / phiên bản đã kiểm chứng:** Windows PowerShell `5.1.26100.9818`.
   - *Lưu ý tương thích PowerShell 7+ (`pwsh`):* Mã nguồn đã có nhánh xử lý riêng cho PowerShell 7+ (`$process.Kill($true)` khi `$PSVersionTable.PSVersion.Major -ge 7`), **nhưng chưa được chạy kiểm chứng trực tiếp trên PowerShell 7** (môi trường hiện tại chỉ cài Windows PowerShell 5.1).
 - **Người kiểm tra chéo:** TV3
-- **Trạng thái:** `đang làm` — Đã hoàn thiện source runner, cấu hình, bộ test tự động (gồm xác minh kill cả cây tiến trình cha + con trên PowerShell 5.1) và log timeout có giải thích. **Chưa đánh dấu hoàn tất nghiệm thu `G1-TV4-02`** cho đến khi bổ sung log chạy thật B1/B2 trên bộ binary chung TV2 (`20261118-094956`) trong Windows VM cô lập.
+- **Trạng thái:** `đang làm` — Đã hoàn thiện source runner (kiểm tra toàn bộ cây tiến trình `descendant_pids`/`remaining_descendant_pids` trước khi cho phép ghi `process_terminated=true`), cấu hình, bộ test tự động **4/4 PASS** trên PowerShell 5.1 (gồm cả negative test trường hợp tiến trình con còn sống) và log timeout có giải thích. **Chưa đánh dấu hoàn tất nghiệm thu `G1-TV4-02`** cho đến khi bổ sung log chạy thật B1/B2 trên bộ binary chung TV2 (`20261118-094956`) trong Windows VM cô lập.
 
 ## Đường dẫn minh chứng
 
-- Source runner từng mẫu: `scripts/run-experiment.ps1`
+- Source runner từng mẫu (kiểm tra cleanup toàn bộ process tree): `scripts/run-experiment.ps1`
 - Source runner tuần 2 (preflight B1/B2 + SHA-256): `scripts/run-week2.ps1`
-- Script kiểm thử tái lập (fixture exited, preflight mismatch, process-tree timeout): `scripts/test-week2-runner.ps1`
+- Script kiểm thử tái lập 4 kịch bản (exited, preflight mismatch, process-tree timeout, surviving-child negative test): `scripts/test-week2-runner.ps1`
 - Cấu hình mặc định: `configs/tv4/week2-run.json`
 - Hướng dẫn chạy trong VM: `docs/experiment-guide.md`
-- Log kiểm tra 3 kịch bản (PS 5.1): `evidence/G1/TV4/G1-TV4-02/runner-verification.log`
+- Log kiểm tra 4 kịch bản (PS 5.1): `evidence/G1/TV4/G1-TV4-02/runner-verification.log`
 - Log timeout có kiểm soát (cha + con):
   - Metadata: `evidence/G1/TV4/G1-TV4-02/timeout-sample/run.json`
   - PID tiến trình con: `evidence/G1/TV4/G1-TV4-02/timeout-sample/child.pid`
@@ -24,7 +24,7 @@
 
 ## Lệnh và thao tác
 
-Kiểm thử tái lập luồng runner (gồm kiểm tra kill cây tiến trình cha + con) và xuất log timeout mẫu:
+Kiểm thử tái lập 4 kịch bản runner và xuất log timeout mẫu:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-week2-runner.ps1 -SaveEvidence
@@ -39,27 +39,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-week2.ps1
 ## Kết quả mong đợi
 
 1. Mỗi lần chạy tạo một thư mục `run_id` riêng chứa `run.json`, `stdout.log`, `stderr.log` và `marker.txt` (nếu mẫu tạo ra).
-2. `run.json` ghi đủ `sample_id`, `sha256`, `started_at_utc`, `timeout_seconds`, `status`, `exit_code`, `duration_ms`, `pid`, `process_terminated`, `marker_sha256`.
+2. `run.json` ghi đủ `sample_id`, `sha256`, `started_at_utc`, `timeout_seconds`, `status`, `exit_code`, `duration_ms`, `pid`, `descendant_pids`, `remaining_descendant_pids`, `process_terminated`, `marker_sha256`.
 3. Preflight của `run-week2.ps1` chặn toàn bộ phiên chạy nếu bất kỳ mẫu nào thiếu file hoặc sai SHA-256 so với `evaluation/manifest.csv`.
-4. Khi quá hạn `timeout_seconds`, runner dừng cả cây tiến trình (cha + con), chờ xác nhận dừng và ghi `status = "timed_out"`, `process_terminated = true`.
+4. Khi quá hạn `timeout_seconds`, runner thu thập toàn bộ PID tiến trình con (`Get-CimInstance Win32_Process`), dừng cả cây tiến trình và xác minh **cả tiến trình cha lẫn toàn bộ `descendant_pids` đều đã thoát** trước khi ghi `process_terminated = true`. Nếu bất kỳ tiến trình con nào còn sống (kể cả khi rơi vào nhánh fallback chỉ kill parent), runner ghi `status = "runner_failed"`, `process_terminated = false`, lưu `remaining_descendant_pids` và báo lỗi.
 
 ## Kết quả thực tế (Windows PowerShell 5.1.26100.9818)
 
-Chạy `scripts/test-week2-runner.ps1 -SaveEvidence` đạt **3/3 PASS** (chi tiết trong `runner-verification.log`):
+Chạy `scripts/test-week2-runner.ps1 -SaveEvidence` đạt **4/4 PASS** (chi tiết trong `runner-verification.log`):
 
-- **Test 1 (Fixture exited – `FIXTURE-MARKER`):** `run_id = 20261212T135522569Z-292641c30f6c43bf9e0beaa47b1da3a0`, `status = exited`, `exit_code = 0`, thu đủ `stdout.log`, `stderr.log` và `marker_sha256`.
+- **Test 1 (Fixture exited – `FIXTURE-MARKER`):** `run_id = 20261213T123104579Z-e80155cfd6e74bc1b5b0d1999c17445d`, `status = exited`, `exit_code = 0`, thu đủ `stdout.log`, `stderr.log` và `marker_sha256`.
 - **Test 2 (Preflight SHA-256 mismatch):** B2 cố tình sai SHA-256 bị chặn ngay ở bước preflight (`SHA-256 của B2 không khớp evaluation/manifest.csv.`), B1 không bị chạy trước.
-- **Test 3 (Controlled process-tree timeout – `FIXTURE-TIMEOUT`):** `run_id = 20261212T135522890Z-ba78c979a7a24ab39e9449d1ee3520c1`, `status = timed_out`, `parent_pid = 20340`, `child_pid = 24620`, `duration_ms = 3284`, `process_terminated = true`, `parent_alive = False`, `child_alive = False`.
-
-### Giải thích log timeout cây tiến trình (`timeout-sample/`)
-
-- **Mục tiêu:** Chứng minh runner phát hiện tiến trình vượt quá `timeout_seconds` và dừng sạch **cả tiến trình cha lẫn tiến trình con** (không để tiến trình con mồ côi tiếp tục chạy nền).
-- **Cấu hình thử:** Tiến trình cha `cmd.exe` (PID `20340`) khởi chạy tiến trình con `powershell.exe` (PID `24620`) thực thi script ghi PID vào `child.pid`, in `child-started pid=24620` rồi `Start-Sleep -Seconds 30`, chạy dưới giới hạn `timeout_seconds = 3`.
-- **Quan sát thực tế:**
-  - `timeout-sample/child.pid` và `timeout-sample/stdout.log` xác nhận tiến trình con `24620` thực sự đã chạy trước thời điểm timeout.
-  - Sau 3 giây, runner gọi `taskkill.exe /PID 20340 /T /F` và chờ xác nhận kết thúc (`duration_ms = 3284`).
-  - `timeout-sample/run.json` ghi `status = "timed_out"`, `exit_code = null`, `process_terminated = true`, `error = null`.
-  - Kiểm tra lại bằng `Get-Process` cho cả `parent_pid = 20340` và `child_pid = 24620` đều trả về không còn tồn tại (`parent_alive = False`, `child_alive = False`).
+- **Test 3 (Controlled process-tree timeout – `FIXTURE-TIMEOUT`):** `run_id = 20261213T123104944Z-bda3a87ebe3a41969058cf1dacddb760`, `status = timed_out`, `parent_pid = 11956`, `child_pid = 26564`, `descendant_pids = [17816, 26564]`, `remaining_descendant_pids = []`, `duration_ms = 4639`, `process_terminated = true`, `parent_alive = False`, `child_alive = False`.
+- **Test 4 (Negative test – tiến trình con còn sống sau fallback chỉ kill parent):** Giả lập `taskkill` thất bại (`noop-taskkill.cmd`) để rơi vào nhánh fallback `$process.Kill()` chỉ dừng tiến trình cha; `run-experiment.ps1` phát hiện tiến trình con `17508` vẫn còn sống, ghi `run_id = 20261213T123109967Z-de6adb4e20ce46bb9c459fb426557669`, `status = runner_failed`, `process_terminated = false`, `remaining_descendant_pids` chứa `17508`, và ném lỗi `Tiến trình con vẫn còn sống sau timeout (PID: 1464, 17508).`.
 
 ## Phần còn chờ trước khi đóng nghiệm thu `G1-TV4-02`
 
