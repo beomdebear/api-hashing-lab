@@ -1,6 +1,6 @@
 # Kiểm tra cuối phần TV2
 
-Thời điểm: 2026-12-13T19:58:19+07:00. Sinh bởi `detectors/tv2/tv2linkcheck.py`.
+Thời điểm: 2026-12-13T20:00:18+07:00. Sinh bởi `detectors/tv2/tv2linkcheck.py`.
 
 | Mục | Kết quả |
 |---|---|
