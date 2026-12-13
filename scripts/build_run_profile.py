@@ -49,16 +49,18 @@ def is_valid_sha256(value: str) -> bool:
     return len(value) == 64 and all(ch in "0123456789ABCDEF" for ch in value)
 
 
-def parse_optional_int(value: Any) -> int | None:
-    if value is None:
+def parse_valid_pid(value: Any) -> int | None:
+    """Chỉ chấp nhận PID là số nguyên dương (>= 1); giá trị <= 0 (0, -1) coi là không hợp lệ."""
+    if value is None or isinstance(value, bool):
         return None
     text = str(value).strip()
     if not text or text.lower() in {"missing", "none", "null", "n/a"}:
         return None
     try:
-        return int(text)
+        parsed = int(text)
     except ValueError:
         return None
+    return parsed if parsed >= 1 else None
 
 
 def load_manifest(manifest_path: Path) -> dict[str, dict[str, str]]:
@@ -218,18 +220,16 @@ def inspect_trace_csv(
                 continue
 
             row_run_id = (row.get("run_id") or "").strip() or "missing"
-            row_pid = parse_optional_int(row.get("pid") or row.get("debug_pid"))
+            row_pid = parse_valid_pid(row.get("pid") or row.get("debug_pid"))
             manifest_sha_col = normalize_sha(row.get("sha256"))
             vm_sha = normalize_sha(row.get("binary_sha256_vm")) if has_vm_sha_col else ""
             host_sha = normalize_sha(row.get("reported_host_sha256"))
 
-            collector_status = (row.get("collector_status") or "").strip().lower()
+            collector_status = (row.get("collector_status") or "").strip().lower() or "missing"
             api_res_status = (
                 row.get("api_resolution_status") or row.get("resolution_status") or ""
             ).strip().lower()
             ind_call_status = (row.get("indirect_call_status") or "").strip().lower()
-            if not collector_status and source_kind == "debugger_reference":
-                collector_status = "success" if api_res_status == "observed" else "incomplete"
 
             record: dict[str, Any] = {
                 "source_kind": source_kind,
@@ -278,8 +278,14 @@ def inspect_trace_csv(
             record["d1_runtime_ready"] = is_record_d1_runtime_ready(record)
 
             # Phân biệt same_run_evidence vs same_binary_evidence (Điểm 1 của review TV3)
-            run_id_matches = row_run_id == expected_run_id
-            pid_matches = expected_pid is not None and row_pid is not None and row_pid == expected_pid
+            run_id_matches = row_run_id not in {"", "missing"} and row_run_id == expected_run_id
+            pid_matches = (
+                expected_pid is not None
+                and expected_pid >= 1
+                and row_pid is not None
+                and row_pid >= 1
+                and row_pid == expected_pid
+            )
             if run_id_matches and pid_matches:
                 record["link_scope"] = "same_run_evidence"
                 same_run.append(record)
@@ -321,7 +327,7 @@ def build_profile(
 
     manifest_row = manifest_by_sha[run_sha]
     role = manifest_row["role"].strip()
-    run_pid = parse_optional_int(run_meta.get("pid"))
+    run_pid = parse_valid_pid(run_meta.get("pid"))
 
     if "correctness_pass" in run_meta:
         exec_status = "exited" if not run_meta.get("timeout") else "timed_out"

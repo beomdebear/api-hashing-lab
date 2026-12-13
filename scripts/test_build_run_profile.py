@@ -259,6 +259,60 @@ class BuildRunProfileTests(unittest.TestCase):
         self.assertEqual(profile["execution_and_marker"]["marker_verification_method"], "marker_text_only_no_file")
         self.assertFalse(profile["integrity_summary"]["profile_complete"])
 
+    def test_negative_debugger_missing_collector_status_blocks_d1_ready(self) -> None:
+        debug_no_collector = self.root / "debug-no-collector.csv"
+        debug_no_collector.write_text(
+            "run_id,sample_id,binary_sha256_vm,debug_pid,resolution_status,indirect_call_status,evidence_path\n"
+            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,observed,true,dbg.png\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            debug_csv_paths=[(debug_no_collector, "debug-no-collector.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "same_run_incomplete")
+        self.assertFalse(profile["runtime_trace"]["d1_runtime_ready"])
+        self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
+    def test_negative_invalid_pid_zero_or_negative_not_same_run(self) -> None:
+        for bad_pid in (0, -1):
+            bad_meta = self.root / f"run-meta-pid-{bad_pid}.json"
+            bad_meta.write_text(
+                json.dumps(
+                    {
+                        "run_id": "TEST-P1-RUN-BADPID",
+                        "sample_id": "P1",
+                        "sha256": P1_SHA,
+                        "pid": bad_pid,
+                        "exit_code": 0,
+                        "timeout": False,
+                        "marker_exists": True,
+                        "marker_content_ok": True,
+                        "correctness_pass": True,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            trace_bad_pid = self.root / f"trace-pid-{bad_pid}.csv"
+            trace_bad_pid.write_text(
+                "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+                f"TEST-P1-RUN-BADPID,P1,{P1_SHA},{bad_pid},20261118-094956,success,debugger,observed,true,p1.trace\n",
+                encoding="utf-8",
+            )
+            profile = build_profile(
+                manifest_path=self.manifest,
+                run_metadata_path=bad_meta,
+                marker_file=self.marker_ok,
+                static_json_path=self.static_ok,
+                trace_csv_paths=[(trace_bad_pid, "trace-bad-pid.csv")],
+            )
+            self.assertFalse(profile["integrity_summary"]["same_run_linked"])
+            self.assertEqual(profile["runtime_trace"]["status"], "same_binary_only")
+            self.assertFalse(profile["integrity_summary"]["profile_complete"])
+
 
 if __name__ == "__main__":
     unittest.main()
