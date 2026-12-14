@@ -1,0 +1,14 @@
+sample_id,availability,reason
+B1,available,in_captured_batch
+B2,available,in_captured_batch
+P1,available,in_captured_batch
+P2,available,in_captured_batch
+P3,available,in_captured_batch
+P4,available,in_captured_batch
+P5,available,in_captured_batch
+E1,available,in_captured_batch
+E2,available,in_captured_batch
+B3,blocked,binary_not_delivered_for_this_batch
+B4,blocked,binary_not_delivered_for_this_batch
+B5,blocked,binary_not_delivered_for_this_batch
+B6,blocked,binary_not_delivered_for_this_batch

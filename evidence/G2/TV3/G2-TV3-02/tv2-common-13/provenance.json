@@ -1,0 +1,46 @@
+{
+  "archive": {
+    "name": "TV3-13samples-3runs.zip",
+    "local_path": "D:\\api-hashing-lab\\TV3-13samples-3runs.zip",
+    "status": "local_only",
+    "shared_uri": null,
+    "bytes": 101587800,
+    "sha256": "cc6619e910124e607dc27520af57357801385ec4972dda671c7ae1ef5ca21213",
+    "extracted_file_count": 126,
+    "extracted_bytes": 1486305220
+  },
+  "build_id": "20261118-094956",
+  "tv1_build_id": "20261118-094958-476",
+  "reported_source_reference": "0620b591b25397dc090c3506d4c381f3fc28145f",
+  "manifest_git_head": "7ee5880387d326e276f306c42b20cfe03dbb9bf8",
+  "manifest_source_tree_dirty": true,
+  "exact_build_commit": "missing",
+  "batches": [
+    "batch-03",
+    "batch-04",
+    "batch-05"
+  ],
+  "manifest_sample_count": 18,
+  "scope_sample_count": 13,
+  "run_count": 39,
+  "binary_bytes_in_archive": 0,
+  "binary_bytes_locally_checked": 0,
+  "vm_reported_matching_binary_count": 13,
+  "pml_validation": "file_integrity_only",
+  "original_pml": {
+    "committed": false,
+    "handed_off_to_shared_storage": false
+  },
+  "collector_lock_status": "not_verified",
+  "pmc_saved_at_stage": "after_capture",
+  "batch_03_writefile": {
+    "csv_event_count": 0,
+    "marker_write_events": "missing",
+    "writefile_behavior_verified": false
+  },
+  "vm_cross_check": {
+    "verified_runs": 39,
+    "repeatability_rows": 13
+  },
+  "reconciled_runs_sha256": "e03edd294fb539c2a0cfb2236048b2cb063d66cf17b8e2359fd5edc7aa0b5193"
+}

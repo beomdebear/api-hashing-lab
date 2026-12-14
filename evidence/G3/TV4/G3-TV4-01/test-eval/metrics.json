@@ -1,0 +1,99 @@
+{
+  "schema": "tv4-evaluation-metrics/1.0",
+  "generated_at_utc": "2026-12-11T07:34:42.084067+00:00",
+  "split": "test",
+  "modes": {
+    "d0": {
+      "total_samples": 6,
+      "scored_samples": 6,
+      "analysis_failed_count": 0,
+      "missing_prediction_count": 0,
+      "sha256_mismatch_count": 0,
+      "coverage": 1.0,
+      "confusion_matrix": {
+        "TP": 4,
+        "TN": 1,
+        "FP": 1,
+        "FN": 0
+      },
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.888889,
+      "fpr": 0.5,
+      "mean_analysis_ms": 100.133
+    },
+    "d1": {
+      "total_samples": 6,
+      "scored_samples": 0,
+      "analysis_failed_count": 6,
+      "missing_prediction_count": 0,
+      "sha256_mismatch_count": 0,
+      "coverage": 0.0,
+      "confusion_matrix": {
+        "TP": 0,
+        "TN": 0,
+        "FP": 0,
+        "FN": 0
+      },
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": null,
+      "mean_analysis_ms": 0.013
+    },
+    "static-only": {
+      "total_samples": 6,
+      "scored_samples": 6,
+      "analysis_failed_count": 0,
+      "missing_prediction_count": 0,
+      "sha256_mismatch_count": 0,
+      "coverage": 1.0,
+      "confusion_matrix": {
+        "TP": 4,
+        "TN": 2,
+        "FP": 0,
+        "FN": 0
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 100.133
+    },
+    "dynamic-only": {
+      "total_samples": 6,
+      "scored_samples": 0,
+      "analysis_failed_count": 6,
+      "missing_prediction_count": 0,
+      "sha256_mismatch_count": 0,
+      "coverage": 0.0,
+      "confusion_matrix": {
+        "TP": 0,
+        "TN": 0,
+        "FP": 0,
+        "FN": 0
+      },
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": null,
+      "mean_analysis_ms": 0.005
+    }
+  },
+  "scoring_policy": {
+    "positive_statuses": [
+      "api_hashing_detected"
+    ],
+    "negative_statuses": [
+      "dynamic_resolution_observed",
+      "dynamic_resolution_only",
+      "not_detected"
+    ],
+    "excluded_from_binary_metrics": [
+      "analysis_failed",
+      "missing_prediction",
+      "sha256_mismatch"
+    ],
+    "zero_denominator_value": null
+  }
+}

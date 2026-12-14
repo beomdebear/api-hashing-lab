@@ -1,0 +1,94 @@
+{
+  "schema": "tv4-run-profile/1.0",
+  "run_id": "20261209-091442-620-P1-1",
+  "generated_at_utc": "2026-12-11T07:17:58.040135+00:00",
+  "sample": {
+    "sample_id": "S-0277D53B11",
+    "role": "P1",
+    "variant": "djb2",
+    "sha256": "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787",
+    "binary_path": "artifacts/builds/tv1/20261118-094958-476/P1/P1.exe",
+    "build_id": "20261118-094956",
+    "source_commit": "dc9887b638fde0d7825d5056927a6c338e41550f"
+  },
+  "execution_and_marker": {
+    "status": "exited",
+    "pid": 12524,
+    "exit_code": 0,
+    "timeout": false,
+    "started_at_utc": "2026-12-09T02:14:43.3393820Z",
+    "finished_at_utc": "2026-12-09T02:14:43.4473144Z",
+    "marker_verified": true,
+    "marker_content": "D08 LAB MARKER",
+    "marker_sha256": null,
+    "collector_status": "not_collected",
+    "source_ref": "origin/tv1@1aadb9d:evidence/G2/TV1/G2-TV1-03/correctness/20261209-091442-620/20261209-091442-620-P1-1/run-metadata.json"
+  },
+  "static_evidence": {
+    "status": "matched",
+    "sha256_match": true,
+    "analysis_id": "A-20261118T031327031692Z-0277D53B",
+    "analysis_status": "ok",
+    "source_ref": "origin/TV2@3c87301:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-0277D53B11.json",
+    "summary": {
+      "schema": "tv2-d1-static-input/1.0",
+      "features_content_sha256": "61882DB271C22BB64F32BC5DF2B7132CCA22DDE260449E79B88F12E4C5992461",
+      "values": {
+        "imports_get_proc_address": 1,
+        "hash_like_loops": 1,
+        "non_import_indirect_calls": 6,
+        "get_proc_address_calls": 1,
+        "dynamic_name_calls": 1,
+        "export_names_enumerated": 1.0,
+        "export_name_to_hash": 1.0,
+        "hash_to_compare": 1.0,
+        "compare_to_name_selection": 1.0,
+        "selection_to_resolve": 1.0,
+        "resolve_to_pointer_use": 1.0
+      },
+      "missing": []
+    }
+  },
+  "runtime_trace": {
+    "status": "sha256_mismatch_rejected",
+    "sha256_match": false,
+    "matched_records": [],
+    "mismatched_references": [
+      {
+        "source_kind": "procmon_batch",
+        "telemetry_source": "procmon",
+        "run_id": "P1_20261206-050016-006",
+        "pid": "8100",
+        "build_id": "20261206-194137-497",
+        "collector_status": "success",
+        "observed_sha256": "76FB3C5E20FFA228071FE49365C90B39FF80D4ECB924F85687A7C4B6C794075F",
+        "reported_host_sha256": null,
+        "binary_sha256_vm": null,
+        "source_ref": "origin/tv3/g2-tv3-03@db2e0d2:evidence/G2/TV3/G2-TV3-03/dynamic-features.csv",
+        "evidence_path": "evidence/G2/TV3/G2-TV3-02/batch-procmon.PML",
+        "rejection_reason": "SHA-256 không khớp manifest (expected=0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787, observed=76FB3C5E20FFA228071FE49365C90B39FF80D4ECB924F85687A7C4B6C794075F)"
+      },
+      {
+        "source_kind": "debugger_reference",
+        "telemetry_source": "x64dbg",
+        "run_id": "missing",
+        "pid": "8356",
+        "build_id": "20261206-183911-669",
+        "collector_status": "observed",
+        "observed_sha256": "NOT_VERIFIED",
+        "reported_host_sha256": "B8C61E6461F768D32717E3C3CD8B6BE29254527DE1B784379F05C2B6B2F757A4",
+        "binary_sha256_vm": "NOT_VERIFIED",
+        "source_ref": "origin/tv3/g2-tv3-03@db2e0d2:evidence/G2/TV3/G2-TV3-03/debug-reference.csv",
+        "evidence_path": "evidence/G1/TV3/G1-TV3-03/P1_kernel32_module_map.png",
+        "rejection_reason": "SHA-256 không khớp manifest (expected=0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787, observed=NOT_VERIFIED)"
+      }
+    ]
+  },
+  "integrity_summary": {
+    "manifest_sha256_match": true,
+    "profile_complete": false,
+    "blocking_gaps": [
+      "Chưa có runtime trace TV3 khớp SHA-256 0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787 (sha256_mismatch_rejected)."
+    ]
+  }
+}

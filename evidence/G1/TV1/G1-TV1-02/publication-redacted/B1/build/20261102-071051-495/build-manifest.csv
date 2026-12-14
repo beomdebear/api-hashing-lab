@@ -1,0 +1,2 @@
+"sample_id","sha256","executable","compiler","compiler_path","architecture","build_flags","build_id"
+"B1","8BC030497FBF144C3A6A0BDA35EC8E474111686A687FD9A660B97B5DDE88F327","[redacted-local-executable-path]","19.51.36260.0","C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64\cl.exe","x64","/Od /MD /W4 /TC; no PDB","20261102-071051-495"

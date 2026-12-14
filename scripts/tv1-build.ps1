@@ -46,7 +46,7 @@ function Build-One([string]$Name, [string]$Source, [string[]]$Defines) {
     return [pscustomobject]@{
         sample_id=$Name; sha256=(Get-FileHash $exe -Algorithm SHA256).Hash
         executable=$exe; compiler=$compilerVersion; compiler_path=$compilerPath
-        architecture='x64'; build_flags='/Od /MD /W4 /TC; no PDB'; build_id=$stamp
+        architecture='x64'; build_flags=($argsList -join ' '); build_id=$stamp
     }
 }
 

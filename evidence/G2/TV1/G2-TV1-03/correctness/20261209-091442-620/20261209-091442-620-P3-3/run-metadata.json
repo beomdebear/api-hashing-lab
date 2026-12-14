@@ -1,0 +1,16 @@
+﻿{
+    "run_id":  "20261209-091442-620-P3-3",
+    "sample_id":  "P3",
+    "sha256":  "9D9F49C84A60E6297DED31BDE8CF0D34870607EDD58D8FA2FF4D9F2A4618B472",
+    "pid":  12176,
+    "started_utc":  "2026-12-09T02:14:43.9487382Z",
+    "finished_utc":  "2026-12-09T02:14:43.9802349Z",
+    "exit_code":  0,
+    "expected_exit":  0,
+    "timeout":  false,
+    "marker_exists":  true,
+    "marker_content_ok":  true,
+    "correctness_pass":  true,
+    "collector_status":  "not_collected",
+    "build_id":  "20261118-094958-476"
+}

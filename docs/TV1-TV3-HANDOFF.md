@@ -1,67 +1,36 @@
-﻿# TV1 -> TV3: B1/B2/P1 handoff (Giai đoạn 1)
+# Bàn giao bộ binary chung giữa TV1, TV2, TV3 và TV4
 
-PR #3 đưa source, scripts, correctness và audit lên Git; không chứa binary. Chỉ chạy trong Windows VM cô lập, có snapshot, không kết nối Internet khi thực nghiệm.
+Ngày 07/12/2026, nhóm chốt phương án A dùng nguyên 13 EXE của TV2, build `20261118-094956`. Biên bản `origin/TV2:evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md` ghi lựa chọn của TV1 và xác nhận của TV3, TV4 do TV2 báo lại. Tin gốc của TV3 và TV4 còn thiếu.
 
-## Binary gốc đã PASS trên Windows
+TV1 đã nhận gói và [đối chiếu SHA-256 của 13 EXE](TV1-COMMON-BINARY-CHECK.md). Batch chính đề nghị nghiệm thu là `20261211-203259-830` (27/27 PASS). Batch `20261209-091442-620` giữ làm đối chiếu lịch sử. Cả hai ghi `collector_status=not_collected`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
-| Sample | Build ID | SHA-256 |
+| Thành viên | Bàn giao |
+|---|---|
+| TV2 | Gói gốc, checksum, manifest, provenance nguồn, build log và static features. |
+| TV1 | Correctness theo từng run và SHA-256 của B1, B2, P1–P5, E1, E2. |
+| TV3 | Runtime và dynamic features trên cùng bộ. Ghi SHA-256, run ID, PID, Windows build, module base của EXE, module chứa đích gọi và RVA nếu thu được, cùng trạng thái collector. |
+| TV4 | Manifest, nhãn, split chính thức, tích hợp D1 và evaluator. |
+
+TV2 ghi nhận PE linker timestamp của B1 trùng thời điểm build. Build lại có thể tạo SHA-256 khác dù dùng cùng compiler. Mọi thành viên dùng nguyên gói đã chốt và ghép bằng chứng theo SHA-256 của từng mẫu.
+
+## Correctness lịch sử của TV1
+
+| Mẫu | Build ID | SHA-256 |
 |---|---|---|
 | B1 | `20261102-071051-495` | `8BC030497FBF144C3A6A0BDA35EC8E474111686A687FD9A660B97B5DDE88F327` |
 | B2 | `20261103-075931-423` | `546C2B771087AD12A470632AD6CA83B1960BCD4901D02DFD3EBAEFDBB22AB183` |
 | P1 | `20261103-081901-822` | `DDFB2A2903D6D63C822831BF8650B57F56A2CAA710585154BF14DBE46E04B215` |
 
-Mỗi mẫu hiện có 1 lần correctness PASS. Source commit đúng thời điểm build chưa xác minh.
+Mỗi mẫu có một run PASS với `collector_status=not_collected`. SHA-256 của cả ba EXE lịch sử đã được đối chiếu lại ở workspace. Source commit lúc build và thông tin VM còn cần xác minh. PR #3 chứa source, bản tóm tắt correctness và audit. Binary và log cục bộ nằm trong `artifacts/`.
 
-## Phương án A: gửi chính binary gốc
+## Đầu ra có thể dùng sau đối chiếu
 
-Trên máy TV1, mở PowerShell tại gốc repo:
+| Nguồn | Đầu ra và phạm vi sử dụng |
+|---|---|
+| TV2, PR #10 `3c87301` | Build logs và provenance trong `evidence/TV2-shared/`. Static analysis B1/B2/P1 ở G1, static features, D0 và STATIC-ONLY ở G2/G3, ground truth tạm tại `configs/tv2/ground-truth-provisional.csv`. Run test `R-20261118T031327Z-test-1.0.1` có tám mẫu, D0 ghi 6 TP, 1 TN, 1 FP và 0 FN. STATIC-ONLY ghi 6 TP, 2 TN, 0 FP và 0 FN. [Báo cáo TV2](https://github.com/beomdebear/api-hashing-lab/blob/3c87301/tv2/G3-TV2-02/static-detector-report.md) |
+| TV3, `main` tại `d55a18e` | Trace/debug B1/B2/P1, module map/RVA và bảng dynamic features. Batch Procmon có 9/9 dòng collector `success` trong bảng dynamic features, với resolution và indirect call `not_measured` ở batch đó. Bảng run summary giữ `pending_verification` từ bước runner. Cả 9 SHA-256 của batch khác bộ chung. Trace P1 debugger riêng cũng khác SHA-256. Dùng làm ví dụ phương pháp thu. [Dynamic features](https://github.com/beomdebear/api-hashing-lab/tree/d55a18e/evidence/G2/TV3) |
+| TV4, PR #12 `2e04bbc`, tuần 2 `0775ff2` | Manifest/ground truth tuần 1 khớp ZIP. Runner tuần 2 có kết quả fixture. Hai tệp `evaluation/split.json` và `evaluation/evaluate.py` ở nhánh tuần 2 đều rỗng. TV2 có adapter và năm bản ghi static đầu vào D1 dành cho tập phát triển. Chưa thấy D1 hoặc kết quả evaluator của TV4 trên bộ chung. Split theo biên bản TV2 dùng B1/B2/P1/B3/B4 cho phát triển và giữ P2–P5/E1/E2/B5/B6 cho test. [PR #12](https://github.com/beomdebear/api-hashing-lab/pull/12) |
 
-```powershell
-$base = (Get-Location).Path
-$dest = Join-Path $base 'artifacts/handoff/tv1-g1'
-New-Item -ItemType Directory -Path $dest -Force | Out-Null
-$builds = @{ B1='20261102-071051-495'; B2='20261103-075931-423'; P1='20261103-081901-822' }
-foreach ($id in @('B1','B2','P1')) {
-  $source = Join-Path $base "artifacts/builds/tv1/$($builds[$id])/$id/$id.exe"
-  if (-not (Test-Path $source)) { throw "Missing original binary: $source" }
-  Copy-Item -LiteralPath $source -Destination (Join-Path $dest "$id.exe")
-}
-Get-ChildItem $dest -Filter '*.exe' | Get-FileHash -Algorithm SHA256 | Format-Table Path, Hash
-```
+Ghép bản ghi theo SHA-256 đầy đủ và theo run ID khi cùng phiên thu. Ground truth và split thuộc luồng đánh giá. `role`, `variant` và `group` phục vụ quản lý danh mục. Giữ nguyên detector khi báo cáo kết quả test.
 
-Đối chiếu **đủ 3 SHA-256** với bảng ở trên, dừng nếu khác. Chuyển 3 EXE cùng 3 manifest build gốc và build logs bằng kênh nội bộ cho TV3; TV3 tính lại SHA-256 khi nhận. Không commit toàn bộ `artifacts/` vào repo. Nếu muốn chỉ gửi qua Git, dùng Phương án B.
-
-## Phương án B: TV3 tự build từ repo
-
-TV3 lấy source nhánh `tv1` (trước khi merge), hoặc `dev` (sau khi merge). Mở x64 Native Tools Command Prompt for Visual Studio và gõ `powershell -NoProfile`. Trong gốc repo:
-
-```powershell
-Get-Command cl.exe
-$env:VSCMD_ARG_TGT_ARCH
-.\scripts\tv1-build.ps1 -Sample B1
-.\scripts\tv1-build.ps1 -Sample B2
-.\scripts\tv1-build.ps1 -Sample P1
-```
-
-Mỗi build in ra `BUILD DIRECTORY` và tạo `build-manifest.csv`. Với đường dẫn build mới tương ứng, chạy:
-
-```powershell
-.\scripts\tv1-check.ps1 -BuildDir 'DUONG_DAN_BUILD_B1_THUC_TE' -Sample B1
-.\scripts\tv1-check.ps1 -BuildDir 'DUONG_DAN_BUILD_B2_THUC_TE' -Sample B2
-.\scripts\tv1-check.ps1 -BuildDir 'DUONG_DAN_BUILD_P1_THUC_TE' -Sample P1
-```
-
-Lưu `run-metadata.json`, marker và correctness-summary.csv từ run mới. **Không dùng SHA, run ID hoặc correctness cũ để đại diện build mới**. Compiler/linker khác có thể tạo binary với SHA khác.
-
-## TV3 thu trace độc lập
-
-- B1: quan sát lời gọi API ghi marker thông thường.
-- B2: quan sát nạp module, GetProcAddress theo tên và địa chỉ trả về.
-- P1: đối chiếu resolution và indirect call với module map; việc xác định vòng hash cần phối hợp bằng chứng static (TV2).
-- Ghi run_id, binary SHA-256, PID, thời gian, API/module, địa chỉ trả về, call target, module+RVA và collector_status; thiếu trường nào thì ghi rõ.
-- `collector_status=not_collected` trong ba correctness CSV: **TV1 chưa thu independent dynamic API trace**.
-- Không cho detector đọc audit CSV, source hay nhãn ground truth.
-
-## Giới hạn
-
-Cần xác nhận còn EXE, log và marker gốc trên máy TV1; Git không lưu `artifacts/`. Snapshot/Windows full build và SDK cần TV1 bổ sung minh chứng. Không coi correctness là detector result.
+Theo dõi các đầu ra đang chờ và quyết định nghiệm thu R9 tại [tracker TV1](TV1-TASK-TRACKER.md). [Đối chiếu 12 dấu hiệu](../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) · [Hồ sơ R9](../evidence/G1/TV1/G1-TV1-01/r9/20261211/REPORT.md)
