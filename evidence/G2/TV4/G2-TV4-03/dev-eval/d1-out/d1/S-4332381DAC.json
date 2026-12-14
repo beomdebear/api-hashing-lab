@@ -2,8 +2,8 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.1.0",
-    "config_version": "1.1.0"
+    "version": "1.3.0",
+    "config_version": "1.3.0"
   },
   "mode": "d1",
   "sample_id": "S-4332381DAC",
@@ -16,25 +16,25 @@
       "source": "static",
       "signal": "get_proc_address_without_hash_chain",
       "detail": "imports_get_proc_address=1.0, get_proc_address_calls=3.0, chain={'export_names_enumerated': 0.0, 'export_name_to_hash': 0.0, 'hash_to_compare': 0.0, 'compare_to_name_selection': 0.0, 'selection_to_resolve': 0.0, 'resolve_to_pointer_use': 0.0}",
-      "ref": "origin/TV2@5e663f8:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-4332381DAC.json"
+      "ref": "origin/TV2@b37c064:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-4332381DAC.json"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B2_20261211-053205-314 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B2_20261211-054709-096 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B2_20261211-054912-483 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@46634a2:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     }
   ],
   "aggregation": {
@@ -45,6 +45,6 @@
     "min_valid_runs_required": 2,
     "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.038,
-  "generated_at_utc": "2026-12-13T12:44:16.119371+00:00"
+  "analysis_ms": 0.046,
+  "generated_at_utc": "2026-12-14T17:13:49.394949+00:00"
 }

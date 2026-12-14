@@ -2,8 +2,8 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.1.0",
-    "config_version": "1.1.0"
+    "version": "1.3.0",
+    "config_version": "1.3.0"
   },
   "mode": "static-only",
   "sample_id": "S-0277D53B11",
@@ -16,10 +16,10 @@
       "source": "static",
       "signal": "full_api_hashing_chain",
       "detail": "{\"export_names_enumerated\": 1.0, \"export_name_to_hash\": 1.0, \"hash_to_compare\": 1.0, \"compare_to_name_selection\": 1.0, \"selection_to_resolve\": 1.0, \"resolve_to_pointer_use\": 1.0}",
-      "ref": "origin/TV2@5e663f8:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-0277D53B11.json"
+      "ref": "origin/TV2@b37c064:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-0277D53B11.json"
     }
   ],
   "aggregation": null,
-  "analysis_ms": 0.033,
-  "generated_at_utc": "2026-12-13T12:44:16.123485+00:00"
+  "analysis_ms": 0.042,
+  "generated_at_utc": "2026-12-14T17:13:49.398570+00:00"
 }

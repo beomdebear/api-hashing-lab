@@ -4,7 +4,7 @@
 - **Tuần:** 6 (`G2-TV4-02`)
 - **Công cụ / phiên bản:** Python `3.12.6` (standard library)
 - **Người kiểm tra chéo:** TV3
-- **Trạng thái:** Hoàn thành source D1 (`v1.2.0`), cấu hình tách rời (`v1.2.0`), schema prediction, schema input dynamic (`v1.0.0`), mẫu CSV hợp lệ, văn bản quy tắc đánh giá và **14/14 unit & CSV e2e regression tests PASS** (đã xử lý đủ 4 lỗi blocking từ re-review TV3 trên PR #16).
+- **Trạng thái:** Hoàn thành source D1 (`v1.3.0`), cấu hình tách rời (`v1.3.0`), schema prediction, schema input dynamic (`v1.1.0`), mẫu CSV hợp lệ, văn bản quy tắc đánh giá và **18/18 unit & CSV e2e regression tests PASS** (đã xử lý toàn bộ 7 lỗi từ re-review TV3 trên PR #16).
 
 ## Đường dẫn minh chứng
 
@@ -24,8 +24,9 @@ python -m unittest discover -s detectors/d1 -p "test_*.py" -v
 
 ## Kết quả kiểm tra
 
-- **Kết quả kiểm tra:** Đạt **14/14 unit & CSV e2e regression tests PASS**, bao gồm:
-  - Đảo thứ tự 2 dòng mâu thuẫn (`observed,true` vs `not_observed,false`) cùng `run_id` qua `load_dynamic_csv()` đều trả `analysis_failed` (`conflicting_measurements_same_run`, bất biến thứ tự dòng).
-  - Debugger `collector_status=error` hoặc thiếu cột `collector_status` không được suy diễn `success` và không cấp field khi ghép với Procmon `success`.
-  - Trùng `run_id` nhưng khác `pid` hoặc khác `batch_id` trả `analysis_failed` (`conflicting_capture_identity_same_run`).
-  - Giá trị ngoài enum qua CSV loader trả `analysis_failed`.
+- **Kết quả kiểm tra:** Đạt **18/18 unit & CSV e2e regression tests PASS** (và **4/4 evaluator tests PASS**), bao gồm:
+  - `not_observed` + `indirect_call_status` ngoài enum → `analysis_failed` (validate cả 2 enum trước khi phân loại).
+  - Debugger thiếu `pid`/`batch_id` không được ghép với Procmon; cùng `(sha256, batch_id, pid)` đổi `run_id` bị chặn đếm đôi.
+  - `binary_sha256_vm` mâu thuẫn `sha256` bị loại bỏ ở loader.
+  - Đảo thứ tự 2 dòng mâu thuẫn hoặc 2 dòng `error`/`timeout` cùng `run_id` cho kết quả và `evidence[]` hoàn toàn giống nhau.
+  - Evaluator: `F1=0.0` khi `TP=0, FP=1, FN=1`; prediction thiếu SHA, manifest lệch split và split trùng đều bị chặn.

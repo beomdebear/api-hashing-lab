@@ -1,14 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "tv4-d1-dynamic-input/1.0",
+  "$id": "tv4-d1-dynamic-input/1.1",
   "title": "TV4 D1 Dynamic Input CSV Contract",
-  "version": "1.0.0",
-  "description": "Giao diện CSV đầu vào chính thức cho nhánh dynamic/memory của D1 (tương thích schema 0.2.0 của TV3). Khớp mẫu theo sha256 và khử trùng lặp lượt chạy theo run_id.",
+  "version": "1.1.0",
+  "description": "Giao diện CSV đầu vào chính thức cho nhánh dynamic/memory của D1. Khớp mẫu theo sha256/binary_sha256_vm (không được mâu thuẫn), yêu cầu batch_id + pid hợp lệ khi hợp nhất nhiều nguồn cùng run_id, và chống đếm đôi cùng (sha256, batch_id, pid) khi đổi run_id.",
   "type": "object",
   "required": [
+    "batch_id",
     "run_id",
     "sample_id",
     "sha256",
+    "pid",
     "collector_status",
     "api_resolution_status",
     "indirect_call_status"

@@ -106,9 +106,19 @@ def load_dynamic_csv(
             reader = csv.DictReader(handle)
             has_vm_sha_col = "binary_sha256_vm" in (reader.fieldnames or [])
             for row in reader:
-                sha = normalize_sha(row.get("binary_sha256_vm") if has_vm_sha_col else row.get("sha256"))
-                if not is_valid_sha256(sha):
-                    continue
+                manifest_sha = normalize_sha(row.get("sha256"))
+                vm_sha = normalize_sha(row.get("binary_sha256_vm")) if has_vm_sha_col else ""
+                if has_vm_sha_col:
+                    if not is_valid_sha256(vm_sha):
+                        continue
+                    if manifest_sha and manifest_sha != vm_sha:
+                        # Loại bằng chứng có binary_sha256_vm mâu thuẫn sha256
+                        continue
+                    sha = vm_sha
+                else:
+                    if not is_valid_sha256(manifest_sha):
+                        continue
+                    sha = manifest_sha
                 by_sha.setdefault(sha, []).append(
                     {
                         "source": "dynamic",
@@ -128,7 +138,11 @@ def load_dynamic_csv(
         with debug_csv.open("r", encoding="utf-8-sig", newline="") as handle:
             for row in csv.DictReader(handle):
                 vm_sha = normalize_sha(row.get("binary_sha256_vm"))
+                manifest_sha = normalize_sha(row.get("sha256"))
                 if not is_valid_sha256(vm_sha):
+                    continue
+                if manifest_sha and manifest_sha != vm_sha:
+                    # Loại bằng chứng có binary_sha256_vm mâu thuẫn sha256
                     continue
                 # Bảo toàn collector_status tường minh; tuyệt đối KHÔNG tự suy diễn "success"
                 collector_st = (row.get("collector_status") or "").strip().lower() or "missing"
@@ -262,11 +276,19 @@ def merge_records_same_run(records: list[dict[str, Any]]) -> dict[str, Any]:
     identity_conflict: str | None = None
     if len(pids) > 1 or len(batches) > 1:
         identity_conflict = f"conflicting_capture_identity_same_run (pids={pids}, batches={batches})"
+    elif len(records) > 1:
+        # Khi ghép nhiều bản ghi cùng run_id (vd. Procmon + debugger), mọi bản ghi phải có đủ batch_id và pid
+        missing_identity = any(r.get("pid") is None or not r.get("batch_id") for r in records)
+        if missing_identity:
+            identity_conflict = (
+                f"missing_capture_identity_for_merge (require batch_id and pid on all {len(records)} records)"
+            )
 
     ok_records = [r for r in records if r.get("collector_status") == "success"]
     failed_sources = sorted(
         {f"{r.get('source')}:{r.get('collector_status')}" for r in records if r.get("collector_status") != "success"}
     )
+    non_ok_statuses = sorted({r.get("collector_status") or "missing" for r in records})
 
     # Chỉ trích xuất giá trị đo hợp lệ từ các bản ghi có collector_status == "success"
     api_res_set = sorted(
@@ -292,7 +314,8 @@ def merge_records_same_run(records: list[dict[str, Any]]) -> dict[str, Any]:
         "run_id": run_id,
         "pids": pids,
         "batches": batches,
-        "collector_status": "success" if ok_records else (records[0].get("collector_status") or "missing"),
+        "capture_key": (batches[0], pids[0]) if (len(batches) == 1 and len(pids) == 1 and not identity_conflict) else None,
+        "collector_status": "success" if ok_records else "|".join(non_ok_statuses),
         "failed_sources": failed_sources,
         "api_resolution_status": api_res_set[0] if len(api_res_set) == 1 else "not_measured",
         "indirect_call_status": ind_sem_set[0] if len(ind_sem_set) == 1 else "not_measured",
@@ -354,6 +377,7 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
     res_status = (row.get("api_resolution_status") or "").strip().lower()
     ind_status = (row.get("indirect_call_status") or "").strip().lower()
 
+    # Validate cả hai whitelist enum TRƯỚC KHI phân loại not_observed hay observed
     if res_status not in VALID_API_RESOLUTION:
         extra = f" failed_sources={row.get('failed_sources')}" if row.get("failed_sources") else ""
         return (
@@ -366,6 +390,17 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
             },
         )
 
+    if ind_status not in VALID_INDIRECT_CALL:
+        return (
+            "analysis_failed",
+            {
+                "source": row["source"],
+                "signal": "indirect_call_not_measured_or_invalid",
+                "detail": f"run_id={run_id} api_resolution={res_status} nhưng indirect_call_status={ind_status} không thuộc whitelist enum.",
+                "ref": row.get("ref"),
+            },
+        )
+
     if res_status == "not_observed":
         return (
             "not_detected",
@@ -373,17 +408,6 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
                 "source": row["source"],
                 "signal": "measured_no_runtime_dynamic_resolution",
                 "detail": f"run_id={run_id} api_resolution={res_status}, indirect_call={ind_status}",
-                "ref": row.get("ref"),
-            },
-        )
-
-    if ind_status not in VALID_INDIRECT_CALL:
-        return (
-            "analysis_failed",
-            {
-                "source": row["source"],
-                "signal": "indirect_call_not_measured_after_observed_resolve",
-                "detail": f"run_id={run_id} api_resolution=observed nhưng indirect_call_status={ind_status} (không quy về not_detected).",
                 "ref": row.get("ref"),
             },
         )
@@ -443,6 +467,20 @@ def aggregate_dynamic_runs(
             grouped_by_run_id.setdefault(rid, []).append(row)
 
     dedup_runs = [merge_records_same_run(grouped_by_run_id[rid]) for rid in sorted(grouped_by_run_id)]
+
+    # Chống đếm đôi cùng capture vật lý (batch_id, pid) khi đổi run_id
+    capture_key_to_rids: dict[tuple[str, int], list[str]] = {}
+    for row in dedup_runs:
+        ckey = row.get("capture_key")
+        if ckey is not None:
+            capture_key_to_rids.setdefault(ckey, []).append(row["run_id"])
+    for row in dedup_runs:
+        ckey = row.get("capture_key")
+        if ckey is not None and len(capture_key_to_rids[ckey]) > 1:
+            rids = sorted(capture_key_to_rids[ckey])
+            row["identity_conflict"] = (
+                f"duplicate_capture_identity_across_run_ids (batch_id={ckey[0]}, pid={ckey[1]}, run_ids={rids})"
+            )
 
     run_statuses: list[str] = []
     evidences: list[dict[str, Any]] = []
@@ -584,8 +622,8 @@ def predict_sample(
         "schema": "tv4-prediction/1.0",
         "detector": {
             "name": config.get("detector_name", "D1"),
-            "version": "1.2.0",
-            "config_version": config.get("version", "1.2.0"),
+            "version": "1.3.0",
+            "config_version": config.get("version", "1.3.0"),
         },
         "mode": mode,
         "sample_id": sample_id,
