@@ -105,6 +105,209 @@ def compute_binary_metrics(records: list[dict[str, Any]], detector_key: str) -> 
     }
 
 
+def build_detector_demo_scenarios(
+    samples: list[dict[str, Any]],
+    debug_refs: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Xây dựng kịch bản Replay Detector Demo cho B1, B2, P1 và B5 từ dữ liệu thực nghiệm đã lưu."""
+    by_role = {s["role"]: s for s in samples}
+    ghidra_paths = {
+        "B1": REPO_ROOT / "evidence/G1/TV2/G1-TV2-02/ghidra-headless/B1",
+        "B2": REPO_ROOT / "evidence/G1/TV2/G1-TV2-02/ghidra-headless/B2",
+        "P1": REPO_ROOT / "evidence/G1/TV2/G1-TV2-03/ghidra-headless/P1",
+        "B5": REPO_ROOT / "evidence/G2/TV2/G2-TV2-02/ghidra-headless/TV2C-B5",
+    }
+
+    configs: dict[str, dict[str, Any]] = {
+        "B1": {
+            "title": "B1 · Gọi API tĩnh thông thường (IAT)",
+            "subtitle": "Đối chứng cơ bản – không resolve động, không API hashing",
+            "mechanism_chain": [
+                {"step": "1. Nạp thư viện", "detail": "Windows loader tự nạp KERNEL32.dll qua bảng Import (IAT)."},
+                {"step": "2. Đọc tên hàm", "detail": "Không duyệt Export Directory của DLL."},
+                {"step": "3. Tính & so hash", "detail": "Không có vòng lặp tính hash hay so sánh giá trị hash."},
+                {"step": "4. Tìm địa chỉ", "detail": "Không gọi GetProcAddress; địa chỉ có sẵn trong IAT."},
+                {"step": "5. Gọi hàm", "detail": "Gọi trực tiếp CreateFileW / WriteFile / CloseHandle tạo D08 LAB MARKER."},
+            ],
+            "detector_chain": [
+                {"step": "1. Export enumeration", "status": "absent", "detail": "Không thấy thao tác đọc Export Address Table (0.0)."},
+                {"step": "2. Hash loop trên tên API", "status": "absent", "detail": "Không có vòng lặp hash (hash_like_loops = 0)."},
+                {"step": "3. So sánh hash mục tiêu", "status": "absent", "detail": "Không có phép so sánh hash (0.0)."},
+                {"step": "4. Gọi GetProcAddress", "status": "absent", "detail": "Không import/gọi GetProcAddress (0)."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static: 0 lời gọi gián tiếp ngoài IAT. Runtime TV3: 3/3 lượt Procmon lifecycle ok, api_resolution_status=not_measured."},
+            ],
+            "why_conclusion": (
+                "Cả D0 và STATIC-ONLY đều trả âm tính đúng (TN / not_detected) vì B1 gọi API ghi marker trực tiếp qua IAT, "
+                "không import GetProcAddress và không có vòng lặp hash. D1 giữ trạng thái analysis_failed do nhánh TV3 chưa đo api_resolution_status."
+            ),
+        },
+        "B2": {
+            "title": "B2 · Tìm API động bằng tên rõ (GetProcAddress)",
+            "subtitle": "Đối chứng phân biệt Dynamic API Resolution thông thường với API hashing",
+            "mechanism_chain": [
+                {"step": "1. Nạp thư viện", "detail": "Nạp KERNEL32.dll qua LoadLibrary / GetModuleHandle."},
+                {"step": "2. Đọc tên hàm", "detail": "Không duyệt Export Table; chuỗi tên 'CreateFileW', 'WriteFile', 'CloseHandle' nằm rõ trong binary."},
+                {"step": "3. Tính & so hash", "status": "absent", "detail": "Không tính hash hay so sánh hash."},
+                {"step": "4. Tìm địa chỉ", "detail": "Truyền thẳng chuỗi tên rõ cho GetProcAddress (3 lần gọi)."},
+                {"step": "5. Gọi hàm", "detail": "Gọi qua con trỏ hàm (indirect call) để ghi D08 LAB MARKER."},
+            ],
+            "detector_chain": [
+                {"step": "1. Export enumeration", "status": "absent", "detail": "Không duyệt Export Directory (0.0)."},
+                {"step": "2. Hash loop trên tên API", "status": "absent", "detail": "Không có vòng lặp hash (hash_like_loops = 0)."},
+                {"step": "3. So sánh hash mục tiêu", "status": "absent", "detail": "Không có phép so sánh hash (0.0)."},
+                {"step": "4. Gọi GetProcAddress", "status": "partial", "detail": "Có GetProcAddress theo tên rõ (dynamic_name_calls = 3) -> chỉ là dynamic_resolution_observed."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static có 3 indirect call. TV3 bộ chung: api_resolution_status=not_measured (có tham chiếu x64dbg lịch sử)."},
+            ],
+            "why_conclusion": (
+                "Chỉ thấy GetProcAddress và indirect call CHƯA ĐỦ kết luận API hashing. D0 và STATIC-ONLY đều loại trừ đúng (TN): "
+                "STATIC-ONLY phân loại tinh hơn là dynamic_resolution_observed (âm tính với API hashing). D1 giữ analysis_failed vì thiếu phép đo API-resolution ở TV3."
+            ),
+        },
+        "P1": {
+            "title": "P1 · PoC API Hashing dùng thuật toán DJB2",
+            "subtitle": "Mẫu nền dương tính – đầy đủ chuỗi 6 bước export -> hash -> compare -> select -> resolve -> call",
+            "mechanism_chain": [
+                {"step": "1. Nạp thư viện", "detail": "Nạp KERNEL32.dll để truy cập cấu trúc PE Export Directory trong bộ nhớ."},
+                {"step": "2. Đọc tên hàm", "detail": "Duyệt mảng AddressOfNames lấy từng tên hàm export của KERNEL32.dll."},
+                {"step": "3. Tính & so hash", "detail": "Tính hash DJB2 (seed 5381, *33 + c) từng tên hàm và so khớp với hash mục tiêu nhúng sẵn."},
+                {"step": "4. Tìm địa chỉ", "detail": "Khi khớp hash, truyền tên hàm tìm được cho GetProcAddress để lấy địa chỉ hàm."},
+                {"step": "5. Gọi hàm", "detail": "Gọi CreateFileW / WriteFile / CloseHandle qua con trỏ hàm tạo D08 LAB MARKER."},
+            ],
+            "detector_chain": [
+                {"step": "1. Export enumeration", "status": "matched", "detail": "Đọc PE Export Directory & AddressOfNames (export_names_enumerated = 1.0)."},
+                {"step": "2. Hash loop trên tên API", "status": "matched", "detail": "Vòng trộn byte (imul 0x21 + add) nhận dữ liệu từ tên export (export_name_to_hash = 1.0)."},
+                {"step": "3. So sánh hash mục tiêu", "status": "matched", "detail": "So khớp giá trị hash với hằng số mục tiêu (hash_to_compare = 1.0)."},
+                {"step": "4. Chọn tên & GetProcAddress", "status": "matched", "detail": "Tên khớp hash được truyền vào GetProcAddress (selection_to_resolve = 1.0)."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static xác nhận dùng con trỏ hàm (resolve_to_pointer_use = 1.0). TV3 bộ chung: 3/3 Procmon ok nhưng api_resolution_status=not_measured -> D1 báo analysis_failed."},
+            ],
+            "why_conclusion": (
+                "D0 và STATIC-ONLY đều phát hiện đúng (TP / api_hashing_detected) với đầy đủ bằng chứng RVA trên Ghidra/Capstone. "
+                "Tuy nhiên D1 (ghép static + dynamic) giữ trạng thái analysis_failed vì cấu hình khóa tắt fallback static-only khi TV3 chưa đo api_resolution_status trên bộ chung."
+            ),
+        },
+        "B5": {
+            "title": "B5 · Đối chứng khó (Hash dữ liệu + Resolve tên tách biệt)",
+            "subtitle": "Ca kiểm chứng sự khác biệt cốt lõi giữa D0 (báo nhầm FP) và STATIC-ONLY (đúng TN)",
+            "mechanism_chain": [
+                {"step": "1. Nạp thư viện", "detail": "Nạp KERNEL32.dll ở nhánh riêng để gọi GetProcAddress theo tên rõ."},
+                {"step": "2. Đọc tên hàm", "detail": "KHÔNG duyệt Export Directory của DLL."},
+                {"step": "3. Tính & so hash", "detail": "Có vòng lặp hash DJB2 nhưng chỉ hash chuỗi dữ liệu cục bộ (không liên quan tên API)."},
+                {"step": "4. Tìm địa chỉ", "detail": "Gọi GetProcAddress bằng tên chuỗi rõ ở hàm hoàn toàn tách biệt với vòng hash."},
+                {"step": "5. Gọi hàm", "detail": "Gọi API tạo marker qua con trỏ hàm; hai khối hash dữ liệu và resolve API không nối với nhau."},
+            ],
+            "detector_chain": [
+                {"step": "1. Export enumeration", "status": "absent", "detail": "SR-C1 trượt: không có thao tác duyệt PE Export Table."},
+                {"step": "2. Hash loop (rời rạc)", "status": "partial", "detail": "D0-C2 kích hoạt vì thấy vòng hash, nhưng SR-C2 trượt vì đầu vào là dữ liệu cục bộ, không phải tên export."},
+                {"step": "3. So sánh hash -> chọn tên", "status": "absent", "detail": "SR-C3/SR-C4 trượt: kết quả hash không điều khiển lựa chọn tên API."},
+                {"step": "4. Gọi GetProcAddress", "status": "partial", "detail": "D0-C1 kích hoạt vì có import GetProcAddress (dùng tên rõ)."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "D0-C3 kích hoạt (RVA 0x1046) -> D0 báo nhầm FP! STATIC-ONLY trượt cả SR-C1..C5 -> TN. D1 giữ analysis_failed."},
+            ],
+            "why_conclusion": (
+                "Đây là ca chứng minh giới hạn của rule rời rạc: D0 chỉ đếm sự tồn tại độc lập của (GetProcAddress + vòng hash + indirect call) nên báo nhầm FP trên B5. "
+                "STATIC-ONLY kiểm tra quan hệ luồng dữ liệu 6 bước (SR-C1..SR-C5) nên phát hiện vòng hash không nối với Export Table/GetProcAddress và trả đúng TN (giảm FPR tập test từ 0.50 xuống 0.00)."
+            ),
+        },
+    }
+
+    scenarios: dict[str, Any] = {}
+    for role in ("B1", "B2", "P1", "B5"):
+        sample = by_role.get(role)
+        if not sample:
+            continue
+        cfg = configs[role]
+        gdir = ghidra_paths[role]
+        gsummary = read_json_safe(gdir / "summary.json") or {}
+        imports_count = len(read_csv_rows(gdir / "imports.csv"))
+        indirect_count = len(read_csv_rows(gdir / "indirect-calls.csv"))
+        role_debug = [d for d in debug_refs if (d.get("sample_id") or "").strip() == role]
+
+        d0 = sample.get("d0") or {}
+        st = sample.get("static_only") or {}
+
+        scenarios[role] = {
+            "role": role,
+            "sample_id": sample["sample_id"],
+            "sha256": sample["sha256"],
+            "split": sample["split"],
+            "label": sample["label"],
+            "title": cfg["title"],
+            "subtitle": cfg["subtitle"],
+            "mechanism_chain": cfg["mechanism_chain"],
+            "detector_chain": cfg["detector_chain"],
+            "why_conclusion": cfg["why_conclusion"],
+            "verdicts": {
+                "d0": {
+                    "status": "api_hashing_detected" if d0.get("verdict") == "positive" else "not_detected",
+                    "outcome": d0.get("outcome", "N/A"),
+                    "reason": d0.get("reason", ""),
+                    "evidence": d0.get("evidence", ""),
+                    "analysis_ms": d0.get("analysis_ms"),
+                },
+                "static_only": {
+                    "status": "api_hashing_detected"
+                    if st.get("verdict") == "positive"
+                    else ("dynamic_resolution_observed" if role == "B2" else "not_detected"),
+                    "outcome": st.get("outcome", "N/A"),
+                    "reason": st.get("reason", ""),
+                    "evidence": st.get("evidence", ""),
+                    "analysis_ms": st.get("analysis_ms"),
+                },
+                "d1": {
+                    "status": "analysis_failed",
+                    "outcome": "excluded_failed",
+                    "reason": f"Thiếu phép đo api_resolution_status trên bộ chung ({sample['tv3_valid_api_res_runs']}/{len(sample['tv3_runs'])} lượt hợp lệ); D1 tắt fallback static-only để không ngụy trang kết quả.",
+                },
+            },
+            "pipeline_steps": [
+                {
+                    "step": 1,
+                    "name": "Đầu vào PE & Manifest",
+                    "badge": f"SHA-256 {sample['sha256'][:12]}...",
+                    "detail": f"Mẫu {role} ({sample['sample_id']}) thuộc tập {sample['split']}, biên dịch bằng {sample['compiler']} ({sample['architecture']}). Detector không đọc nhãn ground truth.",
+                },
+                {
+                    "step": 2,
+                    "name": "Phân tích tĩnh (Ghidra / Capstone)",
+                    "badge": f"{imports_count} imports · {indirect_count} indirect calls",
+                    "detail": f"Ghidra 12.2 phân tích {gsummary.get('function_count', 'N/A')} hàm. D0: {d0.get('reason', 'N/A')}. STATIC-ONLY: {st.get('reason', 'N/A')}.",
+                },
+                {
+                    "step": 3,
+                    "name": "Đối chiếu Telemetry Runtime (TV3)",
+                    "badge": f"{len(sample['tv3_runs'])}/3 lượt Procmon · API-res: not_measured",
+                    "detail": f"TV3 đã thu {len(sample['tv3_runs'])} lượt trên đúng SHA-256 (collector_status=success), nhưng api_resolution_status=not_measured. Phiên x64dbg tham chiếu lịch sử: {len(role_debug)} dòng (tách riêng provenance).",
+                },
+                {
+                    "step": 4,
+                    "name": "Kết luận (Verdict)",
+                    "badge": f"D0: {d0.get('outcome','N/A')} · Static: {st.get('outcome','N/A')} · D1: analysis_failed",
+                    "detail": cfg["why_conclusion"],
+                },
+            ],
+            "ghidra_evidence": {
+                "tool": gsummary.get("tool", "Ghidra 12.2"),
+                "function_count": gsummary.get("function_count"),
+                "imports_count": imports_count,
+                "indirect_calls_count": indirect_count,
+                "d0_evidence": d0.get("evidence", ""),
+                "static_only_evidence": st.get("evidence", ""),
+                "static_chain": (sample.get("static_chain") or {}).get("values"),
+            },
+            "runtime_evidence": {
+                "tv3_runs": sample["tv3_runs"],
+                "debug_refs": role_debug,
+            },
+            "related_images": sample["related_images"],
+        }
+
+    return {
+        "mode": "replay",
+        "mode_notice": "Chế độ Replay từ dữ liệu thực nghiệm đã lưu (không phải phát hiện realtime).",
+        "available_roles": [r for r in ("B1", "B2", "P1", "B5") if r in scenarios],
+        "scenarios": scenarios,
+    }
+
+
 def collect_gallery_images() -> list[dict[str, str]]:
     """Quét các ảnh PNG minh chứng có sẵn trong evidence/ để trình chiếu demo."""
     images: list[dict[str, str]] = []
@@ -302,6 +505,7 @@ def build_dashboard_payload() -> dict[str, Any]:
             "diagnostic": make_split_metrics(diag_samples),
         },
         "samples": samples,
+        "detector_demo": build_detector_demo_scenarios(samples, debug_refs),
         "tv3_common_runs": tv3_common_rows,
         "debug_references": debug_refs,
         "gallery": gallery,

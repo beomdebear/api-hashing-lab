@@ -24,6 +24,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="overview" role="tab">Tổng quan</button>
+      <button class="tab" data-tab="demo" role="tab">Detector Demo (Replay)</button>
       <button class="tab" data-tab="samples" role="tab">13 Mẫu kiểm thử</button>
       <button class="tab" data-tab="telemetry" role="tab">Telemetry TV3 (39 lượt)</button>
       <button class="tab" data-tab="gallery" role="tab">Ảnh minh chứng</button>
@@ -98,7 +99,94 @@
         </div>
       </section>
 
-      <!-- TAB 2: SAMPLES & LOOKUP -->
+      <!-- TAB 2: DETECTOR DEMO (REPLAY) -->
+      <section class="tab-panel" id="tab-demo">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2>Detector Demo · Trình diễn từng bước</h2>
+                <span class="pill pill-warn" id="demo-replay-badge">REPLAY · Dữ liệu đã lưu (không phải realtime)</span>
+              </div>
+              <p class="muted" id="demo-subtitle">Chọn mẫu B1, B2, P1 hoặc B5 để xem chuỗi phát hiện và so sánh D0 / STATIC-ONLY / D1</p>
+            </div>
+            <div class="segmented" id="demo-sample-selector">
+              <button class="seg" data-demo-role="B1" type="button">B1 (IAT)</button>
+              <button class="seg" data-demo-role="B2" type="button">B2 (Named)</button>
+              <button class="seg active" data-demo-role="P1" type="button">P1 (DJB2)</button>
+              <button class="seg" data-demo-role="B5" type="button">B5 (D0 FP vs Static)</button>
+            </div>
+          </div>
+
+          <div class="demo-controls">
+            <button class="btn-secondary" id="demo-prev-btn" type="button">◀ Bước trước</button>
+            <button class="btn-secondary" id="demo-next-btn" type="button">Bước tiếp theo ▶</button>
+            <button class="btn-primary" id="demo-play-btn" type="button">▶ Chạy Replay</button>
+            <button class="btn-secondary" id="demo-all-btn" type="button">Hiện tất cả 4 bước</button>
+            <span class="muted" id="demo-step-indicator">Bước 4 / 4</span>
+          </div>
+
+          <div class="pipeline-grid" id="demo-pipeline"></div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Cơ chế mẫu (Mechanism / Attack Chain)</h2>
+                <p class="muted">Các bước chương trình thực hiện để gọi API ghi marker</p>
+              </div>
+            </div>
+            <div class="chain-list" id="demo-mech-chain"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Chuỗi phát hiện (Detector Chain)</h2>
+                <p class="muted">Mắt xích detector quan sát được từ Ghidra/Capstone và TV3</p>
+              </div>
+            </div>
+            <div class="chain-list" id="demo-det-chain"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 12px;">
+          <div class="card-header">
+            <div>
+              <h2>So sánh kết luận: D0 vs STATIC-ONLY vs D1</h2>
+              <p class="muted">Phân biệt rõ nhánh tĩnh và D1 (giữ nguyên <code>analysis_failed</code> khi thiếu phép đo API-resolution)</p>
+            </div>
+          </div>
+          <div class="verdict-grid" id="demo-verdicts"></div>
+          <div class="insight insight-info" style="margin-top: 10px;">
+            <div class="insight-title">Giải thích kết luận</div>
+            <p id="demo-why"></p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Minh chứng Ghidra &amp; Phân tích tĩnh</h2>
+                <p class="muted">Thông số và địa chỉ RVA trích từ dữ liệu TV2</p>
+              </div>
+            </div>
+            <div id="demo-ghidra"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Minh chứng Runtime &amp; Ảnh liên quan</h2>
+                <p class="muted">3 lượt TV3 bộ chung, tham chiếu x64dbg và ảnh chụp</p>
+              </div>
+            </div>
+            <div id="demo-runtime"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SAMPLES & LOOKUP -->
       <section class="tab-panel" id="tab-samples">
         <div class="card">
           <div class="toolbar">

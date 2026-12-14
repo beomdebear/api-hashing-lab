@@ -57,6 +57,16 @@ class DashboardServerTests(unittest.TestCase):
             urllib.request.urlopen(f"http://127.0.0.1:{self.port}/evidence/../../README.md")
         self.assertIn(ctx.exception.code, (403, 404))
 
+    def test_detector_demo_replay_scenarios_b1_b2_p1_b5(self) -> None:
+        payload = build_dashboard_payload()
+        demo = payload["detector_demo"]
+        self.assertEqual(demo["mode"], "replay")
+        self.assertEqual(demo["available_roles"], ["B1", "B2", "P1", "B5"])
+        self.assertEqual(demo["scenarios"]["B5"]["verdicts"]["d0"]["outcome"], "FP")
+        self.assertEqual(demo["scenarios"]["B5"]["verdicts"]["static_only"]["outcome"], "TN")
+        self.assertEqual(demo["scenarios"]["P1"]["verdicts"]["d1"]["status"], "analysis_failed")
+        self.assertEqual(len(demo["scenarios"]["P1"]["pipeline_steps"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

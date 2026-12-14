@@ -4,6 +4,9 @@
     activeSplit: "test",
     sampleSplitFilter: "all",
     selectedSampleId: null,
+    demoRole: "P1",
+    demoStep: 4,
+    demoTimer: null,
   };
 
   function switchTab(tabName) {
@@ -154,6 +157,151 @@
     });
     svg += "</svg>";
     document.getElementById("metrics-chart").innerHTML = svg;
+  }
+
+  function statusBadge(st) {
+    const map = {
+      matched: ["Khớp", "pill-ok"],
+      partial: ["Một phần", "pill-warn"],
+      absent: ["Không có", "pill-muted"],
+      missing_telemetry: ["Thiếu telemetry", "pill-warn"],
+    };
+    const [label, cls] = map[st] || [st, "pill-muted"];
+    return `<span class="pill ${cls}">${esc(label)}</span>`;
+  }
+
+  function renderDemo() {
+    if (!state.data || !state.data.detector_demo) return;
+    const demo = state.data.detector_demo;
+    const sc = demo.scenarios[state.demoRole] || demo.scenarios.P1;
+    if (!sc) return;
+
+    document.getElementById("demo-replay-badge").textContent = "REPLAY · " + demo.mode_notice;
+    document.getElementById("demo-subtitle").textContent = `${sc.title} — ${sc.subtitle}`;
+    document.getElementById("demo-step-indicator").textContent = `Bước ${state.demoStep} / ${sc.pipeline_steps.length}`;
+
+    document.querySelectorAll("#demo-sample-selector .seg").forEach((b) => {
+      b.classList.toggle("active", b.dataset.demoRole === sc.role);
+    });
+
+    document.getElementById("demo-pipeline").innerHTML = sc.pipeline_steps
+      .map((st) => {
+        const cls = st.step < state.demoStep ? "reached" : st.step === state.demoStep ? "current" : "";
+        return `
+        <div class="pipe-step ${cls}" data-step="${st.step}">
+          <div class="pipe-num">Bước ${st.step}</div>
+          <div class="pipe-title">${esc(st.name)}</div>
+          <div class="pipe-badge"><code>${esc(st.badge)}</code></div>
+          <p class="pipe-detail">${esc(st.detail)}</p>
+        </div>`;
+      })
+      .join("");
+
+    document.querySelectorAll("#demo-pipeline .pipe-step").forEach((el) => {
+      el.addEventListener("click", () => {
+        stopDemoReplay();
+        state.demoStep = Number(el.dataset.step);
+        renderDemo();
+      });
+    });
+
+    document.getElementById("demo-mech-chain").innerHTML = sc.mechanism_chain
+      .map(
+        (m) => `
+      <div class="chain-step">
+        <div class="chain-step-head"><span>${esc(m.step)}</span></div>
+        <p>${esc(m.detail)}</p>
+      </div>`
+      )
+      .join("");
+
+    document.getElementById("demo-det-chain").innerHTML = sc.detector_chain
+      .map(
+        (d) => `
+      <div class="chain-step">
+        <div class="chain-step-head"><span>${esc(d.step)}</span>${statusBadge(d.status)}</div>
+        <p>${esc(d.detail)}</p>
+      </div>`
+      )
+      .join("");
+
+    const v = sc.verdicts;
+    const vCards = [
+      { title: "D0 (Baseline rời)", data: v.d0, pillCls: v.d0.outcome === "FP" ? "pill-err" : "pill-ok" },
+      { title: "STATIC-ONLY (Chuỗi 6 bước)", data: v.static_only, pillCls: "pill-ok" },
+      { title: "D1 (Static + Dynamic)", data: v.d1, pillCls: "pill-warn" },
+    ];
+    document.getElementById("demo-verdicts").innerHTML = vCards
+      .map(
+        (c) => `
+      <div class="verdict-card">
+        <h3><span>${esc(c.title)}</span><span class="pill ${c.pillCls}">${esc(c.data.outcome)}</span></h3>
+        <div><code>${esc(c.data.status)}</code></div>
+        <p>${esc(c.data.reason)}</p>
+        ${c.data.evidence ? `<p style="margin-top:5px"><code>${esc(c.data.evidence)}</code></p>` : ""}
+      </div>`
+      )
+      .join("");
+
+    document.getElementById("demo-why").textContent = sc.why_conclusion;
+
+    const g = sc.ghidra_evidence;
+    document.getElementById("demo-ghidra").innerHTML = `
+      <div class="kv-grid">
+        <div class="kv-key">Công cụ</div><div class="kv-val">${esc(g.tool)} (${esc(g.function_count ?? "N/A")} hàm)</div>
+        <div class="kv-key">Imports / Indirect</div><div class="kv-val">${esc(g.imports_count)} imports · ${esc(g.indirect_calls_count)} indirect calls</div>
+        <div class="kv-key">Bằng chứng D0</div><div class="kv-val"><code>${esc(g.d0_evidence || "Không kích hoạt")}</code></div>
+        <div class="kv-key">Bằng chứng Static</div><div class="kv-val"><code>${esc(g.static_only_evidence || "Không kích hoạt chuỗi SR-C1..C5")}</code></div>
+      </div>
+    `;
+
+    const rt = sc.runtime_evidence;
+    const tv3Html = rt.tv3_runs.length
+      ? `<table class="data-table"><thead><tr><th>Batch</th><th>Run ID</th><th>PID</th><th>Collector</th><th>API Res</th></tr></thead><tbody>${rt.tv3_runs
+          .map(
+            (r) =>
+              `<tr><td><code>${esc(r.batch_id)}</code></td><td><code>${esc(r.run_id)}</code></td><td>${esc(r.pid)}</td><td><span class="pill pill-ok">${esc(r.collector_status)}</span></td><td><span class="pill pill-warn">${esc(r.api_resolution_status)}</span></td></tr>`
+          )
+          .join("")}</tbody></table>`
+      : '<p class="muted">Không có lượt TV3.</p>';
+
+    const imgsHtml = sc.related_images.length
+      ? `<div class="gallery-grid" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${sc.related_images
+          .slice(0, 4)
+          .map(
+            (im) =>
+              `<div class="gallery-card" data-url="${esc(im.url)}" data-cap="${esc(im.path)}"><img src="${esc(im.url)}" alt="${esc(im.name)}" style="height:72px" /><div class="gallery-meta"><div class="g-name">${esc(im.name)}</div></div></div>`
+          )
+          .join("")}</div>`
+      : "";
+
+    document.getElementById("demo-runtime").innerHTML = tv3Html + imgsHtml;
+    document.querySelectorAll("#demo-runtime .gallery-card").forEach((el) => {
+      el.addEventListener("click", () => openLightbox(el.dataset.url, el.dataset.cap));
+    });
+  }
+
+  function stopDemoReplay() {
+    if (state.demoTimer) {
+      clearInterval(state.demoTimer);
+      state.demoTimer = null;
+      document.getElementById("demo-play-btn").textContent = "▶ Chạy Replay";
+    }
+  }
+
+  function startDemoReplay() {
+    stopDemoReplay();
+    state.demoStep = 1;
+    renderDemo();
+    document.getElementById("demo-play-btn").textContent = "⏸ Đang chạy...";
+    state.demoTimer = setInterval(() => {
+      if (state.demoStep < 4) {
+        state.demoStep += 1;
+        renderDemo();
+      } else {
+        stopDemoReplay();
+      }
+    }, 1100);
   }
 
   function renderSamplesTable() {
@@ -384,6 +532,7 @@
 
       renderKpis(data);
       renderMetrics(data, state.activeSplit);
+      renderDemo();
       if (!state.selectedSampleId && data.samples.length) {
         const p1 = data.samples.find((s) => s.role === "P1") || data.samples[0];
         state.selectedSampleId = p1.sample_id;
@@ -408,6 +557,38 @@
   // Wire events
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("#demo-sample-selector .seg").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopDemoReplay();
+      state.demoRole = btn.dataset.demoRole;
+      state.demoStep = 4;
+      renderDemo();
+    });
+  });
+
+  document.getElementById("demo-prev-btn").addEventListener("click", () => {
+    stopDemoReplay();
+    state.demoStep = Math.max(1, state.demoStep - 1);
+    renderDemo();
+  });
+
+  document.getElementById("demo-next-btn").addEventListener("click", () => {
+    stopDemoReplay();
+    state.demoStep = Math.min(4, state.demoStep + 1);
+    renderDemo();
+  });
+
+  document.getElementById("demo-all-btn").addEventListener("click", () => {
+    stopDemoReplay();
+    state.demoStep = 4;
+    renderDemo();
+  });
+
+  document.getElementById("demo-play-btn").addEventListener("click", () => {
+    if (state.demoTimer) stopDemoReplay();
+    else startDemoReplay();
   });
 
   document.querySelectorAll("[data-jump-role]").forEach((btn) => {
