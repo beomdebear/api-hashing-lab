@@ -93,6 +93,7 @@
         "status": {
           "enum": [
             "same_run_d1_ready",
+            "same_run_conflict",
             "same_run_incomplete",
             "same_binary_only",
             "sha256_mismatch_rejected",

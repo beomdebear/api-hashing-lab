@@ -36,6 +36,16 @@ REQUIRED_STATIC_CHAIN_FEATURES = (
 
 VALID_MEASURED_API_RESOLUTION = frozenset({"observed", "not_observed"})
 VALID_MEASURED_INDIRECT_CALL = frozenset({"true", "false", "observed", "not_observed"})
+INVALID_PLACEHOLDER_TOKENS = frozenset({"", "missing", "unknown", "none", "null", "n/a", "na", "tbd"})
+
+
+def normalize_optional_token(value: str | None) -> str | None:
+    text = (value or "").strip()
+    return None if text.lower() in INVALID_PLACEHOLDER_TOKENS else text
+
+
+def normalize_indirect_semantic(value: str) -> str:
+    return "observed" if value in {"true", "observed"} else "not_observed"
 
 
 def normalize_sha(value: str | None) -> str:
@@ -200,6 +210,7 @@ def inspect_trace_csv(
     expected_sha: str,
     expected_run_id: str,
     expected_pid: int | None,
+    expected_batch_id: str | None,
     csv_path: Path,
     source_kind: str,
     source_ref: str | None,
@@ -212,14 +223,18 @@ def inspect_trace_csv(
 
     with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        has_vm_sha_col = "binary_sha256_vm" in (reader.fieldnames or [])
+        fieldnames = set(reader.fieldnames or [])
+        has_vm_sha_col = "binary_sha256_vm" in fieldnames
+        require_vm_sha = has_vm_sha_col or source_kind == "debugger_reference"
 
         for row in reader:
             row_sample = (row.get("sample_id") or "").strip()
             if row_sample != role:
                 continue
 
-            row_run_id = (row.get("run_id") or "").strip() or "missing"
+            row_run_id_raw = (row.get("run_id") or "").strip()
+            row_run_id = row_run_id_raw or "missing"
+            row_batch_id = normalize_optional_token(row.get("batch_id"))
             row_pid = parse_valid_pid(row.get("pid") or row.get("debug_pid"))
             manifest_sha_col = normalize_sha(row.get("sha256"))
             vm_sha = normalize_sha(row.get("binary_sha256_vm")) if has_vm_sha_col else ""
@@ -234,7 +249,7 @@ def inspect_trace_csv(
             record: dict[str, Any] = {
                 "source_kind": source_kind,
                 "telemetry_source": (row.get("telemetry_source") or source_kind).strip(),
-                "batch_id": (row.get("batch_id") or "").strip() or None,
+                "batch_id": row_batch_id,
                 "run_id": row_run_id,
                 "pid": row_pid,
                 "build_id": (row.get("build_id") or "missing").strip(),
@@ -250,15 +265,17 @@ def inspect_trace_csv(
                 "evidence_path": (row.get("trace_path") or row.get("evidence_path") or "").strip() or None,
             }
 
-            # Quy tắc xác minh hash chặt chẽ (Điểm 2 của review TV3):
-            # Nếu CSV có cột binary_sha256_vm thì bắt buộc binary_sha256_vm phải là SHA-256 hợp lệ và khớp expected_sha.
-            if has_vm_sha_col:
+            # Bắt buộc binary_sha256_vm đối với debugger_reference hoặc khi cột có mặt; kiểm tra nhất quán với sha256
+            if require_vm_sha:
                 vm_verified = is_valid_sha256(vm_sha) and vm_sha == expected_sha
-                record["vm_binary_sha256_verified"] = vm_verified
-                record["hash_verification_level"] = "vm_sha256_verified" if vm_verified else "vm_sha256_unverified"
-                if not vm_verified:
+                sha_consistent = (not manifest_sha_col) or (manifest_sha_col == vm_sha)
+                record["vm_binary_sha256_verified"] = vm_verified and sha_consistent
+                record["hash_verification_level"] = (
+                    "vm_sha256_verified" if (vm_verified and sha_consistent) else "vm_sha256_unverified"
+                )
+                if not vm_verified or not sha_consistent:
                     record["rejection_reason"] = (
-                        f"binary_sha256_vm chưa được xác minh hoặc lệch manifest (expected={expected_sha}, vm={vm_sha or 'empty'})"
+                        f"binary_sha256_vm thiếu, chưa xác minh hoặc mâu thuẫn với sha256 (expected={expected_sha}, vm={vm_sha or 'missing'}, sha256={manifest_sha_col or 'none'})"
                     )
                     mismatched.append(record)
                     continue
@@ -277,8 +294,9 @@ def inspect_trace_csv(
 
             record["d1_runtime_ready"] = is_record_d1_runtime_ready(record)
 
-            # Phân biệt same_run_evidence vs same_binary_evidence (Điểm 1 của review TV3)
-            run_id_matches = row_run_id not in {"", "missing"} and row_run_id == expected_run_id
+            # Phân biệt same_run_evidence vs same_binary_evidence: chặn placeholder run_id và kiểm tra batch_id
+            run_id_valid = row_run_id.lower() not in INVALID_PLACEHOLDER_TOKENS
+            run_id_matches = run_id_valid and row_run_id == expected_run_id
             pid_matches = (
                 expected_pid is not None
                 and expected_pid >= 1
@@ -286,14 +304,20 @@ def inspect_trace_csv(
                 and row_pid >= 1
                 and row_pid == expected_pid
             )
-            if run_id_matches and pid_matches:
+            batch_matches = (
+                expected_batch_id is None
+                or row_batch_id is None
+                or row_batch_id == expected_batch_id
+            )
+            if run_id_matches and pid_matches and batch_matches:
                 record["link_scope"] = "same_run_evidence"
                 same_run.append(record)
             else:
                 record["link_scope"] = "same_binary_evidence"
                 record["same_run_mismatch_reason"] = (
-                    f"Cùng SHA-256 nhưng khác lượt chạy (expected run_id={expected_run_id}, pid={expected_pid}; "
-                    f"observed run_id={row_run_id}, pid={row_pid})"
+                    f"Cùng SHA-256 nhưng khác lượt/batch hoặc run_id không hợp lệ "
+                    f"(expected run_id={expected_run_id}, pid={expected_pid}, batch={expected_batch_id}; "
+                    f"observed run_id={row_run_id}, pid={row_pid}, batch={row_batch_id})"
                 )
                 same_binary.append(record)
 
@@ -316,8 +340,8 @@ def build_profile(
     run_meta = load_json_file(run_metadata_path)
 
     run_id = str(run_meta.get("run_id") or "").strip()
-    if not run_id:
-        raise ValueError("run_metadata thiếu trường run_id.")
+    if run_id.lower() in INVALID_PLACEHOLDER_TOKENS:
+        raise ValueError(f"run_metadata có run_id không hợp lệ hoặc placeholder ('{run_id}').")
 
     run_sha = normalize_sha(run_meta.get("sha256"))
     if run_sha not in manifest_by_sha:
@@ -328,6 +352,7 @@ def build_profile(
     manifest_row = manifest_by_sha[run_sha]
     role = manifest_row["role"].strip()
     run_pid = parse_valid_pid(run_meta.get("pid"))
+    run_batch_id = normalize_optional_token(run_meta.get("batch_id"))
 
     if "correctness_pass" in run_meta:
         exec_status = "exited" if not run_meta.get("timeout") else "timed_out"
@@ -342,22 +367,35 @@ def build_profile(
     mismatched_records: list[dict[str, Any]] = []
 
     for path, ref in trace_csv_paths or []:
-        sr, sb, mm = inspect_trace_csv(role, run_sha, run_id, run_pid, path, "procmon_batch", ref)
+        sr, sb, mm = inspect_trace_csv(role, run_sha, run_id, run_pid, run_batch_id, path, "procmon_batch", ref)
         same_run_records.extend(sr)
         same_binary_records.extend(sb)
         mismatched_records.extend(mm)
 
     for path, ref in debug_csv_paths or []:
-        sr, sb, mm = inspect_trace_csv(role, run_sha, run_id, run_pid, path, "debugger_reference", ref)
+        sr, sb, mm = inspect_trace_csv(role, run_sha, run_id, run_pid, run_batch_id, path, "debugger_reference", ref)
         same_run_records.extend(sr)
         same_binary_records.extend(sb)
         mismatched_records.extend(mm)
 
     same_run_linked = len(same_run_records) > 0
     same_binary_linked = same_run_linked or len(same_binary_records) > 0
-    d1_runtime_ready = any(r.get("d1_runtime_ready") for r in same_run_records)
 
-    if d1_runtime_ready:
+    # Phát hiện xung đột batch_id hoặc mâu thuẫn trạng thái giữa các bản ghi cùng phiên
+    same_run_batches = sorted({r["batch_id"] for r in same_run_records if r.get("batch_id")})
+    batch_conflict = len(same_run_batches) > 1
+
+    ready_records = [r for r in same_run_records if r.get("d1_runtime_ready")]
+    ready_api_vals = sorted({r["api_resolution_status"] for r in ready_records})
+    ready_ind_vals = sorted({normalize_indirect_semantic(r["indirect_call_status"]) for r in ready_records})
+    measurement_conflict = len(ready_api_vals) > 1 or len(ready_ind_vals) > 1
+    has_same_run_conflict = batch_conflict or measurement_conflict
+
+    d1_runtime_ready = len(ready_records) > 0 and not has_same_run_conflict
+
+    if has_same_run_conflict:
+        trace_status = "same_run_conflict"
+    elif d1_runtime_ready:
         trace_status = "same_run_d1_ready"
     elif same_run_linked:
         trace_status = "same_run_incomplete"
@@ -377,6 +415,12 @@ def build_profile(
         blocking_gaps.append(
             f"Bằng chứng tĩnh chưa đạt chất lượng ({static_block['status']}, missing={static_block['missing_required_features']})."
         )
+    if batch_conflict:
+        blocking_gaps.append(f"Xung đột batch_id giữa các bản ghi cùng run_id: {same_run_batches}.")
+    if measurement_conflict:
+        blocking_gaps.append(
+            f"Xung đột trạng thái đo giữa các bản ghi cùng run_id (api_resolution={ready_api_vals}, indirect_call={ready_ind_vals})."
+        )
     if not same_run_linked:
         if same_binary_linked:
             blocking_gaps.append(
@@ -385,7 +429,7 @@ def build_profile(
             )
         else:
             blocking_gaps.append(f"Chưa có runtime trace TV3 khớp SHA-256 {run_sha} ({trace_status}).")
-    if not d1_runtime_ready:
+    if not d1_runtime_ready and not has_same_run_conflict:
         blocking_gaps.append(
             "Thiếu bằng chứng runtime mức D1 (yêu cầu collector_status=success và đã đo api_resolution_status + indirect_call_status)."
         )

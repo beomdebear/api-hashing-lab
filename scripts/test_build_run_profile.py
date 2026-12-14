@@ -313,6 +313,72 @@ class BuildRunProfileTests(unittest.TestCase):
             self.assertEqual(profile["runtime_trace"]["status"], "same_binary_only")
             self.assertFalse(profile["integrity_summary"]["profile_complete"])
 
+    def test_negative_debugger_csv_missing_vm_sha_column_rejected(self) -> None:
+        """PR #15 #1: --debug-csv thiếu cột binary_sha256_vm không được đạt same_run_d1_ready."""
+        debug_no_vm_col = self.root / "debug-no-vm-col.csv"
+        debug_no_vm_col.write_text(
+            "batch_id,run_id,sample_id,sha256,debug_pid,collector_status,resolution_status,indirect_call_status,evidence_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,observed,true,dbg.png\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            debug_csv_paths=[(debug_no_vm_col, "debug-no-vm-col.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "sha256_mismatch_rejected")
+        self.assertFalse(profile["runtime_trace"]["d1_runtime_ready"])
+        self.assertFalse(profile["integrity_summary"]["d1_evidence_complete"])
+
+    def test_negative_placeholder_run_id_and_different_batch_rejected(self) -> None:
+        """PR #15 #2: run_id=unknown phải bị chặn; cùng run_id & PID nhưng khác batch phải báo conflict."""
+        bad_run_meta = self.root / "meta-unknown.json"
+        bad_run_meta.write_text(
+            json.dumps({"run_id": "unknown", "sample_id": "P1", "sha256": P1_SHA, "pid": 4242}),
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            build_profile(manifest_path=self.manifest, run_metadata_path=bad_run_meta)
+
+        trace_diff_batch = self.root / "trace-diff-batch.csv"
+        trace_diff_batch.write_text(
+            "batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,p1-a.trace\n"
+            f"batch-04,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,p1-b.trace\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_diff_batch, "trace-diff-batch.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "same_run_conflict")
+        self.assertFalse(profile["integrity_summary"]["d1_evidence_complete"])
+
+    def test_negative_conflicting_same_run_records_block_completion(self) -> None:
+        """PR #15 #3: Hai bản ghi cùng phiên mâu thuẫn observed,true vs not_observed,false -> d1_evidence_complete=False."""
+        trace_conflict = self.root / "trace-conflict.csv"
+        trace_conflict.write_text(
+            "batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,a.trace\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,not_observed,false,b.trace\n",
+            encoding="utf-8",
+        )
+        profile = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=self.run_meta,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_conflict, "trace-conflict.csv")],
+        )
+        self.assertEqual(profile["runtime_trace"]["status"], "same_run_conflict")
+        self.assertFalse(profile["runtime_trace"]["d1_runtime_ready"])
+        self.assertFalse(profile["integrity_summary"]["d1_evidence_complete"])
+
 
 if __name__ == "__main__":
     unittest.main()
