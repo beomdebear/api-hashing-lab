@@ -35,16 +35,19 @@ Khi bắt đầu phiên mới, tính lại SHA-256 của PDF. Nếu khác giá t
 - Lưu báo cáo `tv2/ban-giao/DD-MM-YYYY_HH-mm.md` theo UTC+7, cập nhật `tv2/ban-giao/START-HERE.md` sau cùng.
 - Điều chỉnh ngày 2026-11-18: tài liệu TV2 đặt ở `tv2/`, ngang hàng với `docs/`, mỗi task một thư mục. Chỉ thị này thay cấu trúc `docs/tv2/` được gợi ý trong prompt. Báo cáo bàn giao đặt ở `tv2/ban-giao/`, thay vị trí `ban-giao/` ở gốc trong prompt. Minh chứng vẫn ở `evidence/G*/TV2/`.
 
-## 4. Lựa chọn triển khai của TV2 (chưa được nhóm duyệt)
+## 4. Lựa chọn triển khai của TV2
+
+Ngày 2026-12-07 nhóm đồng ý bộ binary, mẫu đối chứng, nhãn, split, người tích hợp D1 và định nghĩa static-only dưới đây. TV1 trả lời trong nhóm; TV3, TV4 theo người dùng báo lại, chưa lưu tin gốc. Chi tiết ở `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`.
 
 | Mục | Quyết định | Căn cứ |
 |---|---|---|
-| Dataset build | Build mới `20261118-094956` trên máy phát triển | Không truy cập được binary lịch sử (`C:\Users\quyng\...`); build mới không mang SHA lịch sử |
+| Dataset build | Build mới `20261118-094956` trên máy phát triển | Không truy cập được binary lịch sử (`C:\Users\quyng\...`); build mới không mang SHA lịch sử. Nhóm chọn làm bộ binary chung ngày 2026-12-07 |
 | Công cụ | Ghidra 12.2 + Temurin JDK 25 bản portable trong `artifacts/tools/` | Ghidra 12.2 yêu cầu JDK 25+; máy chỉ có JDK 24 |
-| Mẫu đối chứng | `TV2C-B3..B6` trong `samples/tv2_controls/` | PDF yêu cầu vai trò B3–B6; TV4 chưa xác nhận |
+| Mẫu đối chứng | `TV2C-B3..B6` trong `samples/tv2_controls/` | PDF yêu cầu vai trò B3–B6; TV4 đồng ý ngày 2026-12-07 (người dùng báo lại) |
 | Định nghĩa D0 | `configs/tv2/d0.json`: GetProcAddress + vòng giống hash + lời gọi gián tiếp ngoài IAT | Dấu hiệu đơn giản, chọn trên B1/B2/P1 |
-| Định nghĩa static-only | `configs/tv2/static-only.json`: chuỗi quan hệ đã xác minh | Giả định của TV2; nhóm chưa định nghĩa static-only |
-| Nhãn và split | `configs/tv2/*-provisional.csv` | TV4 giữ nhãn và split chính thức |
+| Định nghĩa static-only | `configs/tv2/static-only.json`: chuỗi quan hệ đã xác minh | Nhóm đồng ý: chỉ dùng static features TV2 giao cho D1, không dùng trace hay memory; D0 là baseline riêng |
+| Nhãn và split | `configs/tv2/*-provisional.csv` | TV4 giữ bản chính thức; TV4 đồng ý bản hiện tại ngày 2026-12-07 (người dùng báo lại) |
+| D1 | TV2 giao static features qua `detectors/tv2/tv2d1adapter.py` | TV4 tích hợp; định dạng đầu vào chưa chốt |
 | Khóa rule | `configs/tv2/locks/` bằng checksum; commit `1befa67` chứa đúng các tệp của lock 1.0.1 | Commit do người dùng tạo, đã đối chiếu từng checksum trong `configs/tv2/locks/lock-commits.json` |
 | Ảnh GUI | Người dùng chạy `scripts/tv2-capture-gui.ps1` | Lệnh tự mở GUI bị kiểm soát quyền từ chối; thỏa thuận người dùng của Ghidra do người dùng tự quyết định |
 

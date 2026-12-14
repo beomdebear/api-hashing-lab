@@ -1,0 +1,41 @@
+{
+  "schema": "tv2-run/1",
+  "run_id": "R-20261211T135524Z-diagnostic-1.0.1-tv4split",
+  "split": "diagnostic",
+  "started_at": "2026-12-11T13:55:24+00:00",
+  "git_head": "edf703c13e62bc6397fe7c8156651ead107aef7a",
+  "lock": "configs/tv2/locks/rule-lock-1.0.1.json",
+  "extractor": {
+    "version": "1.0.1",
+    "config_sha256": "C4651F3D9BDF0B70AC55609445DE15ADD436DCC05BE408172EF2CADB545450CB",
+    "code_sha256": "F2FED07E22120CEB2686C64454B4A63ED7021B3671F10BCE69AFF8FB1A87E451"
+  },
+  "detectors": {
+    "d0": {
+      "version": "1.0.0",
+      "config_sha256": "4EF67359A60906F5950B9FC1D5E1547523D61190C8318E65F439BCD7BB4CC919"
+    },
+    "static-only": {
+      "version": "1.0.0",
+      "config_sha256": "18273F7223B50209969D3DB72F02A64D208CD24D045FD77128497E2C3E092E16"
+    }
+  },
+  "manifest": "configs/tv2/manifest-official-tv4.csv",
+  "manifest_sha256": "0944AA6899E85E2E86E0B0E742A14766E1A0517333664F0F5ADB08E09106B6A9",
+  "samples": [
+    {
+      "sample_id": "S-2916E4F9E8",
+      "sha256": "2916E4F9E886E86343E08E0E525CF2CA13D9D6E4705EC68C7C0921E9A81EAA0E",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 116.7
+    },
+    {
+      "sample_id": "S-F24E0C6E20",
+      "sha256": "F24E0C6E2066452C8C8CC3CA7A4E51103E27AF2BF435C87CCADBF021271E5DE8",
+      "integrity": "ok",
+      "analysis_status": "ok",
+      "analysis_ms": 131.9
+    }
+  ]
+}

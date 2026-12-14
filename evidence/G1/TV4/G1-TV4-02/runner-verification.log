@@ -1,0 +1,4 @@
+﻿[2026-12-11T07:11:48.8997744+00:00] Start TV4 Week 2 runner verification (PowerShell 5.1.26100.9818)
+[2026-12-11T07:11:49.1643742+00:00] Test 1 PASS: run_id=20261211T071148991Z-5eddc218482b4b4d8fd968e22dd107cf status=exited exit_code=0 marker_sha256=ADE2BF0A3B7FD40ACDAA9642AC4B44FB0BB55DB8BB7A07B68A4BA8EDB36FE112
+[2026-12-11T07:11:49.3162701+00:00] Test 2 PASS: preflight blocked run before B1 executed (error='SHA-256 của B2 không khớp evaluation/manifest.csv.')
+[2026-12-11T07:11:51.7035142+00:00] Test 3 PASS: run_id=20261211T071149332Z-83b018089beb4adeb4e0476e603e94dd status=timed_out pid=24344 duration_ms=2335 process_terminated=True
