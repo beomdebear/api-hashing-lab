@@ -1,0 +1,3 @@
+# Preserve original log bytes, including line endings, in historical copies.
+G1-TV1-02/historical/** -text whitespace=cr-at-eol
+G1-TV1-03/historical/** -text whitespace=cr-at-eol

@@ -1,5 +1,9 @@
 # Hướng dẫn hoàn thành TV1
 
+Đợt đánh giá hiện tại dùng bộ TV2 `20261118-094956` theo phương án A.
+Các lệnh build ở mục 1–6 là quy trình phát triển ban đầu. Để tiếp nhận bộ chung
+và kiểm tra correctness trên Windows VM cô lập, xem [hồ sơ bộ chung](TV1-COMMON-BINARY-CHECK.md) và mục 7. Tiến độ hiện tại nằm ở [tracker TV1](TV1-TASK-TRACKER.md).
+
 Bạn phụ trách mẫu PoC, tính đúng của cơ chế tìm API, biến thể và giải thích cách hoạt động.
 Không cần tự viết detector thay TV2/TV4. Hoàn thành TV1 nghĩa là có source, binary, log kiểm tra,
 minh chứng và phần báo cáo; không chỉ chạy được file exe.
@@ -84,7 +88,7 @@ run-metadata.json, marker và ảnh. Source chỉ cần đường dẫn + commit
 5. `tv1_resolve`: truyền tên tìm được cho GetProcAddress để lấy địa chỉ thật.
 6. `tv1_program.h`: kiểm tra đủ ba địa chỉ, rồi tạo file, ghi marker và đóng handle.
 
-GetProcAddress nhận TÊN, không nhận hash. Tên được lấy từ DLL khi chạy, không cần nhúng tên
+GetProcAddress nhận tên export hoặc ordinal. PoC truyền tên export tìm được từ DLL khi chạy, không cần nhúng tên
 mục tiêu dưới dạng chuỗi trong nhánh hashing. Tên vẫn có thể quan sát được lúc chạy.
 Windows xử lý forwarded exports qua GetProcAddress; địa chỉ trả về có thể thuộc KernelBase,
 không nhất thiết ở kernel32. Không tính RVA bằng cách luôn trừ base kernel32.
@@ -163,11 +167,13 @@ SHA-256; ảnh marker của P4/P5 và thư mục chạy mới không marker củ
 
 ## 7 Kiểm tra toàn bộ và bàn giao cuối tuần 7
 
+Đối chiếu ZIP, 13 SHA-256 và manifest theo [hồ sơ bộ chung](TV1-COMMON-BINARY-CHECK.md). Dùng nguyên gói đã chốt suốt đợt đánh giá. Trong Windows VM cô lập, đặt `$build` trỏ tới thư mục `tv1/` đã giải nén, có CSV manifest của build con và chín thư mục mẫu. Các mẫu probe và đối chứng ngoài phạm vi checker này.
+
 ```powershell
-.\scripts\tv1-build.ps1 -Sample All
-# Cập nhật $build theo BUILD DIRECTORY mới
 .\scripts\tv1-check.ps1 -BuildDir $build -Sample All -Repeat 3
 ```
+
+Lệnh này dùng khi cần một phiên kiểm tra mới. Hồ sơ chờ nghiệm thu hiện dùng batch `20261211-203259-830`. [Báo cáo correctness](../evidence/G2/TV1/G2-TV1-03/CORRECTNESS-REPORT.md)
 
 | Mẫu | Exit mong đợi | Marker |
 |---|---:|---|
@@ -175,16 +181,16 @@ SHA-256; ảnh marker của P4/P5 và thư mục chạy mới không marker củ
 | E1 | 10 | Không |
 | E2 | 20 | Không |
 
-Ba lần chạy mỗi binary để kiểm tra tính ổn định, không tính thành ba mẫu độc lập.
+Mỗi mẫu có ba lượt chạy riêng. Kiểm đủ 27 run ID, SHA-256 từng lượt, `timeout=False` và `correctness_pass=True`. Marker hợp lệ gồm `D08 LAB MARKER` và CRLF. Nếu batch dừng sớm, giữ log đã sinh, gồm `runner-error.txt` nếu có, và ghi mã lỗi để điều tra. Giữ bảo mật của máy ở trạng thái vận hành bình thường.
 `correctness_pass=True` của E1/E2 nghĩa là mẫu lỗi diễn ra đúng dự kiến, không phải tạo marker thành công.
 
 Kiểm tra bổ sung: chạy một mẫu thành công lần nữa trong CHÍNH thư mục run trước đó.
 Vì marker đã có, phải trả 30 và giữ file cũ. Chụp/log riêng, không sửa run-metadata của lần đầu.
 Đây là kiểm tra không ghi đè; không đưa lần chạy này vào bộ đánh giá chuẩn.
 
-Gửi TV2 source commit + binary/SHA-256 để phân tích; gửi TV3 cùng binary và cách chạy;
-gửi TV4 build-manifest.csv, cấu hình, bảng biến thể, kết quả correctness, audit và các lỗi đã biết.
-TV4 bổ sung nhãn/split trong manifest chung; TV1 không tự đổi nhãn khi detector cho kết quả khác.
+TV2 cung cấp gói chung và thông tin nguồn. TV1 kiểm tra correctness, TV2 dùng cùng SHA-256
+cho bằng chứng static, TV3 thu runtime trên cùng bộ và TV4 quản lý manifest, nhãn, split, D1
+và evaluator. Khi đã xác minh gói, TV1 gửi kết quả correctness theo SHA-256 cho TV2, TV3 và TV4.
 
 Minh chứng: `evidence/G2/TV1/G2-TV1-03/`. Chốt commit/tag cùng nhóm trước test tuần 8.
 Tập test phải được nhóm thống nhất trước khi chỉnh detector; không dùng toàn bộ biến thể để tuning.
@@ -194,8 +200,8 @@ Kiểm tra correctness riêng của TV1 không phải hoạt động tuning dete
 
 Phân biệt: lỗi mẫu không tạo marker đúng; collector không thu được dữ liệu; detector dự đoán sai.
 Với mỗi lỗi: ghi sample_id, SHA-256, run_id, hiện tượng, bước tái hiện, nguyên nhân và cách xử lý.
-Nếu sửa source làm đổi binary, tạo build/phiên bản mới và báo TV4 chạy lại phần đánh giá bị ảnh hưởng.
-Không trộn kết quả binary cũ và mới như cùng một mẫu không đổi.
+Nếu phát hiện lỗi mẫu trên bộ đã chốt, lưu bằng chứng theo SHA-256 và báo TV4. Mọi đợt đánh giá
+với bộ khác cần quyết định riêng của nhóm.
 
 Minh chứng: `evidence/G3/TV1/G3-TV1-01/`: bảng lỗi, log tái hiện, diff source và phiên bản liên quan.
 
@@ -214,7 +220,7 @@ Minh chứng: `evidence/G3/TV1/G3-TV1-02/`: bản thảo phần PoC, sơ đồ, 
 
 Đối chiếu checklist trong `docs/TV1-CHECKLIST.md`. Cùng TV2 review phần cơ chế;
 cùng TV3 kiểm tra đúng binary demo; cùng TV4 kiểm tra link source, build, log và minh chứng.
-Minh chứng: `evidence/G3/TV1/G3-TV1-03/`: checklist, log build cuối, SHA-256 và bản báo cáo.
+Minh chứng: `evidence/G3/TV1/G3-TV1-03/` gồm checklist, log build do TV2 cung cấp, SHA-256 và bản báo cáo.
 
 Commit source/config/docs/evidence đã kiểm tra; không commit artifacts nếu repo đã ignore thư mục đó.
 Lưu gói binary/trace riêng theo quy định nhóm và ghi vị trí + checksum, không bỏ các file gốc.
@@ -245,6 +251,9 @@ Script không chạy: kiểm tra policy theo bước 1, không tắt bảo mật
 Resolver chỉ đọc module kernel32 x64 đã được Windows nạp; không phải parser tổng quát cho file PE
 không tin cậy. Không duyệt PEB, không chèn mã vào tiến trình khác, không cấp phát mã thực thi.
 Lỗi phân tích/collector và imports từ CRT phải được ghi nhận trong báo cáo.
+Với E1 của build chung, log TV2 ghi sáu cảnh báo C4702. TV2 báo rằng binary vẫn có mã
+không tới được trên luồng thực thi E1, nên phép quét tuyến tính có thể thấy lời gọi gián tiếp
+trong vùng đó. Đối chiếu bằng chứng tĩnh với runtime trên cùng SHA-256 khi so sánh công cụ.
 
 - Microsoft, GetProcAddress: https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress
 - Microsoft, PE format: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format

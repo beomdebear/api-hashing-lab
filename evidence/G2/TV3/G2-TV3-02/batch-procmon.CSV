@@ -1,0 +1,832 @@
+﻿"Time of Day","Process Name","PID","Operation","Path","Result","Detail"
+"5:00:15.4432580 AM","B1.exe","7052","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\B1\B1.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:15.4432647 AM","B1.exe","7052","Thread Create","","SUCCESS","Thread ID: 9224"
+"5:00:15.4546249 AM","B1.exe","7052","Load Image","C:\APIHashingLab\G2-TV2-02\B1\B1.exe","SUCCESS","Image Base: 0x7ff6741f0000, Image Size: 0x6000"
+"5:00:15.4548469 AM","B1.exe","7052","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:15.4550553 AM","B1.exe","7052","CreateFile","C:\Windows\Prefetch\B1.EXE-95AB1142.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.4551389 AM","B1.exe","7052","QueryEAFile","C:\Windows\Prefetch\B1.EXE-95AB1142.pf","SUCCESS",""
+"5:00:15.4565287 AM","B1.exe","7052","QueryStandardInformationFile","C:\Windows\Prefetch\B1.EXE-95AB1142.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,597, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:15.4565610 AM","B1.exe","7052","ReadFile","C:\Windows\Prefetch\B1.EXE-95AB1142.pf","SUCCESS","Offset: 0, Length: 2,597, Priority: Normal"
+"5:00:15.4567814 AM","B1.exe","7052","CloseFile","C:\Windows\Prefetch\B1.EXE-95AB1142.pf","SUCCESS",""
+"5:00:15.4813012 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:15.4813331 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:15.4813630 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:15.4813859 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:15.4814020 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:15.4815809 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.4815950 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.4816117 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:15.4816279 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.4816432 AM","B1.exe","7052","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:15.4816561 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:15.4816869 AM","B1.exe","7052","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:15.4817122 AM","B1.exe","7052","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\B1.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:15.4821955 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:15.4822224 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:15.4827086 AM","B1.exe","7052","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.4831256 AM","B1.exe","7052","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:15.4834611 AM","B1.exe","7052","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:15.4987665 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:15.4987999 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:15.4995361 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:15.4995620 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:15.4995861 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:15.4996003 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:15.4996187 AM","B1.exe","7052","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:15.4996544 AM","B1.exe","7052","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:15.4996782 AM","B1.exe","7052","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:15.4997024 AM","B1.exe","7052","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:15.4997380 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:15.4997516 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:15.4997672 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:15.4998197 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:15.5000356 AM","B1.exe","7052","Thread Create","","SUCCESS","Thread ID: 7220"
+"5:00:15.5003472 AM","B1.exe","7052","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:15.5005028 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.5005267 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.5005526 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:15.5007485 AM","B1.exe","7052","QueryOpen","C:\APIHashingLab\G2-TV2-02\B1\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:15.5008274 AM","B1.exe","7052","CreateFile","C:\APIHashingLab\G2-TV2-02\B1\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:15.5009449 AM","B1.exe","7052","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:15.5011729 AM","B1.exe","7052","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.5012112 AM","B1.exe","7052","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 4:58:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:15.5012249 AM","B1.exe","7052","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:15.5013550 AM","B1.exe","7052","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.5014063 AM","B1.exe","7052","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:15.5016104 AM","B1.exe","7052","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:15.5018446 AM","B1.exe","7052","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:15.5019505 AM","B1.exe","7052","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:15.5026699 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:15.5026977 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:15.5027269 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:15.5027472 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:15.5031161 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.5031395 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.5031636 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:15.5031789 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:15.5031907 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:15.5032016 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:15.5032124 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:15.5032279 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.5036849 AM","B1.exe","7052","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\B1\B1.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\B1\B1.exe"
+"5:00:15.5038988 AM","B1.exe","7052","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:15.5044756 AM","B1.exe","7052","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:15.5046918 AM","B1.exe","7052","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325\marker.txt","SUCCESS",""
+"5:00:15.5052657 AM","B1.exe","7052","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:15.5053825 AM","B1.exe","7052","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.5054167 AM","B1.exe","7052","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 4:59:04 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:15.5054304 AM","B1.exe","7052","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:15.5055472 AM","B1.exe","7052","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.5055903 AM","B1.exe","7052","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:15.5056204 AM","B1.exe","7052","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:15.5058707 AM","B1.exe","7052","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:15.5062279 AM","B1.exe","7052","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:15.5067176 AM","B1.exe","7052","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:15.5075581 AM","B1.exe","7052","Thread Exit","","SUCCESS","Thread ID: 9224, User Time: 0.0000000, Kernel Time: 0.0156250"
+"5:00:15.5113370 AM","B1.exe","7052","Thread Exit","","SUCCESS","Thread ID: 7220, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:15.5168870 AM","B1.exe","7052","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0000000 seconds, Kernel Time: 0.0156250 seconds, Private Bytes: 630,784, Peak Private Bytes: 630,784, Working Set: 4,481,024, Peak Working Set: 4,481,024"
+"5:00:15.5219131 AM","B1.exe","7052","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:15.5219490 AM","B1.exe","7052","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\B1\B1.exe","NAME NOT FOUND","Length: 40"
+"5:00:15.5219779 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:15.5220965 AM","B1.exe","7052","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:15.5221715 AM","B1.exe","7052","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B1_20261206-050015-325","SUCCESS",""
+"5:00:15.5248594 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.5248761 AM","B1.exe","7052","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:15.6310762 AM","B2.exe","9732","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\B2\B2.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:15.6310827 AM","B2.exe","9732","Thread Create","","SUCCESS","Thread ID: 4856"
+"5:00:15.6430021 AM","B2.exe","9732","Load Image","C:\APIHashingLab\G2-TV2-02\B2\B2.exe","SUCCESS","Image Base: 0x7ff6bba60000, Image Size: 0x6000"
+"5:00:15.6439754 AM","B2.exe","9732","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:15.6443386 AM","B2.exe","9732","CreateFile","C:\Windows\Prefetch\B2.EXE-7FA59E34.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.6444731 AM","B2.exe","9732","QueryEAFile","C:\Windows\Prefetch\B2.EXE-7FA59E34.pf","SUCCESS",""
+"5:00:15.6520930 AM","B2.exe","9732","QueryStandardInformationFile","C:\Windows\Prefetch\B2.EXE-7FA59E34.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,404, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:15.6521367 AM","B2.exe","9732","ReadFile","C:\Windows\Prefetch\B2.EXE-7FA59E34.pf","SUCCESS","Offset: 0, Length: 2,404, Priority: Normal"
+"5:00:15.6523417 AM","B2.exe","9732","CloseFile","C:\Windows\Prefetch\B2.EXE-7FA59E34.pf","SUCCESS",""
+"5:00:15.8937985 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:15.8938338 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:15.8938620 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:15.8938816 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:15.8938955 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:15.8940812 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.8940954 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.8941118 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:15.8941276 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.8941439 AM","B2.exe","9732","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:15.8941567 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:15.8941889 AM","B2.exe","9732","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:15.8942161 AM","B2.exe","9732","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\B2.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:15.8948588 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:15.8948803 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:15.8954431 AM","B2.exe","9732","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.8957821 AM","B2.exe","9732","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:15.8967009 AM","B2.exe","9732","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:15.9021486 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:15.9021839 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:15.9026683 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:15.9027120 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:15.9027514 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:15.9027707 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:15.9027985 AM","B2.exe","9732","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:15.9028442 AM","B2.exe","9732","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:15.9028729 AM","B2.exe","9732","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:15.9029027 AM","B2.exe","9732","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:15.9029512 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:15.9029647 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:15.9029801 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:15.9030925 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:15.9034102 AM","B2.exe","9732","Thread Create","","SUCCESS","Thread ID: 8752"
+"5:00:15.9039597 AM","B2.exe","9732","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:15.9042859 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.9043189 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.9043507 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:15.9046126 AM","B2.exe","9732","QueryOpen","C:\APIHashingLab\G2-TV2-02\B2\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:15.9047261 AM","B2.exe","9732","CreateFile","C:\APIHashingLab\G2-TV2-02\B2\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:15.9049189 AM","B2.exe","9732","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:15.9050371 AM","B2.exe","9732","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.9050784 AM","B2.exe","9732","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:15 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:15.9050972 AM","B2.exe","9732","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:15.9052826 AM","B2.exe","9732","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.9053544 AM","B2.exe","9732","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:15.9054034 AM","B2.exe","9732","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:15.9057132 AM","B2.exe","9732","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:15.9058935 AM","B2.exe","9732","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:15.9069455 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:15.9069878 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:15.9070220 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:15.9070500 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:15.9074824 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:15.9075105 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:15.9075411 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:15.9075609 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:15.9075762 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:15.9075906 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:15.9076048 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:15.9076256 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.9082566 AM","B2.exe","9732","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\B2\B2.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\B2\B2.exe"
+"5:00:15.9085338 AM","B2.exe","9732","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:15.9093357 AM","B2.exe","9732","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:15.9095962 AM","B2.exe","9732","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587\marker.txt","SUCCESS",""
+"5:00:15.9102863 AM","B2.exe","9732","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:15.9103853 AM","B2.exe","9732","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.9104219 AM","B2.exe","9732","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:15 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:15.9104353 AM","B2.exe","9732","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:15.9105604 AM","B2.exe","9732","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:15.9106078 AM","B2.exe","9732","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:15.9106425 AM","B2.exe","9732","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:15.9147500 AM","B2.exe","9732","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:15.9154087 AM","B2.exe","9732","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:15.9159350 AM","B2.exe","9732","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:15.9168193 AM","B2.exe","9732","Thread Exit","","SUCCESS","Thread ID: 4856, User Time: 0.0000000, Kernel Time: 0.0156250"
+"5:00:15.9261840 AM","B2.exe","9732","Thread Exit","","SUCCESS","Thread ID: 8752, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:15.9324376 AM","B2.exe","9732","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0000000 seconds, Kernel Time: 0.0156250 seconds, Private Bytes: 634,880, Peak Private Bytes: 634,880, Working Set: 4,489,216, Peak Working Set: 4,489,216"
+"5:00:15.9372760 AM","B2.exe","9732","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:15.9373302 AM","B2.exe","9732","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\B2\B2.exe","NAME NOT FOUND","Length: 40"
+"5:00:15.9373667 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:15.9375421 AM","B2.exe","9732","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:15.9376358 AM","B2.exe","9732","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\B2_20261206-050015-587","SUCCESS",""
+"5:00:15.9449229 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:15.9449492 AM","B2.exe","9732","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:16.0390586 AM","P1.exe","8100","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\P1\P1.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:16.0390650 AM","P1.exe","8100","Thread Create","","SUCCESS","Thread ID: 10076"
+"5:00:16.0496427 AM","P1.exe","8100","Load Image","C:\APIHashingLab\G2-TV2-02\P1\P1.exe","SUCCESS","Image Base: 0x7ff7998a0000, Image Size: 0x7000"
+"5:00:16.0498037 AM","P1.exe","8100","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:16.0499996 AM","P1.exe","8100","CreateFile","C:\Windows\Prefetch\P1.EXE-E9AF3F1E.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0500856 AM","P1.exe","8100","QueryEAFile","C:\Windows\Prefetch\P1.EXE-E9AF3F1E.pf","SUCCESS",""
+"5:00:16.0513587 AM","P1.exe","8100","QueryStandardInformationFile","C:\Windows\Prefetch\P1.EXE-E9AF3F1E.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,394, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:16.0513971 AM","P1.exe","8100","ReadFile","C:\Windows\Prefetch\P1.EXE-E9AF3F1E.pf","SUCCESS","Offset: 0, Length: 2,394, Priority: Normal"
+"5:00:16.0517675 AM","P1.exe","8100","CloseFile","C:\Windows\Prefetch\P1.EXE-E9AF3F1E.pf","SUCCESS",""
+"5:00:16.0759818 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:16.0760199 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:16.0760509 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:16.0760732 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:16.0760902 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:16.0762625 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.0762769 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.0762925 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:16.0763083 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.0763236 AM","P1.exe","8100","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:16.0763370 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.0763692 AM","P1.exe","8100","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.0763958 AM","P1.exe","8100","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\P1.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.0768070 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:16.0768280 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:16.0774018 AM","P1.exe","8100","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0778363 AM","P1.exe","8100","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:16.0786183 AM","P1.exe","8100","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:16.0814372 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:16.0814691 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.0819111 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:16.0819260 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:16.0819526 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:16.0819645 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.0819824 AM","P1.exe","8100","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:16.0820149 AM","P1.exe","8100","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:16.0820363 AM","P1.exe","8100","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:16.0820589 AM","P1.exe","8100","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.0820927 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:16.0821056 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:16.0821206 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:16.0821656 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:16.0823795 AM","P1.exe","8100","Thread Create","","SUCCESS","Thread ID: 7372"
+"5:00:16.0825853 AM","P1.exe","8100","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:16.0826987 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.0827158 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.0827329 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:16.0829335 AM","P1.exe","8100","QueryOpen","C:\APIHashingLab\G2-TV2-02\P1\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:16.0830158 AM","P1.exe","8100","CreateFile","C:\APIHashingLab\G2-TV2-02\P1\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:16.0834823 AM","P1.exe","8100","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:16.0835806 AM","P1.exe","8100","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0836148 AM","P1.exe","8100","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:16.0836284 AM","P1.exe","8100","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.0837523 AM","P1.exe","8100","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0838005 AM","P1.exe","8100","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.0838351 AM","P1.exe","8100","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.0840744 AM","P1.exe","8100","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:16.0841797 AM","P1.exe","8100","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.0848619 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:16.0848891 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:16.0849179 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:16.0849386 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:16.0852847 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.0853486 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.0853812 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:16.0853973 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:16.0854087 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:16.0854194 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:16.0854301 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:16.0854452 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.0861276 AM","P1.exe","8100","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\P1\P1.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\P1\P1.exe"
+"5:00:16.0866632 AM","P1.exe","8100","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:16.0870812 AM","P1.exe","8100","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:16.0873069 AM","P1.exe","8100","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006\marker.txt","SUCCESS",""
+"5:00:16.0878760 AM","P1.exe","8100","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:16.0879727 AM","P1.exe","8100","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0880059 AM","P1.exe","8100","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:15 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:16.0880196 AM","P1.exe","8100","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.0881508 AM","P1.exe","8100","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.0883940 AM","P1.exe","8100","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.0884290 AM","P1.exe","8100","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.0886956 AM","P1.exe","8100","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:16.0890635 AM","P1.exe","8100","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:16.0893072 AM","P1.exe","8100","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.0905041 AM","P1.exe","8100","Thread Exit","","SUCCESS","Thread ID: 10076, User Time: 0.0156250, Kernel Time: 0.0000000"
+"5:00:16.0977445 AM","P1.exe","8100","Thread Exit","","SUCCESS","Thread ID: 7372, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:16.1052510 AM","P1.exe","8100","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0156250 seconds, Kernel Time: 0.0000000 seconds, Private Bytes: 638,976, Peak Private Bytes: 638,976, Working Set: 4,493,312, Peak Working Set: 4,493,312"
+"5:00:16.1115635 AM","P1.exe","8100","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:16.1116021 AM","P1.exe","8100","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\P1\P1.exe","NAME NOT FOUND","Length: 40"
+"5:00:16.1116674 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:16.1118073 AM","P1.exe","8100","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:16.1118782 AM","P1.exe","8100","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P1_20261206-050016-006","SUCCESS",""
+"5:00:16.1166735 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.1166926 AM","P1.exe","8100","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:16.1955237 AM","P2.exe","8940","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\P2\P2.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:16.1955299 AM","P2.exe","8940","Thread Create","","SUCCESS","Thread ID: 1996"
+"5:00:16.2079479 AM","P2.exe","8940","Load Image","C:\APIHashingLab\G2-TV2-02\P2\P2.exe","SUCCESS","Image Base: 0x7ff6d5290000, Image Size: 0x7000"
+"5:00:16.2080901 AM","P2.exe","8940","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:16.2082794 AM","P2.exe","8940","CreateFile","C:\Windows\Prefetch\P2.EXE-D3A9CC10.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2083564 AM","P2.exe","8940","QueryEAFile","C:\Windows\Prefetch\P2.EXE-D3A9CC10.pf","SUCCESS",""
+"5:00:16.2099049 AM","P2.exe","8940","QueryStandardInformationFile","C:\Windows\Prefetch\P2.EXE-D3A9CC10.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,384, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:16.2099400 AM","P2.exe","8940","ReadFile","C:\Windows\Prefetch\P2.EXE-D3A9CC10.pf","SUCCESS","Offset: 0, Length: 2,384, Priority: Normal"
+"5:00:16.2101309 AM","P2.exe","8940","CloseFile","C:\Windows\Prefetch\P2.EXE-D3A9CC10.pf","SUCCESS",""
+"5:00:16.2299930 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:16.2300260 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:16.2300559 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:16.2300791 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:16.2300965 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:16.2302786 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.2302933 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.2303092 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:16.2303259 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.2303422 AM","P2.exe","8940","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:16.2303557 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.2303878 AM","P2.exe","8940","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.2304144 AM","P2.exe","8940","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\P2.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.2309468 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:16.2309737 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:16.2319382 AM","P2.exe","8940","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2323622 AM","P2.exe","8940","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:16.2326023 AM","P2.exe","8940","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:16.2344744 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:16.2345034 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.2350828 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:16.2351094 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:16.2351344 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:16.2351474 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.2351661 AM","P2.exe","8940","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:16.2352015 AM","P2.exe","8940","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:16.2352228 AM","P2.exe","8940","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:16.2352462 AM","P2.exe","8940","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.2352840 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:16.2352968 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:16.2353118 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:16.2353609 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:16.2358511 AM","P2.exe","8940","Thread Create","","SUCCESS","Thread ID: 9964"
+"5:00:16.2361034 AM","P2.exe","8940","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:16.2362402 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.2362651 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.2362887 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:16.2364643 AM","P2.exe","8940","QueryOpen","C:\APIHashingLab\G2-TV2-02\P2\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:16.2366491 AM","P2.exe","8940","CreateFile","C:\APIHashingLab\G2-TV2-02\P2\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:16.2369385 AM","P2.exe","8940","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:16.2370419 AM","P2.exe","8940","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2370745 AM","P2.exe","8940","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:16.2370885 AM","P2.exe","8940","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.2372274 AM","P2.exe","8940","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2372774 AM","P2.exe","8940","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.2373085 AM","P2.exe","8940","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.2375407 AM","P2.exe","8940","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:16.2376442 AM","P2.exe","8940","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.2384902 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:16.2385196 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:16.2385491 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:16.2385697 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:16.2389591 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.2389829 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.2390064 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:16.2390221 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:16.2390338 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:16.2390445 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:16.2390550 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:16.2390708 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.2396608 AM","P2.exe","8940","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\P2\P2.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\P2\P2.exe"
+"5:00:16.2403141 AM","P2.exe","8940","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:16.2409411 AM","P2.exe","8940","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:16.2413643 AM","P2.exe","8940","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165\marker.txt","SUCCESS",""
+"5:00:16.2418732 AM","P2.exe","8940","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:16.2419593 AM","P2.exe","8940","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2419929 AM","P2.exe","8940","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:16.2420062 AM","P2.exe","8940","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.2421322 AM","P2.exe","8940","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.2421756 AM","P2.exe","8940","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.2422048 AM","P2.exe","8940","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.2424443 AM","P2.exe","8940","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:16.2430159 AM","P2.exe","8940","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:16.2432704 AM","P2.exe","8940","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.2439594 AM","P2.exe","8940","Thread Exit","","SUCCESS","Thread ID: 1996, User Time: 0.0000000, Kernel Time: 0.0156250"
+"5:00:16.2501267 AM","P2.exe","8940","Thread Exit","","SUCCESS","Thread ID: 9964, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:16.2567267 AM","P2.exe","8940","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0000000 seconds, Kernel Time: 0.0156250 seconds, Private Bytes: 638,976, Peak Private Bytes: 638,976, Working Set: 4,493,312, Peak Working Set: 4,493,312"
+"5:00:16.2616199 AM","P2.exe","8940","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:16.2616564 AM","P2.exe","8940","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\P2\P2.exe","NAME NOT FOUND","Length: 40"
+"5:00:16.2616847 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:16.2618418 AM","P2.exe","8940","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:16.2619090 AM","P2.exe","8940","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P2_20261206-050016-165","SUCCESS",""
+"5:00:16.2642289 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.2642477 AM","P2.exe","8940","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:16.3440401 AM","P3.exe","8800","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\P3\P3.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:16.3440736 AM","P3.exe","8800","Thread Create","","SUCCESS","Thread ID: 10140"
+"5:00:16.3520376 AM","P3.exe","8800","Load Image","C:\APIHashingLab\G2-TV2-02\P3\P3.exe","SUCCESS","Image Base: 0x7ff611e30000, Image Size: 0x7000"
+"5:00:16.3547662 AM","P3.exe","8800","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:16.3549723 AM","P3.exe","8800","CreateFile","C:\Windows\Prefetch\P3.EXE-BDA45902.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3550582 AM","P3.exe","8800","QueryEAFile","C:\Windows\Prefetch\P3.EXE-BDA45902.pf","SUCCESS",""
+"5:00:16.3564865 AM","P3.exe","8800","QueryStandardInformationFile","C:\Windows\Prefetch\P3.EXE-BDA45902.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,387, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:16.3565217 AM","P3.exe","8800","ReadFile","C:\Windows\Prefetch\P3.EXE-BDA45902.pf","SUCCESS","Offset: 0, Length: 2,387, Priority: Normal"
+"5:00:16.3567492 AM","P3.exe","8800","CloseFile","C:\Windows\Prefetch\P3.EXE-BDA45902.pf","SUCCESS",""
+"5:00:16.3791393 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:16.3791758 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:16.3792074 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:16.3792304 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:16.3792474 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:16.3794637 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.3794788 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.3794973 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:16.3795136 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.3795296 AM","P3.exe","8800","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:16.3795435 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.3795767 AM","P3.exe","8800","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.3796031 AM","P3.exe","8800","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\P3.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.3799052 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:16.3799178 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:16.3804995 AM","P3.exe","8800","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3808102 AM","P3.exe","8800","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:16.3810276 AM","P3.exe","8800","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:16.3829051 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:16.3829284 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.3833526 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:16.3833666 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:16.3833868 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:16.3833988 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.3834159 AM","P3.exe","8800","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:16.3834469 AM","P3.exe","8800","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:16.3834670 AM","P3.exe","8800","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:16.3834884 AM","P3.exe","8800","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.3835219 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:16.3835348 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:16.3835496 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:16.3835945 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:16.3837950 AM","P3.exe","8800","Thread Create","","SUCCESS","Thread ID: 7312"
+"5:00:16.3842478 AM","P3.exe","8800","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:16.3843959 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.3844202 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.3844452 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:16.3846203 AM","P3.exe","8800","QueryOpen","C:\APIHashingLab\G2-TV2-02\P3\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:16.3846995 AM","P3.exe","8800","CreateFile","C:\APIHashingLab\G2-TV2-02\P3\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:16.3848329 AM","P3.exe","8800","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:16.3849198 AM","P3.exe","8800","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3849477 AM","P3.exe","8800","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:16.3849599 AM","P3.exe","8800","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.3850761 AM","P3.exe","8800","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3851194 AM","P3.exe","8800","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.3851525 AM","P3.exe","8800","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.3853578 AM","P3.exe","8800","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:16.3855176 AM","P3.exe","8800","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.3863807 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:16.3866067 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:16.3866480 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:16.3866773 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:16.3872075 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.3872398 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.3872713 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:16.3872923 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:16.3873084 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:16.3873244 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:16.3873409 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:16.3873617 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.3881426 AM","P3.exe","8800","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\P3\P3.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\P3\P3.exe"
+"5:00:16.3938623 AM","P3.exe","8800","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:16.3946113 AM","P3.exe","8800","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:16.3948650 AM","P3.exe","8800","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314\marker.txt","SUCCESS",""
+"5:00:16.3954063 AM","P3.exe","8800","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:16.3955054 AM","P3.exe","8800","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3955402 AM","P3.exe","8800","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:16.3955538 AM","P3.exe","8800","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.3956777 AM","P3.exe","8800","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.3957231 AM","P3.exe","8800","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.3957533 AM","P3.exe","8800","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.3959795 AM","P3.exe","8800","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:16.3963506 AM","P3.exe","8800","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:16.3968232 AM","P3.exe","8800","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.3975572 AM","P3.exe","8800","Thread Exit","","SUCCESS","Thread ID: 10140, User Time: 0.0156250, Kernel Time: 0.0000000"
+"5:00:16.4049070 AM","P3.exe","8800","Thread Exit","","SUCCESS","Thread ID: 7312, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:16.4119613 AM","P3.exe","8800","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0156250 seconds, Kernel Time: 0.0000000 seconds, Private Bytes: 638,976, Peak Private Bytes: 638,976, Working Set: 4,493,312, Peak Working Set: 4,493,312"
+"5:00:16.4174757 AM","P3.exe","8800","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:16.4175144 AM","P3.exe","8800","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\P3\P3.exe","NAME NOT FOUND","Length: 40"
+"5:00:16.4175464 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:16.4176930 AM","P3.exe","8800","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:16.4177770 AM","P3.exe","8800","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P3_20261206-050016-314","SUCCESS",""
+"5:00:16.4222866 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.4223065 AM","P3.exe","8800","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:16.5447039 AM","P4.exe","9824","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\P4\P4.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:16.5447137 AM","P4.exe","9824","Thread Create","","SUCCESS","Thread ID: 9828"
+"5:00:16.5773239 AM","P4.exe","9824","Load Image","C:\APIHashingLab\G2-TV2-02\P4\P4.exe","SUCCESS","Image Base: 0x7ff768b60000, Image Size: 0x7000"
+"5:00:16.5774162 AM","P4.exe","9824","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:16.5776895 AM","P4.exe","9824","CreateFile","C:\Windows\Prefetch\P4.EXE-A79EE5F4.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.5778709 AM","P4.exe","9824","QueryEAFile","C:\Windows\Prefetch\P4.EXE-A79EE5F4.pf","SUCCESS",""
+"5:00:16.5791967 AM","P4.exe","9824","QueryStandardInformationFile","C:\Windows\Prefetch\P4.EXE-A79EE5F4.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,384, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:16.5792355 AM","P4.exe","9824","ReadFile","C:\Windows\Prefetch\P4.EXE-A79EE5F4.pf","SUCCESS","Offset: 0, Length: 2,384, Priority: Normal"
+"5:00:16.5794467 AM","P4.exe","9824","CloseFile","C:\Windows\Prefetch\P4.EXE-A79EE5F4.pf","SUCCESS",""
+"5:00:16.7034339 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:16.7034737 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:16.7035062 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:16.7035316 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:16.7035500 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:16.7052066 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.7052370 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.7052655 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:16.7052877 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.7053066 AM","P4.exe","9824","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:16.7053215 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.7053569 AM","P4.exe","9824","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.7053836 AM","P4.exe","9824","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\P4.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.7057066 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:16.7057217 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:16.7061730 AM","P4.exe","9824","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.7064706 AM","P4.exe","9824","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:16.7071042 AM","P4.exe","9824","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:16.7089027 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:16.7089326 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.7099675 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:16.7100071 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:16.7100409 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:16.7100589 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.7100836 AM","P4.exe","9824","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:16.7101891 AM","P4.exe","9824","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:16.7102356 AM","P4.exe","9824","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:16.7102800 AM","P4.exe","9824","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.7103556 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:16.7103769 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:16.7104092 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:16.7104755 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:16.7107140 AM","P4.exe","9824","Thread Create","","SUCCESS","Thread ID: 10120"
+"5:00:16.7109492 AM","P4.exe","9824","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:16.7110798 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.7110981 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.7111171 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:16.7113175 AM","P4.exe","9824","QueryOpen","C:\APIHashingLab\G2-TV2-02\P4\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:16.7114071 AM","P4.exe","9824","CreateFile","C:\APIHashingLab\G2-TV2-02\P4\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:16.7117672 AM","P4.exe","9824","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:16.7119714 AM","P4.exe","9824","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.7120104 AM","P4.exe","9824","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:16.7120257 AM","P4.exe","9824","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.7122710 AM","P4.exe","9824","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.7123453 AM","P4.exe","9824","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.7123840 AM","P4.exe","9824","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.7126004 AM","P4.exe","9824","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:16.7127022 AM","P4.exe","9824","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.7134454 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:16.7134762 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:16.7135076 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:16.7135296 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:16.7139052 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.7139314 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.7139581 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:16.7139750 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:16.7139875 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:16.7139991 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:16.7140109 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:16.7140276 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.7147588 AM","P4.exe","9824","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\P4\P4.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\P4\P4.exe"
+"5:00:16.7153382 AM","P4.exe","9824","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:16.7158643 AM","P4.exe","9824","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:16.7161407 AM","P4.exe","9824","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492\marker.txt","SUCCESS",""
+"5:00:16.7172107 AM","P4.exe","9824","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:16.7173413 AM","P4.exe","9824","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.7173787 AM","P4.exe","9824","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:16.7173942 AM","P4.exe","9824","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.7175583 AM","P4.exe","9824","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.7176634 AM","P4.exe","9824","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.7177138 AM","P4.exe","9824","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.7181093 AM","P4.exe","9824","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:16.7186117 AM","P4.exe","9824","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:16.7188923 AM","P4.exe","9824","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.7198712 AM","P4.exe","9824","Thread Exit","","SUCCESS","Thread ID: 9828, User Time: 0.0000000, Kernel Time: 0.0156250"
+"5:00:16.7271598 AM","P4.exe","9824","Thread Exit","","SUCCESS","Thread ID: 10120, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:16.7347653 AM","P4.exe","9824","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0000000 seconds, Kernel Time: 0.0156250 seconds, Private Bytes: 634,880, Peak Private Bytes: 634,880, Working Set: 4,493,312, Peak Working Set: 4,493,312"
+"5:00:16.7400621 AM","P4.exe","9824","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:16.7401023 AM","P4.exe","9824","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\P4\P4.exe","NAME NOT FOUND","Length: 40"
+"5:00:16.7401355 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:16.7402850 AM","P4.exe","9824","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:16.7403708 AM","P4.exe","9824","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P4_20261206-050016-492","SUCCESS",""
+"5:00:16.7450289 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.7450499 AM","P4.exe","9824","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:16.8496068 AM","P5.exe","8820","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\P5\P5.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:16.8496153 AM","P5.exe","8820","Thread Create","","SUCCESS","Thread ID: 8332"
+"5:00:16.8546093 AM","P5.exe","8820","Load Image","C:\APIHashingLab\G2-TV2-02\P5\P5.exe","SUCCESS","Image Base: 0x7ff6f10b0000, Image Size: 0x7000"
+"5:00:16.8547113 AM","P5.exe","8820","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:16.8548945 AM","P5.exe","8820","CreateFile","C:\Windows\Prefetch\P5.EXE-919972E6.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8549759 AM","P5.exe","8820","QueryEAFile","C:\Windows\Prefetch\P5.EXE-919972E6.pf","SUCCESS",""
+"5:00:16.8562785 AM","P5.exe","8820","QueryStandardInformationFile","C:\Windows\Prefetch\P5.EXE-919972E6.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,392, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:16.8563150 AM","P5.exe","8820","ReadFile","C:\Windows\Prefetch\P5.EXE-919972E6.pf","SUCCESS","Offset: 0, Length: 2,392, Priority: Normal"
+"5:00:16.8565473 AM","P5.exe","8820","CloseFile","C:\Windows\Prefetch\P5.EXE-919972E6.pf","SUCCESS",""
+"5:00:16.8815723 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:16.8816148 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:16.8816553 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:16.8817055 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:16.8817321 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:16.8819669 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.8819851 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.8820063 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:16.8820243 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.8820409 AM","P5.exe","8820","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:16.8820557 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.8820910 AM","P5.exe","8820","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.8821224 AM","P5.exe","8820","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\P5.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:16.8824181 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:16.8824329 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:16.8829111 AM","P5.exe","8820","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8832381 AM","P5.exe","8820","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:16.8835147 AM","P5.exe","8820","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:16.8854200 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:16.8854863 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.8859574 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:16.8859739 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:16.8859928 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:16.8860040 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:16.8860195 AM","P5.exe","8820","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:16.8860483 AM","P5.exe","8820","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:16.8860693 AM","P5.exe","8820","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:16.8860923 AM","P5.exe","8820","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:16.8861273 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:16.8861434 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:16.8861623 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:16.8862067 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:16.8866805 AM","P5.exe","8820","Thread Create","","SUCCESS","Thread ID: 9060"
+"5:00:16.8869380 AM","P5.exe","8820","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:16.8870759 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.8871007 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.8871245 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:16.8873024 AM","P5.exe","8820","QueryOpen","C:\APIHashingLab\G2-TV2-02\P5\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:16.8873813 AM","P5.exe","8820","CreateFile","C:\APIHashingLab\G2-TV2-02\P5\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:16.8876697 AM","P5.exe","8820","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:16.8877972 AM","P5.exe","8820","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8878325 AM","P5.exe","8820","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:16.8878484 AM","P5.exe","8820","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.8879911 AM","P5.exe","8820","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8880397 AM","P5.exe","8820","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.8880735 AM","P5.exe","8820","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.8882232 AM","P5.exe","8820","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:16.8883122 AM","P5.exe","8820","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:16.8891695 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:16.8891978 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:16.8892270 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:16.8892530 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:16.8898063 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:16.8898669 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:16.8899200 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:16.8899493 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:16.8899673 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:16.8899836 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:16.8899996 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:16.8900231 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.8910792 AM","P5.exe","8820","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\P5\P5.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\P5\P5.exe"
+"5:00:16.8918637 AM","P5.exe","8820","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792\marker.txt","SUCCESS","Desired Access: Generic Write, Read Attributes, Disposition: Create, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: N, ShareMode: None, AllocationSize: 0, OpenResult: Created"
+"5:00:16.8923233 AM","P5.exe","8820","WriteFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792\marker.txt","SUCCESS","Offset: 0, Length: 16, Priority: Normal"
+"5:00:16.8925478 AM","P5.exe","8820","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792\marker.txt","SUCCESS",""
+"5:00:16.8935932 AM","P5.exe","8820","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:16.8936927 AM","P5.exe","8820","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8937282 AM","P5.exe","8820","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:16.8937418 AM","P5.exe","8820","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.8938653 AM","P5.exe","8820","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:16.8939098 AM","P5.exe","8820","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:16.8939408 AM","P5.exe","8820","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:16.8942334 AM","P5.exe","8820","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:16.8946093 AM","P5.exe","8820","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:16.8948611 AM","P5.exe","8820","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:16.8957960 AM","P5.exe","8820","Thread Exit","","SUCCESS","Thread ID: 8332, User Time: 0.0156250, Kernel Time: 0.0000000"
+"5:00:16.9086645 AM","P5.exe","8820","Thread Exit","","SUCCESS","Thread ID: 9060, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:16.9185428 AM","P5.exe","8820","Process Exit","","SUCCESS","Exit Status: 0, User Time: 0.0156250 seconds, Kernel Time: 0.0000000 seconds, Private Bytes: 638,976, Peak Private Bytes: 638,976, Working Set: 4,493,312, Peak Working Set: 4,493,312"
+"5:00:16.9261154 AM","P5.exe","8820","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:16.9261630 AM","P5.exe","8820","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\P5\P5.exe","NAME NOT FOUND","Length: 40"
+"5:00:16.9261989 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:16.9263516 AM","P5.exe","8820","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:16.9264433 AM","P5.exe","8820","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\P5_20261206-050016-792","SUCCESS",""
+"5:00:16.9339639 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:16.9339913 AM","P5.exe","8820","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:17.0781017 AM","E1.exe","8920","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\E1\E1.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E1_20261206-050017-030\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:17.0781081 AM","E1.exe","8920","Thread Create","","SUCCESS","Thread ID: 1432"
+"5:00:17.0974863 AM","E1.exe","8920","Load Image","C:\APIHashingLab\G2-TV2-02\E1\E1.exe","SUCCESS","Image Base: 0x7ff675670000, Image Size: 0x7000"
+"5:00:17.0976688 AM","E1.exe","8920","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:17.0999950 AM","E1.exe","8920","CreateFile","C:\Windows\Prefetch\E1.EXE-4C3E3FA8.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1001100 AM","E1.exe","8920","QueryEAFile","C:\Windows\Prefetch\E1.EXE-4C3E3FA8.pf","SUCCESS",""
+"5:00:17.1030422 AM","E1.exe","8920","QueryStandardInformationFile","C:\Windows\Prefetch\E1.EXE-4C3E3FA8.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,280, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:17.1030855 AM","E1.exe","8920","ReadFile","C:\Windows\Prefetch\E1.EXE-4C3E3FA8.pf","SUCCESS","Offset: 0, Length: 2,280, Priority: Normal"
+"5:00:17.1034558 AM","E1.exe","8920","CloseFile","C:\Windows\Prefetch\E1.EXE-4C3E3FA8.pf","SUCCESS",""
+"5:00:17.1283976 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:17.1284347 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:17.1284643 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:17.1284882 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:17.1285048 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:17.1286793 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.1286940 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.1287101 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:17.1287257 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.1287408 AM","E1.exe","8920","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:17.1287935 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:17.1288462 AM","E1.exe","8920","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:17.1288810 AM","E1.exe","8920","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\E1.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:17.1292207 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:17.1292420 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:17.1333449 AM","E1.exe","8920","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E1_20261206-050017-030","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1337379 AM","E1.exe","8920","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:17.1340454 AM","E1.exe","8920","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:17.1425916 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:17.1426317 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:17.1430835 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:17.1430982 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:17.1431567 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:17.1431689 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:17.1431865 AM","E1.exe","8920","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:17.1432224 AM","E1.exe","8920","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:17.1432477 AM","E1.exe","8920","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:17.1432708 AM","E1.exe","8920","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:17.1433057 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:17.1433230 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:17.1433374 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:17.1433864 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:17.1436213 AM","E1.exe","8920","Thread Create","","SUCCESS","Thread ID: 8744"
+"5:00:17.1438465 AM","E1.exe","8920","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:17.1439640 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.1439790 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.1439949 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:17.1442677 AM","E1.exe","8920","QueryOpen","C:\APIHashingLab\G2-TV2-02\E1\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:17.1443552 AM","E1.exe","8920","CreateFile","C:\APIHashingLab\G2-TV2-02\E1\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:17.1445119 AM","E1.exe","8920","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:17.1445988 AM","E1.exe","8920","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1446324 AM","E1.exe","8920","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:17.1446472 AM","E1.exe","8920","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:17.1450453 AM","E1.exe","8920","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1451354 AM","E1.exe","8920","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:17.1451749 AM","E1.exe","8920","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:17.1453241 AM","E1.exe","8920","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:17.1454543 AM","E1.exe","8920","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:17.1476710 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:17.1477002 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:17.1477286 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:17.1477491 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:17.1481264 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.1481510 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.1481759 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:17.1481915 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:17.1482032 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:17.1482139 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:17.1482248 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:17.1482400 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.1487703 AM","E1.exe","8920","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\E1\E1.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\E1\E1.exe"
+"5:00:17.1494398 AM","E1.exe","8920","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:17.1495393 AM","E1.exe","8920","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1495771 AM","E1.exe","8920","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:16 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:17.1495918 AM","E1.exe","8920","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:17.1497194 AM","E1.exe","8920","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.1497651 AM","E1.exe","8920","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:17.1497960 AM","E1.exe","8920","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:17.1500720 AM","E1.exe","8920","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:17.1505120 AM","E1.exe","8920","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:17.1507673 AM","E1.exe","8920","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:17.1514927 AM","E1.exe","8920","Thread Exit","","SUCCESS","Thread ID: 1432, User Time: 0.0000000, Kernel Time: 0.0156250"
+"5:00:17.1593260 AM","E1.exe","8920","Thread Exit","","SUCCESS","Thread ID: 8744, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:17.1668946 AM","E1.exe","8920","Process Exit","","SUCCESS","Exit Status: 10, User Time: 0.0000000 seconds, Kernel Time: 0.0156250 seconds, Private Bytes: 643,072, Peak Private Bytes: 643,072, Working Set: 4,435,968, Peak Working Set: 4,435,968"
+"5:00:17.1733169 AM","E1.exe","8920","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:17.1733511 AM","E1.exe","8920","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\E1\E1.exe","NAME NOT FOUND","Length: 40"
+"5:00:17.1733795 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:17.1735576 AM","E1.exe","8920","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:17.1736379 AM","E1.exe","8920","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E1_20261206-050017-030","SUCCESS",""
+"5:00:17.1772068 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.1772295 AM","E1.exe","8920","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
+"5:00:17.2943230 AM","E2.exe","5528","Process Start","","SUCCESS","Parent PID: 9852, Command line: ""C:\APIHashingLab\G2-TV2-02\E2\E2.exe"", Current directory: C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E2_20261206-050017-241\, Environment: ;	ALLUSERSPROFILE=C:\ProgramData;	APPDATA=C:\Users\APILab\AppData\Roaming;	CommonProgramFiles=C:\Program Files\Common Files;	CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files;	CommonProgramW6432=C:\Program Files\Common Files;	COMPUTERNAME=WINDOWAPI;	ComSpec=C:\WINDOWS\system32\cmd.exe;	DriverData=C:\Windows\System32\Drivers\DriverData;	HOMEDRIVE=C:;	HOMEPATH=\Users\APILab;	LOCALAPPDATA=C:\Users\APILab\AppData\Local;	LOGONSERVER=\\WINDOWAPI;	NUMBER_OF_PROCESSORS=1;	OneDrive=C:\Users\APILab\OneDrive;	OS=Windows_NT;	Path=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Users\APILab\AppData\Local\Microsoft\WindowsApps;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\APILab\AppData\Local\GitHubCopilotCLI\;C:\Users\APILab\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;	PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL;	PROCESSOR_ARCHITECTURE=AMD64;	PROCESSOR_IDENTIFIER=AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD;	PROCESSOR_LEVEL=26;	PROCESSOR_REVISION=6000;	ProgramData=C:\ProgramData;	ProgramFiles=C:\Program Files;	ProgramFiles(x86)=C:\Program Files (x86);	ProgramW6432=C:\Program Files;	PSModulePath=C:\Users\APILab\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;	PUBLIC=C:\Users\Public;	SESSIONNAME=Console;	SystemDrive=C:;	SystemRoot=C:\WINDOWS;	TEMP=C:\Users\APILab\AppData\Local\Temp;	TMP=C:\Users\APILab\AppData\Local\Temp;	USERDOMAIN=windowapi;	USERDOMAIN_ROAMINGPROFILE=windowapi;	USERNAME=APILab;	USERPROFILE=C:\Users\APILab;	windir=C:\WINDOWS;	WSLENV=WT_SESSION:WT_PROFILE_ID:;	WT_PROFILE_ID={61c54bbd-c2c6-5271-96e7-009a87ff44bf};	WT_SESSION=59125aa1-6167-44e2-bbe2-47402bd599b0"
+"5:00:17.2943324 AM","E2.exe","5528","Thread Create","","SUCCESS","Thread ID: 4928"
+"5:00:17.3162930 AM","E2.exe","5528","Load Image","C:\APIHashingLab\G2-TV2-02\E2\E2.exe","SUCCESS","Image Base: 0x7ff735100000, Image Size: 0x7000"
+"5:00:17.3166270 AM","E2.exe","5528","Load Image","C:\Windows\System32\ntdll.dll","SUCCESS","Image Base: 0x7ffd3dde0000, Image Size: 0x267000"
+"5:00:17.3168334 AM","E2.exe","5528","CreateFile","C:\Windows\Prefetch\E2.EXE-3638CC9A.pf","SUCCESS","Desired Access: Generic Read, Disposition: Open, Options: Synchronous IO Non-Alert, Attributes: n/a, ShareMode: None, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3169161 AM","E2.exe","5528","QueryEAFile","C:\Windows\Prefetch\E2.EXE-3638CC9A.pf","SUCCESS",""
+"5:00:17.3183582 AM","E2.exe","5528","QueryStandardInformationFile","C:\Windows\Prefetch\E2.EXE-3638CC9A.pf","SUCCESS","AllocationSize: 4,096, EndOfFile: 2,286, NumberOfLinks: 1, DeletePending: False, Directory: False"
+"5:00:17.3183893 AM","E2.exe","5528","ReadFile","C:\Windows\Prefetch\E2.EXE-3638CC9A.pf","SUCCESS","Offset: 0, Length: 2,286, Priority: Normal"
+"5:00:17.3185512 AM","E2.exe","5528","CloseFile","C:\Windows\Prefetch\E2.EXE-3638CC9A.pf","SUCCESS",""
+"5:00:17.3762745 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","REPARSE","Desired Access: Read"
+"5:00:17.3763173 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS","Desired Access: Read"
+"5:00:17.3763530 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\ACP","SUCCESS","Type: REG_SZ, Length: 10, Data: 1252"
+"5:00:17.3763843 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\CodePage\OEMCP","SUCCESS","Type: REG_SZ, Length: 8, Data: 437"
+"5:00:17.3764044 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\CodePage","SUCCESS",""
+"5:00:17.3767146 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.3767473 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.3767840 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\RaiseExceptionOnPossibleDeadlock","NAME NOT FOUND","Length: 80"
+"5:00:17.3768128 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.3768365 AM","E2.exe","5528","RegOpenKey","HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap","REPARSE","Desired Access: Query Value"
+"5:00:17.3768573 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager\Segment Heap","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:17.3769022 AM","E2.exe","5528","RegOpenKey","HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:17.3769377 AM","E2.exe","5528","RegOpenKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\E2.exe","NAME NOT FOUND","Desired Access: Query Value, Enumerate Sub Keys"
+"5:00:17.3773347 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","BUFFER TOO SMALL","Length: 0"
+"5:00:17.3773577 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Notifications\41911A28A3BC10B5","SUCCESS","Type: REG_BINARY, Length: 72"
+"5:00:17.3810079 AM","E2.exe","5528","CreateFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E2_20261206-050017-241","SUCCESS","Desired Access: Execute/Traverse, Synchronize, Disposition: Open, Options: Directory, Synchronous IO Non-Alert, Attributes: n/a, ShareMode: Read, Write, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3814139 AM","E2.exe","5528","Load Image","C:\Windows\System32\kernel32.dll","SUCCESS","Image Base: 0x7ffd3d140000, Image Size: 0xcb000"
+"5:00:17.3817514 AM","E2.exe","5528","Load Image","C:\Windows\System32\KernelBase.dll","SUCCESS","Image Base: 0x7ffd3b0c0000, Image Size: 0x402000"
+"5:00:17.3840496 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","REPARSE","Desired Access: Read"
+"5:00:17.3840853 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\StateSeparation\RedirectionMap\Keys","NAME NOT FOUND","Desired Access: Read"
+"5:00:17.3845267 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","REPARSE","Desired Access: Query Value, Set Value"
+"5:00:17.3845423 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\SafeBoot\Option","NAME NOT FOUND","Desired Access: Query Value, Set Value"
+"5:00:17.3845624 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","REPARSE","Desired Access: Read"
+"5:00:17.3845745 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Srp\GP\DLL","NAME NOT FOUND","Desired Access: Read"
+"5:00:17.3845917 AM","E2.exe","5528","RegOpenKey","HKLM\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","SUCCESS","Desired Access: Query Value"
+"5:00:17.3846248 AM","E2.exe","5528","RegQueryValue","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\TransparentEnabled","NAME NOT FOUND","Length: 80"
+"5:00:17.3846470 AM","E2.exe","5528","RegCloseKey","HKLM\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers","SUCCESS",""
+"5:00:17.3846685 AM","E2.exe","5528","RegOpenKey","HKCU\Software\Policies\Microsoft\Windows\Safer\CodeIdentifiers","NAME NOT FOUND","Desired Access: Query Value"
+"5:00:17.3847018 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem\","REPARSE","Desired Access: Read"
+"5:00:17.3847145 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS","Desired Access: Read"
+"5:00:17.3847293 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\FileSystem\LongPathsEnabled","SUCCESS","Type: REG_DWORD, Length: 4, Data: 0"
+"5:00:17.3847756 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\FileSystem","SUCCESS",""
+"5:00:17.3849878 AM","E2.exe","5528","Thread Create","","SUCCESS","Thread ID: 9364"
+"5:00:17.3852024 AM","E2.exe","5528","Load Image","C:\Windows\System32\ucrtbase.dll","SUCCESS","Image Base: 0x7ffd3b8e0000, Image Size: 0x14c000"
+"5:00:17.3855685 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.3856151 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.3856952 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SafeDllSearchMode","NAME NOT FOUND","Length: 16"
+"5:00:17.3864589 AM","E2.exe","5528","QueryOpen","C:\APIHashingLab\G2-TV2-02\E2\VCRUNTIME140.dll","FAST IO DISALLOWED",""
+"5:00:17.3865456 AM","E2.exe","5528","CreateFile","C:\APIHashingLab\G2-TV2-02\E2\VCRUNTIME140.dll","NAME NOT FOUND","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a"
+"5:00:17.3867823 AM","E2.exe","5528","QueryOpen","C:\Windows\System32\vcruntime140.dll","FAST IO DISALLOWED",""
+"5:00:17.3868831 AM","E2.exe","5528","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3869217 AM","E2.exe","5528","QueryBasicInformationFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","CreationTime: 9/10/2024 3:17:18 PM, LastAccessTime: 12/6/2026 5:00:17 AM, LastWriteTime: 9/10/2024 3:17:18 PM, ChangeTime: 10/31/2026 6:35:19 AM, FileAttributes: A"
+"5:00:17.3869373 AM","E2.exe","5528","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:17.3870641 AM","E2.exe","5528","CreateFile","C:\Windows\System32\vcruntime140.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3871167 AM","E2.exe","5528","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:17.3871553 AM","E2.exe","5528","CreateFileMapping","C:\Windows\System32\vcruntime140.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:17.3900086 AM","E2.exe","5528","Load Image","C:\Windows\System32\vcruntime140.dll","SUCCESS","Image Base: 0x7ffd289a0000, Image Size: 0x1e000"
+"5:00:17.3901597 AM","E2.exe","5528","CloseFile","C:\Windows\System32\vcruntime140.dll","SUCCESS",""
+"5:00:17.3908947 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","REPARSE","Desired Access: Read"
+"5:00:17.3909245 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS","Desired Access: Read"
+"5:00:17.3909556 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\(Default)","SUCCESS","Type: REG_SZ, Length: 18, Data: 00060502"
+"5:00:17.3909771 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions\000605xx","SUCCESS","Type: REG_SZ, Length: 26, Data: kernel32.dll"
+"5:00:17.3913338 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","REPARSE","Desired Access: Query Value"
+"5:00:17.3913592 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS","Desired Access: Query Value"
+"5:00:17.3913841 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySleepLoopWindowSize","NAME NOT FOUND","Length: 80"
+"5:00:17.3914007 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelaySpinCountThreshold","NAME NOT FOUND","Length: 80"
+"5:00:17.3914122 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayBaseYield","NAME NOT FOUND","Length: 80"
+"5:00:17.3914228 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtFactorYield","NAME NOT FOUND","Length: 80"
+"5:00:17.3914338 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Control\Session Manager\SmtDelayMaxYield","NAME NOT FOUND","Length: 80"
+"5:00:17.3914505 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.3921722 AM","E2.exe","5528","QueryNameInformationFile","C:\APIHashingLab\G2-TV2-02\E2\E2.exe","SUCCESS","Name: \APIHashingLab\G2-TV2-02\E2\E2.exe"
+"5:00:17.3925004 AM","E2.exe","5528","QueryOpen","C:\Windows\System32\kernel.appcore.dll","FAST IO DISALLOWED",""
+"5:00:17.3926008 AM","E2.exe","5528","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Attributes, Disposition: Open, Options: Open Reparse Point, Attributes: n/a, ShareMode: Read, Write, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3926424 AM","E2.exe","5528","QueryBasicInformationFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","CreationTime: 9/13/2026 10:23:44 AM, LastAccessTime: 12/6/2026 5:00:17 AM, LastWriteTime: 9/13/2026 10:23:44 AM, ChangeTime: 10/31/2026 7:22:16 PM, FileAttributes: A"
+"5:00:17.3926585 AM","E2.exe","5528","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:17.3927817 AM","E2.exe","5528","CreateFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Desired Access: Read Data/List Directory, Execute/Traverse, Synchronize, Disposition: Open, Options: Synchronous IO Non-Alert, Non-Directory File, Attributes: n/a, ShareMode: Read, Delete, AllocationSize: n/a, OpenResult: Opened"
+"5:00:17.3928384 AM","E2.exe","5528","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","FILE LOCKED WITH ONLY READERS","SyncType: SyncTypeCreateSection, PageProtection: PAGE_EXECUTE"
+"5:00:17.3928763 AM","E2.exe","5528","CreateFileMapping","C:\Windows\System32\kernel.appcore.dll","SUCCESS","SyncType: SyncTypeOther"
+"5:00:17.3931096 AM","E2.exe","5528","Load Image","C:\Windows\System32\kernel.appcore.dll","SUCCESS","Image Base: 0x7ffd39cb0000, Image Size: 0x1b000"
+"5:00:17.3933654 AM","E2.exe","5528","Load Image","C:\Windows\System32\msvcrt.dll","SUCCESS","Image Base: 0x7ffd3d960000, Image Size: 0xa9000"
+"5:00:17.3936011 AM","E2.exe","5528","CloseFile","C:\Windows\System32\kernel.appcore.dll","SUCCESS",""
+"5:00:17.3948910 AM","E2.exe","5528","Thread Exit","","SUCCESS","Thread ID: 4928, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:17.3970244 AM","E2.exe","5528","Thread Exit","","SUCCESS","Thread ID: 9364, User Time: 0.0000000, Kernel Time: 0.0000000"
+"5:00:17.4018851 AM","E2.exe","5528","Process Exit","","SUCCESS","Exit Status: 20, User Time: 0.0156250 seconds, Kernel Time: 0.0000000 seconds, Private Bytes: 634,880, Peak Private Bytes: 634,880, Working Set: 4,431,872, Peak Working Set: 4,431,872"
+"5:00:17.4084277 AM","E2.exe","5528","RegOpenKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS","Desired Access: All Access"
+"5:00:17.4084718 AM","E2.exe","5528","RegQueryValue","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001\\Device\HarddiskVolume3\APIHashingLab\G2-TV2-02\E2\E2.exe","NAME NOT FOUND","Length: 40"
+"5:00:17.4085071 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Services\bam\State\UserSettings\S-1-5-21-809561551-3007337189-3609622409-1001","SUCCESS",""
+"5:00:17.4086541 AM","E2.exe","5528","RegCloseKey","HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options","SUCCESS",""
+"5:00:17.4087302 AM","E2.exe","5528","CloseFile","C:\APIHashingLab\runs\G2-TV3-02\trace_batch_20261206-050015\E2_20261206-050017-241","SUCCESS",""
+"5:00:17.4116525 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\Session Manager","SUCCESS",""
+"5:00:17.4116755 AM","E2.exe","5528","RegCloseKey","HKLM\System\CurrentControlSet\Control\Nls\Sorting\Versions","SUCCESS",""
