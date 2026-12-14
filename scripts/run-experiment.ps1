@@ -19,7 +19,10 @@ param(
 
     [string[]]$Arguments = @(),
 
-    [string]$TaskkillPath = 'taskkill.exe'
+    [string]$TaskkillPath = 'taskkill.exe',
+
+    [ValidateSet('cim', 'fail')]
+    [string]$ProcessQueryMode = 'cim'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,7 +30,10 @@ if (-not $OutputRoot) {
     $OutputRoot = Join-Path $PSScriptRoot '../artifacts/runs/tv4'
 }
 
-function Get-DescendantProcessIds([int]$RootPid) {
+function Get-DescendantProcessIds([int[]]$RootPids, [string]$QueryMode = 'cim') {
+    if ($QueryMode -eq 'fail') {
+        throw 'Simulated Win32_Process query failure.'
+    }
     $allProcs = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId, ParentProcessId)
     $byParent = @{}
     foreach ($p in $allProcs) {
@@ -41,8 +47,11 @@ function Get-DescendantProcessIds([int]$RootPid) {
     $result = New-Object System.Collections.Generic.List[int]
     $queue = New-Object System.Collections.Generic.Queue[int]
     $visited = New-Object System.Collections.Generic.HashSet[int]
-    $null = $visited.Add($RootPid)
-    $queue.Enqueue($RootPid)
+    foreach ($rp in $RootPids) {
+        if ($rp -ge 1 -and $visited.Add($rp)) {
+            $queue.Enqueue($rp)
+        }
+    }
 
     while ($queue.Count -gt 0) {
         $current = $queue.Dequeue()
@@ -61,11 +70,24 @@ function Get-DescendantProcessIds([int]$RootPid) {
 function Get-AliveProcessIds([int[]]$Pids) {
     $alive = New-Object System.Collections.Generic.List[int]
     foreach ($pidItem in $Pids) {
-        if ($null -ne (Get-Process -Id $pidItem -ErrorAction SilentlyContinue)) {
+        if ($pidItem -ge 1 -and $null -ne (Get-Process -Id $pidItem -ErrorAction SilentlyContinue)) {
             $alive.Add($pidItem)
         }
     }
     return @($alive)
+}
+
+function Invoke-SafeTaskkill([int]$TargetPid, [string]$KillerPath) {
+    $prevEap = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $null = & $KillerPath /PID $TargetPid /T /F 2>&1
+        return $null
+    } catch {
+        return $_.Exception.Message
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
 }
 
 $executable = Get-Item -LiteralPath $Binary
@@ -96,6 +118,7 @@ $metadata = [ordered]@{
     pid = $null
     descendant_pids = @()
     remaining_descendant_pids = @()
+    process_tree_verified = $false
     process_terminated = $null
     marker_sha256 = $null
     stdout = 'stdout.log'
@@ -106,6 +129,28 @@ $metadata = [ordered]@{
 
 $process = $null
 $stopwatch = [Diagnostics.Stopwatch]::StartNew()
+$trackedDescendants = New-Object System.Collections.Generic.HashSet[int]
+$processQueryFailed = $false
+$processQueryError = $null
+
+function Update-TrackedDescendants([int]$RootPid) {
+    if ($script:processQueryFailed) { return }
+    try {
+        $roots = New-Object System.Collections.Generic.List[int]
+        $roots.Add($RootPid)
+        foreach ($d in $script:trackedDescendants) { $roots.Add($d) }
+        $found = @(Get-DescendantProcessIds -RootPids @($roots) -QueryMode $ProcessQueryMode)
+        foreach ($f in $found) {
+            if ($f -ne $RootPid) {
+                $null = $script:trackedDescendants.Add($f)
+            }
+        }
+    } catch {
+        $script:processQueryFailed = $true
+        $script:processQueryError = $_.Exception.Message
+    }
+}
+
 try {
     $startParams = @{
         FilePath               = $executable.FullName
@@ -122,74 +167,97 @@ try {
     $process = Start-Process @startParams
     $null = $process.Handle
     $metadata.pid = $process.Id
-    if ($process.WaitForExit($TimeoutSeconds * 1000)) {
+
+    # Theo dõi cây tiến trình liên tục từ lúc launch để không bỏ sót grandchild khi child trung gian thoát sớm
+    $timedOut = $false
+    while (-not $process.WaitForExit(100)) {
+        Update-TrackedDescendants -RootPid $process.Id
+        if ($stopwatch.ElapsedMilliseconds -ge ($TimeoutSeconds * 1000)) {
+            $timedOut = $true
+            break
+        }
+    }
+    Update-TrackedDescendants -RootPid $process.Id
+
+    $treeKillErrors = New-Object System.Collections.Generic.List[string]
+    if (-not $timedOut) {
         $metadata.status = 'exited'
         $metadata.exit_code = $process.ExitCode
-        $metadata.process_terminated = $true
+        # Kiểm tra và cleanup các tiến trình con/cháu vẫn còn sống dù parent đã thoát bình thường
+        $aliveOrphans = @(Get-AliveProcessIds -Pids @($trackedDescendants))
+        foreach ($orphanPid in $aliveOrphans) {
+            $err = Invoke-SafeTaskkill -TargetPid $orphanPid -KillerPath $TaskkillPath
+            if ($err) { $treeKillErrors.Add($err) }
+        }
     } else {
         $metadata.status = 'timed_out'
-        $descendantsBeforeKill = @(Get-DescendantProcessIds -RootPid $process.Id)
-        $metadata.descendant_pids = $descendantsBeforeKill
-
-        $treeKillError = $null
+        # Luôn thực thi taskkill + fallback kill parent ngay cả khi Win32_Process query thất bại
         if ($PSVersionTable.PSVersion.Major -ge 7 -and $TaskkillPath -eq 'taskkill.exe') {
             try {
                 $process.Kill($true)
             } catch {
-                $treeKillError = $_.Exception.Message
+                $treeKillErrors.Add($_.Exception.Message)
             }
         } else {
-            $prevEap = $ErrorActionPreference
-            try {
-                $ErrorActionPreference = 'Continue'
-                $null = & $TaskkillPath /PID $process.Id /T /F 2>&1
-            } catch {
-                $treeKillError = $_.Exception.Message
-            } finally {
-                $ErrorActionPreference = $prevEap
-            }
+            $err = Invoke-SafeTaskkill -TargetPid $process.Id -KillerPath $TaskkillPath
+            if ($err) { $treeKillErrors.Add($err) }
             if (-not $process.HasExited) {
                 try {
                     $process.Kill()
                 } catch [InvalidOperationException] {
-                    if (-not $process.HasExited) { $treeKillError = $_.Exception.Message }
+                    if (-not $process.HasExited) { $treeKillErrors.Add($_.Exception.Message) }
                 } catch {
-                    $treeKillError = $_.Exception.Message
+                    $treeKillErrors.Add($_.Exception.Message)
                 }
             }
         }
 
-        $parentExited = $process.WaitForExit(5000)
-
-        $deadline = [DateTimeOffset]::UtcNow.AddSeconds(5)
-        $trackedDescendants = @($descendantsBeforeKill + @(Get-DescendantProcessIds -RootPid $process.Id) | Select-Object -Unique)
-        $metadata.descendant_pids = $trackedDescendants
-        $remaining = @(Get-AliveProcessIds -Pids $trackedDescendants)
-        while ($remaining.Count -gt 0 -and [DateTimeOffset]::UtcNow -lt $deadline) {
-            Start-Sleep -Milliseconds 150
-            $remaining = @(Get-AliveProcessIds -Pids $trackedDescendants)
+        # Dừng bổ sung mọi descendant/grandchild đã ghi nhận (phòng trường hợp child trung gian đã thoát trước)
+        foreach ($descPid in @(Get-AliveProcessIds -Pids @($trackedDescendants))) {
+            $err = Invoke-SafeTaskkill -TargetPid $descPid -KillerPath $TaskkillPath
+            if ($err) { $treeKillErrors.Add($err) }
         }
-        $metadata.remaining_descendant_pids = $remaining
-
-        if (-not $parentExited) {
-            $metadata.process_terminated = $false
-            $msg = 'Tiến trình cha chưa xác nhận đã dừng sau timeout.'
-            if ($remaining.Count -gt 0) {
-                $msg += " Tiến trình con còn sống (PID: $($remaining -join ', '))."
-            }
-            if ($treeKillError) { $msg += " Chi tiết kill: $treeKillError" }
-            throw $msg
-        }
-
-        if ($remaining.Count -gt 0) {
-            $metadata.process_terminated = $false
-            $msg = "Tiến trình con vẫn còn sống sau timeout (PID: $($remaining -join ', '))."
-            if ($treeKillError) { $msg += " Chi tiết kill: $treeKillError" }
-            throw $msg
-        }
-
-        $metadata.process_terminated = $true
     }
+
+    $parentExited = $process.WaitForExit(5000)
+    Update-TrackedDescendants -RootPid $process.Id
+
+    $allTracked = @($trackedDescendants | Sort-Object)
+    $metadata.descendant_pids = $allTracked
+
+    $deadline = [DateTimeOffset]::UtcNow.AddSeconds(5)
+    $remaining = @(Get-AliveProcessIds -Pids $allTracked)
+    while ($remaining.Count -gt 0 -and [DateTimeOffset]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 150
+        $remaining = @(Get-AliveProcessIds -Pids $allTracked)
+    }
+    $metadata.remaining_descendant_pids = $remaining
+
+    if (-not $parentExited) {
+        $metadata.process_tree_verified = $false
+        $metadata.process_terminated = $false
+        $msg = 'Tiến trình cha chưa xác nhận đã dừng sau timeout.'
+        if ($remaining.Count -gt 0) { $msg += " Tiến trình con còn sống (PID: $($remaining -join ', '))." }
+        if ($treeKillErrors.Count -gt 0) { $msg += " Chi tiết kill: $($treeKillErrors -join '; ')" }
+        throw $msg
+    }
+
+    if ($remaining.Count -gt 0) {
+        $metadata.process_tree_verified = (-not $processQueryFailed)
+        $metadata.process_terminated = $false
+        $msg = "Tiến trình con/cháu vẫn còn sống sau cleanup (PID: $($remaining -join ', '))."
+        if ($treeKillErrors.Count -gt 0) { $msg += " Chi tiết kill: $($treeKillErrors -join '; ')" }
+        throw $msg
+    }
+
+    if ($processQueryFailed) {
+        $metadata.process_tree_verified = $false
+        $metadata.process_terminated = $false
+        throw "Không thể truy vấn Win32_Process để xác minh toàn bộ cây tiến trình ($processQueryError)."
+    }
+
+    $metadata.process_tree_verified = $true
+    $metadata.process_terminated = $true
 } catch {
     if ($null -ne $metadata.pid) {
         $metadata.status = 'runner_failed'

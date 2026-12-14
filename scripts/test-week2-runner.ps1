@@ -181,6 +181,96 @@ try {
         }
     }
 
+    # Test 6: Parent exits normally while child survives -> cleanup must detect/handle orphan child (both clean kill & failed kill)
+    $t6Root = Join-Path $tempRoot 'test6-parent-exit-orphan-child'
+    $orphanLauncher = Join-Path $tempRoot 'orphan-launcher.ps1'
+    @(
+        "`$c = Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',`"$childScript`") -WindowStyle Hidden -PassThru"
+        'for ($i = 0; $i -lt 30 -and -not (Test-Path -LiteralPath child.pid); $i++) { Start-Sleep -Milliseconds 100 }'
+        'exit 0'
+    ) | Set-Content -LiteralPath $orphanLauncher -Encoding UTF8
+
+    $t6Threw = $false
+    try {
+        $null = & $runExperiment -SampleId 'FIXTURE-MARKER' -Binary $cmdExe -Sha256 $cmdHash `
+            -TimeoutSeconds 10 -OutputRoot $t6Root -TaskkillPath $noopKiller `
+            -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$orphanLauncher`"")
+    } catch {
+        $t6Threw = $true
+    }
+    $t6Dir = @(Get-ChildItem -LiteralPath $t6Root -Directory)[0].FullName
+    $t6Meta = Get-Content -LiteralPath (Join-Path $t6Dir 'run.json') -Raw | ConvertFrom-Json
+    $t6ChildPid = [int]((Get-Content -LiteralPath (Join-Path $t6Dir 'child.pid') -Raw).Trim())
+    try {
+        if (-not $t6Threw -or $t6Meta.status -ne 'runner_failed' -or $t6Meta.process_terminated -ne $false -or @($t6Meta.remaining_descendant_pids) -notcontains $t6ChildPid) {
+            throw "Test 6 FAILED: orphan child after normal parent exit was not caught (status=$($t6Meta.status), terminated=$($t6Meta.process_terminated), remaining=$($t6Meta.remaining_descendant_pids -join ','))"
+        }
+        Write-Log "Test 6 PASS: parent exited normally with surviving child=$t6ChildPid -> caught as runner_failed, process_terminated=False"
+    } finally {
+        foreach ($remPid in @($t6ChildPid) + @($t6Meta.remaining_descendant_pids)) {
+            Stop-Process -Id $remPid -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    # Test 7: Intermediate child exits before grandchild -> continuous tracking must catch & terminate grandchild on timeout
+    $t7Root = Join-Path $tempRoot 'test7-grandchild'
+    $grandchildScript = Join-Path $tempRoot 'grandchild-sleeper.ps1'
+    @(
+        '$PID | Set-Content -LiteralPath grandchild.pid -NoNewline -Encoding ASCII'
+        'Start-Sleep -Seconds 30'
+    ) | Set-Content -LiteralPath $grandchildScript -Encoding UTF8
+
+    $intermediateScript = Join-Path $tempRoot 'intermediate-child.ps1'
+    @(
+        "Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',`"$grandchildScript`") -WindowStyle Hidden"
+        'for ($i = 0; $i -lt 30 -and -not (Test-Path -LiteralPath grandchild.pid); $i++) { Start-Sleep -Milliseconds 100 }'
+        'exit 0'
+    ) | Set-Content -LiteralPath $intermediateScript -Encoding UTF8
+
+    $t7ParentScript = Join-Path $tempRoot 'parent-waiter.ps1'
+    @(
+        "Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',`"$intermediateScript`") -WindowStyle Hidden -Wait"
+        'Start-Sleep -Seconds 30'
+    ) | Set-Content -LiteralPath $t7ParentScript -Encoding UTF8
+
+    $t7Dir = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $cmdExe -Sha256 $cmdHash `
+        -TimeoutSeconds 4 -OutputRoot $t7Root `
+        -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$t7ParentScript`"")
+    $t7Meta = Get-Content -LiteralPath (Join-Path $t7Dir 'run.json') -Raw | ConvertFrom-Json
+    $t7GrandPid = [int]((Get-Content -LiteralPath (Join-Path $t7Dir 'grandchild.pid') -Raw).Trim())
+    $t7GrandAlive = $null -ne (Get-Process -Id $t7GrandPid -ErrorAction SilentlyContinue)
+    try {
+        if ($t7Meta.status -ne 'timed_out' -or -not $t7Meta.process_terminated -or $t7GrandAlive -or @($t7Meta.descendant_pids) -notcontains $t7GrandPid) {
+            throw "Test 7 FAILED: grandchild $t7GrandPid was missed (status=$($t7Meta.status), grandAlive=$t7GrandAlive, descendants=$($t7Meta.descendant_pids -join ','))"
+        }
+        Write-Log "Test 7 PASS: intermediate child exited early; grandchild=$t7GrandPid tracked and terminated (grandchild_alive=$t7GrandAlive, process_terminated=$($t7Meta.process_terminated))"
+    } finally {
+        Stop-Process -Id $t7GrandPid -Force -ErrorAction SilentlyContinue
+    }
+
+    # Test 8: Win32_Process query failure -> runner MUST still attempt taskkill/fallback AND NOT claim process_terminated=true
+    $t8Root = Join-Path $tempRoot 'test8-cim-failure'
+    $t8Threw = $false
+    try {
+        $null = & $runExperiment -SampleId 'FIXTURE-TIMEOUT' -Binary $cmdExe -Sha256 $cmdHash `
+            -TimeoutSeconds 3 -OutputRoot $t8Root -ProcessQueryMode 'fail' `
+            -Arguments @('/c', "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$childScript`"")
+    } catch {
+        $t8Threw = $true
+    }
+    $t8Dir = @(Get-ChildItem -LiteralPath $t8Root -Directory)[0].FullName
+    $t8Meta = Get-Content -LiteralPath (Join-Path $t8Dir 'run.json') -Raw | ConvertFrom-Json
+    $t8ParentAlive = $null -ne (Get-Process -Id $t8Meta.pid -ErrorAction SilentlyContinue)
+    $t8ChildPid = if (Test-Path -LiteralPath (Join-Path $t8Dir 'child.pid')) { [int]((Get-Content -LiteralPath (Join-Path $t8Dir 'child.pid') -Raw).Trim()) } else { 0 }
+    try {
+        if (-not $t8Threw -or $t8ParentAlive -or $t8Meta.process_terminated -ne $false -or $t8Meta.process_tree_verified -ne $false -or $t8Meta.status -ne 'runner_failed') {
+            throw "Test 8 FAILED: CIM query failure handling invalid (parentAlive=$t8ParentAlive, status=$($t8Meta.status), terminated=$($t8Meta.process_terminated), verified=$($t8Meta.process_tree_verified))"
+        }
+        Write-Log "Test 8 PASS: Win32_Process query failure still killed parent (parent_alive=$t8ParentAlive) and refused to claim process_terminated=True (process_tree_verified=$($t8Meta.process_tree_verified), status=$($t8Meta.status))"
+    } finally {
+        if ($t8ChildPid -ge 1) { Stop-Process -Id $t8ChildPid -Force -ErrorAction SilentlyContinue }
+    }
+
     if ($SaveEvidence) {
         $evDir = [IO.Path]::GetFullPath($EvidenceDir)
         $null = New-Item -ItemType Directory -Path $evDir -Force
@@ -193,7 +283,7 @@ try {
         Write-Log "Saved verification log and timeout sample to $evDir"
     }
 
-    Write-Output 'ALL 5 WEEK 2 RUNNER TESTS PASSED.'
+    Write-Output 'ALL 8 WEEK 2 RUNNER TESTS PASSED.'
 } finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
