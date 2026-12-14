@@ -1,12 +1,12 @@
 {
-  "schema": "tv4-d1-config/1.1",
-  "version": "1.1.0",
+  "schema": "tv4-d1-config/1.2",
+  "version": "1.2.0",
   "detector_name": "D1",
   "input_contract": {
     "static_format": "per-sample JSON directory (tv2-d1-static-input/1.0)",
     "dynamic_format": "consolidated CSV (schemas/d1-dynamic-input.schema.json v1.0.0; sample configs/tv4/sample-valid-dynamic-input.csv)",
     "join_key": "sha256",
-    "dedup_key": "run_id",
+    "dedup_key": "run_id (xác minh nhất quán pid và batch_id trước khi hợp nhất)",
     "null_policy": "Giá trị null, trường missing hoặc giá trị ngoài whitelist enum không được quy về benign (0.0/not_detected); chuyển sang analysis_failed."
   },
   "static_rules": {
@@ -33,13 +33,15 @@
   "dynamic_rules": {
     "min_valid_runs_for_majority": 2,
     "allow_single_run_in_dev": false,
-    "require_collector_success": true,
+    "require_explicit_collector_success_per_source": true,
+    "require_consistent_capture_identity_on_merge": true,
+    "conflict_resolution_policy": "order_independent_analysis_failed",
     "valid_api_resolution_enum": ["observed", "not_observed"],
     "valid_indirect_call_enum": ["true", "false", "observed", "not_observed"],
     "observed_resolve_with_unmeasured_indirect_status": "analysis_failed",
     "deduplicate_by_run_id": true,
     "dynamic_only_can_emit_api_hashing": false,
-    "notes": "Khử trùng lặp theo run_id (hợp nhất Procmon + debugger cùng run_id thành 1 lượt duy nhất). Chỉ khi api_resolution_status=not_observed mới tính là âm tính có phép đo (not_detected); nếu api_resolution_status=observed nhưng indirect_call_status=not_measured thì trả analysis_failed."
+    "notes": "Chỉ lấy field đo từ bản ghi có collector_status=success tường minh; cùng run_id nhưng khác pid/batch_id hoặc mâu thuẫn giá trị đo trả analysis_failed (bất biến thứ tự dòng CSV)."
   },
   "fusion_rules": {
     "allow_static_fallback_when_dynamic_missing": false,

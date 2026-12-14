@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """Bộ phát hiện D1 tích hợp static (TV2) + dynamic/memory (TV3) (G2-TV4-02).
 
-Nguyên tắc thiết kế (cập nhật sau re-review TV3 trên PR #16):
+Nguyên tắc thiết kế (v1.2.0 – cập nhật sau re-review TV3 trên PR #16):
 - Độc lập hoàn toàn với ground truth: KHÔNG đọc `evaluation/ground-truth.csv`,
   `role`, `variant` hay log tự khai của PoC.
 - Khớp dữ liệu giữa static JSON (TV2) và dynamic CSV (TV3) tuyệt đối theo `sha256`.
-- Kiểm tra whitelist enum chặt cho `api_resolution_status` và `indirect_call_status`:
-  trường hợp `api_resolution_status=observed` + `indirect_call_status=not_measured`
-  trả `analysis_failed` (KHÔNG rơi xuống `not_detected`).
-- Khử trùng lặp theo `run_id`: hai bản ghi cùng `(sha256, run_id)` (ví dụ Procmon +
-  debugger của cùng một lượt, hoặc dòng bị lặp) được hợp nhất thành 1 lượt duy nhất;
-  bản ghi thiếu `run_id` hợp lệ không được đếm vào đa số `>= 2/3`.
-- Xuất một trong 4 trạng thái chuẩn: `api_hashing_detected`,
-  `dynamic_resolution_observed`, `not_detected`, `analysis_failed`.
+- Bảo toàn `collector_status` theo từng nguồn: KHÔNG suy diễn `success` từ resolution enum;
+  chỉ nhận giá trị đo từ bản ghi có `collector_status == "success"`.
+- Xác minh định danh capture (`pid`, `batch_id`) khi hợp nhất cùng `run_id`:
+  nếu cùng `run_id` nhưng khác `pid` hoặc khác `batch_id` -> `analysis_failed`.
+- Xử lý conflict bất biến với thứ tự dòng CSV: nếu cùng `run_id` có 2 giá trị đo
+  mâu thuẫn (`observed` vs `not_observed`, hoặc `true` vs `false`) -> `analysis_failed`.
+- Whitelist enum chặt cho `api_resolution_status` và `indirect_call_status`.
 """
 
 from __future__ import annotations
@@ -36,6 +35,7 @@ STATUS_TO_BINARY: dict[str, str] = {
 VALID_API_RESOLUTION = frozenset({"observed", "not_observed"})
 VALID_INDIRECT_CALL = frozenset({"true", "false", "observed", "not_observed"})
 INVALID_RUN_ID_TOKENS = frozenset({"", "missing", "none", "null", "n/a", "unknown"})
+INVALID_META_TOKENS = frozenset({"", "missing", "none", "null", "n/a", "unknown"})
 
 
 def normalize_sha(value: str | None) -> str:
@@ -44,6 +44,31 @@ def normalize_sha(value: str | None) -> str:
 
 def is_valid_sha256(value: str) -> bool:
     return len(value) == 64 and all(ch in "0123456789ABCDEF" for ch in value)
+
+
+def parse_valid_pid(value: Any) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    text = str(value).strip()
+    if text.lower() in INVALID_META_TOKENS:
+        return None
+    try:
+        parsed = int(text)
+    except ValueError:
+        return None
+    return parsed if parsed >= 1 else None
+
+
+def normalize_optional_token(value: str | None) -> str | None:
+    text = (value or "").strip()
+    return None if text.lower() in INVALID_META_TOKENS else text
+
+
+def normalize_indirect_semantic(value: str) -> str:
+    """Chuẩn hóa indirect_call_status về 2 cực ngữ nghĩa để phát hiện mâu thuẫn."""
+    if value in {"true", "observed"}:
+        return "observed"
+    return "not_observed"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -88,7 +113,9 @@ def load_dynamic_csv(
                     {
                         "source": "dynamic",
                         "run_id": (row.get("run_id") or "").strip(),
-                        "collector_status": (row.get("collector_status") or "").strip().lower(),
+                        "batch_id": normalize_optional_token(row.get("batch_id")),
+                        "pid": parse_valid_pid(row.get("pid") or row.get("debug_pid")),
+                        "collector_status": (row.get("collector_status") or "").strip().lower() or "missing",
                         "api_resolution_status": (row.get("api_resolution_status") or "").strip().lower(),
                         "indirect_call_status": (row.get("indirect_call_status") or "").strip().lower(),
                         "module_map_status": (row.get("module_map_status") or "").strip().lower(),
@@ -103,12 +130,16 @@ def load_dynamic_csv(
                 vm_sha = normalize_sha(row.get("binary_sha256_vm"))
                 if not is_valid_sha256(vm_sha):
                     continue
+                # Bảo toàn collector_status tường minh; tuyệt đối KHÔNG tự suy diễn "success"
+                collector_st = (row.get("collector_status") or "").strip().lower() or "missing"
                 res_st = (row.get("resolution_status") or row.get("api_resolution_status") or "").strip().lower()
                 by_sha.setdefault(vm_sha, []).append(
                     {
                         "source": "memory",
                         "run_id": (row.get("run_id") or "").strip(),
-                        "collector_status": "success" if res_st in VALID_API_RESOLUTION else "incomplete",
+                        "batch_id": normalize_optional_token(row.get("batch_id")),
+                        "pid": parse_valid_pid(row.get("debug_pid") or row.get("pid")),
+                        "collector_status": collector_st,
                         "api_resolution_status": res_st,
                         "indirect_call_status": (row.get("indirect_call_status") or "").strip().lower(),
                         "module_map_status": "observed" if row.get("module_base") else "missing",
@@ -216,24 +247,61 @@ def evaluate_static(
 
 
 def merge_records_same_run(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Hợp nhất nhiều bản ghi cùng run_id (ví dụ Procmon + debugger) thành 1 lượt chạy duy nhất."""
-    merged = dict(records[0])
-    refs: list[str] = []
-    for rec in records:
-        if rec.get("ref") and rec["ref"] not in refs:
-            refs.append(str(rec["ref"]))
-        # Nếu bất kỳ nguồn nào của cùng run_id đã đo được trường hợp lệ trong whitelist, ưu tiên giá trị đã đo
-        if rec.get("collector_status") == "success":
-            merged["collector_status"] = "success"
-        if rec.get("api_resolution_status") in VALID_API_RESOLUTION:
-            merged["api_resolution_status"] = rec["api_resolution_status"]
-        if rec.get("indirect_call_status") in VALID_INDIRECT_CALL:
-            merged["indirect_call_status"] = rec["indirect_call_status"]
-        if rec.get("module_map_status") == "observed":
-            merged["module_map_status"] = "observed"
-    merged["ref"] = " | ".join(refs) if refs else None
-    merged["merged_record_count"] = len(records)
-    return merged
+    """Hợp nhất các bản ghi cùng (sha256, run_id) một cách xác định, bất biến thứ tự dòng.
+
+    - Kiểm tra nhất quán định danh capture (PID, batch_id): khác PID hoặc khác batch_id -> conflict.
+    - Chỉ chấp nhận field đo từ nguồn có `collector_status == "success"`.
+    - Nếu các nguồn hợp lệ đưa ra giá trị đo mâu thuẫn (`observed` vs `not_observed`, hoặc `true` vs `false`)
+      -> ghi nhận conflict (trả `analysis_failed`, bất biến với thứ tự dòng CSV).
+    """
+    run_id = (records[0].get("run_id") or "").strip()
+    refs = sorted({str(r["ref"]) for r in records if r.get("ref")})
+    pids = sorted({r["pid"] for r in records if r.get("pid") is not None})
+    batches = sorted({r["batch_id"] for r in records if r.get("batch_id")})
+
+    identity_conflict: str | None = None
+    if len(pids) > 1 or len(batches) > 1:
+        identity_conflict = f"conflicting_capture_identity_same_run (pids={pids}, batches={batches})"
+
+    ok_records = [r for r in records if r.get("collector_status") == "success"]
+    failed_sources = sorted(
+        {f"{r.get('source')}:{r.get('collector_status')}" for r in records if r.get("collector_status") != "success"}
+    )
+
+    # Chỉ trích xuất giá trị đo hợp lệ từ các bản ghi có collector_status == "success"
+    api_res_set = sorted(
+        {r["api_resolution_status"] for r in ok_records if r.get("api_resolution_status") in VALID_API_RESOLUTION}
+    )
+    ind_sem_set = sorted(
+        {
+            normalize_indirect_semantic(r["indirect_call_status"])
+            for r in ok_records
+            if r.get("indirect_call_status") in VALID_INDIRECT_CALL
+        }
+    )
+    module_obs = any(r.get("module_map_status") == "observed" for r in ok_records)
+
+    measurement_conflict: str | None = None
+    if len(api_res_set) > 1 or len(ind_sem_set) > 1:
+        measurement_conflict = (
+            f"conflicting_measurements_same_run (api_resolution={api_res_set}, indirect_call={ind_sem_set})"
+        )
+
+    return {
+        "source": "dynamic" if len(records) == 1 else "aggregator",
+        "run_id": run_id,
+        "pids": pids,
+        "batches": batches,
+        "collector_status": "success" if ok_records else (records[0].get("collector_status") or "missing"),
+        "failed_sources": failed_sources,
+        "api_resolution_status": api_res_set[0] if len(api_res_set) == 1 else "not_measured",
+        "indirect_call_status": ind_sem_set[0] if len(ind_sem_set) == 1 else "not_measured",
+        "module_map_status": "observed" if module_obs else "not_measured",
+        "identity_conflict": identity_conflict,
+        "measurement_conflict": measurement_conflict,
+        "ref": " | ".join(refs) if refs else None,
+        "merged_record_count": len(records),
+    }
 
 
 def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -250,13 +318,35 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
             },
         )
 
+    if row.get("identity_conflict"):
+        return (
+            "analysis_failed",
+            {
+                "source": row["source"],
+                "signal": "conflicting_capture_identity_same_run",
+                "detail": f"run_id={run_id} {row['identity_conflict']}",
+                "ref": row.get("ref"),
+            },
+        )
+
+    if row.get("measurement_conflict"):
+        return (
+            "analysis_failed",
+            {
+                "source": row["source"],
+                "signal": "conflicting_measurements_same_run",
+                "detail": f"run_id={run_id} {row['measurement_conflict']}",
+                "ref": row.get("ref"),
+            },
+        )
+
     if row.get("collector_status") != "success":
         return (
             "analysis_failed",
             {
                 "source": row["source"],
                 "signal": "collector_not_success",
-                "detail": f"run_id={run_id} collector_status={row.get('collector_status')}",
+                "detail": f"run_id={run_id} collector_status={row.get('collector_status')} failed_sources={row.get('failed_sources')}",
                 "ref": row.get("ref"),
             },
         )
@@ -265,12 +355,13 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
     ind_status = (row.get("indirect_call_status") or "").strip().lower()
 
     if res_status not in VALID_API_RESOLUTION:
+        extra = f" failed_sources={row.get('failed_sources')}" if row.get("failed_sources") else ""
         return (
             "analysis_failed",
             {
                 "source": row["source"],
                 "signal": "api_resolution_not_measured_or_invalid",
-                "detail": f"run_id={run_id} api_resolution_status={res_status}",
+                "detail": f"run_id={run_id} api_resolution_status={res_status}{extra}",
                 "ref": row.get("ref"),
             },
         )
@@ -286,7 +377,6 @@ def evaluate_dynamic_single_run(row: dict[str, Any]) -> tuple[str, dict[str, Any
             },
         )
 
-    # res_status == "observed": bắt buộc indirect_call_status phải nằm trong whitelist đã đo
     if ind_status not in VALID_INDIRECT_CALL:
         return (
             "analysis_failed",
@@ -324,7 +414,7 @@ def aggregate_dynamic_runs(
     runs: list[dict[str, Any]],
     config: dict[str, Any],
 ) -> tuple[str, str, list[dict[str, Any]], dict[str, Any]]:
-    """Khử trùng lặp theo run_id rồi gộp đa số (>= min_valid_runs_for_majority)."""
+    """Khử trùng lặp theo run_id (kèm kiểm tra định danh & conflict) rồi gộp đa số (>= 2/3)."""
     dyn_cfg = config["dynamic_rules"]
     min_valid = 1 if dyn_cfg.get("allow_single_run_in_dev") else int(dyn_cfg["min_valid_runs_for_majority"])
 
@@ -352,7 +442,7 @@ def aggregate_dynamic_runs(
         else:
             grouped_by_run_id.setdefault(rid, []).append(row)
 
-    dedup_runs = [merge_records_same_run(group) for group in grouped_by_run_id.values()]
+    dedup_runs = [merge_records_same_run(grouped_by_run_id[rid]) for rid in sorted(grouped_by_run_id)]
 
     run_statuses: list[str] = []
     evidences: list[dict[str, Any]] = []
@@ -494,8 +584,8 @@ def predict_sample(
         "schema": "tv4-prediction/1.0",
         "detector": {
             "name": config.get("detector_name", "D1"),
-            "version": "1.1.0",
-            "config_version": config.get("version", "1.1.0"),
+            "version": "1.2.0",
+            "config_version": config.get("version", "1.2.0"),
         },
         "mode": mode,
         "sample_id": sample_id,
