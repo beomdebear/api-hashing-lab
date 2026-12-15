@@ -1,23 +1,32 @@
-﻿{
+{
+  "schema_version": 1,
   "task_id": "G2-TV3-01",
+  "run_id": "missing",
+  "binary_sha256_vm": "not_verified",
+  "module": "kernel32.dll",
+  "source": "x64dbg",
+  "verification_status": "observed",
+  "memory_snapshot_status": "not_measured",
   "sample_id": "P1",
   "pid": 8356,
   "thread_id": 1992,
-  "module": "kernel32.dll",
+  "observed_at": "2026-12-06T04:18",
+  "time_kind": "screen_clock_minute",
   "module_base": "0x00007FFD3D140000",
+  "dll_version": "10.0.26100.9278 (WinBuild.160101.0800)",
+  "dll_version_evidence_path": "evidence/G2/TV3/G2-TV3-02/batch-procmon.PML",
+  "dll_version_evidence_commit": "4da9605eaf6add9a73f25f6de4d1e3d6da905e4a",
+  "evidence_source": "evidence/G1/TV3/G1-TV3-03/P1_kernel32_module_map.png",
+  "source_commit": "54a4d77c84dad3e34ebdd7d6591f8c48eecf0bff",
   "api_addresses": [
     {
       "api": "CreateFileW",
       "returned_address": "0x00007FFD3D1970B0",
       "rva": "0x570B0",
       "indirect_call_address": "0x00007FF7A2FD15B1",
-      "call_target_verified": true
+      "indirect_call_verified": "true",
+      "api_evidence_path": "evidence/G1/TV3/G1-TV3-03/P1_CreateFileW_return.png",
+      "call_evidence_path": "evidence/G1/TV3/G1-TV3-03/P1_call_target.png"
     }
-  ],
-  "evidence_source": "G1-TV3-03 x64dbg screenshots",
-  "limitations": [
-    "Addresses belong to P1 debug session PID 8356",
-    "No raw memory snapshot collected",
-    "Only CreateFileW indirect call verified"
   ]
 }

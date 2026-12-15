@@ -1,115 +1,19 @@
-﻿# G1-TV3-03 – Phân tích động P1 (DJB2 API Hashing)
+# G1-TV3-03 · Phân tích động P1
 
-## 1. Thông tin thực nghiệm
+Hai phiên ngày 06/12/2026 trên Windows 11 x64 trong VMware được ghi riêng trong [sessions.csv](sessions.csv). Run ID gốc của cả hai phiên còn `missing`. Đường dẫn trong CSV tính từ repo root.
 
-- Thành viên: TV3
-- Ngày thực nghiệm: 06/12/2026
-- Mẫu: P1.exe
-- Build ID: 20261206-183911-669
-- SHA-256: B8C61E6461F768D32717E3C3CD8B6BE29254527DE1B784379F05C2B6B2F757A4
-- Môi trường: Windows 11 x64 trên VMware
-- Công cụ: Process Monitor, x64dbg, PowerShell
+## Procmon
 
-## 2. Mục tiêu
+[P1_procmon_trace.PML](P1_procmon_trace.PML) ghi Process Start của PID **8120** lúc `2026-12-06T12:01:19.9702377Z` và Exit 0 lúc `2026-12-06T12:02:21.1944981Z`. CreateFile tại `12:02:20.9005405Z` trên TID 1088 khớp ảnh Event Properties hiển thị `04:02:20.9005405` giờ VM. Ảnh và PML ghi CreateFile, WriteFile (16 byte) và CloseFile thành công với `C:\APIHashingLab\samples\P1\marker.txt`. CloseFile là sự kiện hệ thống file. PML ghi Process Monitor 4.12 qua metadata image. File PMC, cấu hình đầy đủ, và SHA đã đo trong VM của phiên này `missing` hoặc `not_verified` vì trace và ảnh thiếu những trường đó.
 
-Quan sát quá trình P1 phân giải API khi thực thi, ghi nhận
-địa chỉ trả về và xác minh địa chỉ đã resolve được sử dụng
-trong lời gọi gián tiếp.
+## x64dbg
 
-## 3. Kết quả Procmon
+PID **8356**, TID **1992**, nhãn x64dbg May 27 2026 (TitanEngine). Ảnh `P1_GetProcAddress_CreateFileW.png` cho thấy caller return address `0x00007FF7A2FD13B7` lúc 04:16 theo đồng hồ VM. Ảnh `P1_CreateFileW_return.png` ghi giá trị API trả về `0x00007FFD3D1970B0`. Base `0x00007FFD3D140000` lấy từ Memory Map, cho RVA `0x570B0`. Cặp ảnh indirect call và call target chứng minh RIP tới CreateFileW sau lệnh gọi tại `0x00007FF7A2FD15B1`. WriteFile và CloseHandle hiện diện dưới dạng con trỏ có nhãn trong ảnh stack. Call target và giá trị GetProcAddress trả về riêng cho chúng vẫn là `not_verified`. Các ảnh ghi nhận API resolution và đích gọi CreateFileW. Vòng DJB2 chưa được đo.
 
-Quan sát được các sự kiện trên file:
+Metadata tiến trình trong `evidence/G2/TV3/G2-TV3-02/batch-procmon.PML` tại commit PR #7 `4da9605eaf6add9a73f25f6de4d1e3d6da905e4a` cũng ghi P1 PID 8356, đúng image path và kernel32.dll base trong ảnh. Parent PID 8188 là `x64dbg.exe`. Metadata ghi thời điểm tạo tiến trình `2026-12-06T12:10:44.7649092Z` và DLL version `10.0.26100.9278 (WinBuild.160101.0800)`. Mốc UTC lấy từ trường `start_time` của bản ghi trong bảng process của PML (FILETIME `134410326447649092`). Đây là thời điểm Windows tạo tiến trình và được ghi ở `process_created_utc`. `observed_at` và `evidence_path` trỏ giờ quan sát trên ảnh GetProcAddress. PML cung cấp metadata nhận dạng tiến trình và DLL, còn ảnh x64dbg cung cấp bằng chứng quan sát API. Ảnh chụp lúc 04:16 theo đồng hồ VM và lượt batch P1 mang PID 8100. X64dbg config và SHA VM của PID 8356 vẫn thiếu.
 
-C:\APIHashingLab\samples\P1\marker.txt
+## Nguồn build và tái lập
 
-| Operation | Result | Ghi chú |
-|---|---|---|
-| CreateFile | SUCCESS | Tạo file mới |
-| WriteFile | SUCCESS | Ghi 16 byte |
-| CloseFile | SUCCESS | Đóng file |
+Manifest local `artifacts/builds/tv1/20261206-183911-669/build-manifest.csv` ghi SHA host `B8C61E6461F768D32717E3C3CD8B6BE29254527DE1B784379F05C2B6B2F757A4`, MSVC 19.44.35208.0, x64, `/Od /MD /W4 /TC`. SHA khớp file EXE host. Manifest thiếu source commit của lần build. Source tham khảo tại `samples/api_hashing/P1_djb2/main.c` ở `c6c7a7a2ea82d588b7151cf6b6dd7cecd352e574`. SHA host chỉ là tham chiếu để đối chiếu riêng với từng phiên.
 
-Minh chứng:
-- P1_procmon_createfile.png
-- P1_procmon_writefile.png
-- P1_procmon_closefile.png
-- P1_procmon_trace.PML
-
-Lưu ý: CloseFile trong Procmon không trực tiếp chứng minh
-lời gọi API CloseHandle.
-
-## 4. Kết quả x64dbg
-
-Phiên debug:
-- PID: 8356
-- Thread ID: 1992
-- API quan sát: CreateFileW
-- Lời gọi GetProcAddress có địa chỉ trả về trong P1:
-  0x00007FF7A2FD13B7
-
-Địa chỉ API:
-- Module: kernel32.dll
-- Base: 0x00007FFD3D140000
-- CreateFileW: 0x00007FFD3D1970B0
-- RVA: 0x570B0
-
-Công thức:
-RVA = 0x00007FFD3D1970B0 - 0x00007FFD3D140000
-    = 0x570B0
-
-## 5. Xác minh lời gọi gián tiếp
-
-Đã quan sát lệnh tại:
-
-0x00007FF7A2FD15B1
-
-call qword ptr [rsp+68]
-
-Con trỏ tại [rsp+68] trỏ đến kernel32.CreateFileW.
-
-Sau khi Step Into bằng F7:
-- RIP = 0x00007FFD3D1970B0
-- Module = kernel32.dll
-- API = CreateFileW
-
-Điều này xác nhận P1 sử dụng con trỏ API đã phân giải.
-
-Minh chứng:
-- P1_GetProcAddress_CreateFileW.png
-- P1_CreateFileW_return.png
-- P1_kernel32_module_map.png
-- P1_indirect_call.png
-- P1_call_target.png
-
-## 6. Giới hạn
-
-- Chưa có ảnh debugger riêng về vòng hash DJB2.
-- Bằng chứng runtime xác minh resolve và indirect call,
-  không tự nó chứng minh thuật toán hashing.
-- Chưa xác minh call target của WriteFile và CloseHandle.
-- Địa chỉ tuyệt đối chỉ áp dụng cho phiên PID 8356.
-- PML và phiên x64dbg có thể thuộc hai lần chạy khác nhau,
-  không được coi là một run_id duy nhất.
-- Cần đối chiếu thuật toán DJB2 với source P1 khi viết
-  phần cơ chế.
-
-## 7. Hướng dẫn tái chạy
-
-1. Dùng binary P1.exe có SHA-256 đúng như trên.
-2. Chạy trong Windows VM có snapshot, ngắt Internet.
-3. Tạo thư mục làm việc sạch, chưa có marker.txt.
-4. Dùng Procmon lọc Process Name = P1.exe.
-5. Chạy P1 và lưu trace PML ở định dạng Native.
-6. Dùng x64dbg đặt breakpoint kernel32.GetProcAddress.
-7. Chỉ chọn lời gọi có return address thuộc P1.exe.
-8. Ghi tên API từ RDX và địa chỉ trả về từ RAX.
-9. Ghi module base trong Memory Map rồi tính RVA.
-10. Xác minh call target bằng Step Into tại lời gọi gián tiếp.
-
-## 8. Kết luận
-
-Đã quan sát được P1 tạo marker và sử dụng địa chỉ
-kernel32.CreateFileW sau khi phân giải API.
-
-Kết quả phù hợp với mục tiêu thu bằng chứng runtime
-cho G1-TV3-03, nhưng không thay thế phân tích riêng
-về vòng hash DJB2.
+Trên VM, xác nhận SHA với `Get-FileHash -LiteralPath $exe -Algorithm SHA256`, tạo thư mục sạch và ghi run ID, PID, image path, timestamp có múi giờ. Với Procmon, bắt đầu capture trước khi launch, lọc Process Name = P1.exe, giữ Process/Thread và File System, tắt Drop Filtered Events, lưu PMC, phiên bản, PML và CSV. Mở phiên x64dbg mới với thư mục và ID riêng. Lưu ghi chú breakpoint GetProcAddress, ảnh caller, RAX khi quay về, Memory Map và ảnh step-into xác minh đích gọi cho phiên đó.

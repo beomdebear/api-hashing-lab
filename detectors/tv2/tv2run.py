@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -39,13 +40,21 @@ def read_manifest(path):
         return list(csv.DictReader(handle))
 
 
+def manifest_name(path):
+    path = Path(path).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+
+
 def run(args):
     config_dir = ROOT / "configs" / "tv2"
     rows = [r for r in read_manifest(args.manifest) if args.split == "all" or r["split"] == args.split]
     if not rows:
         raise SystemExit(f"no samples for split {args.split}")
-    if args.split in ("test", "all") and not args.lock:
-        raise SystemExit("the test split requires --lock")
+    if args.split in ("test", "diagnostic", "all") and not args.lock:
+        raise SystemExit("the test and diagnostic splits require --lock")
+    tag = getattr(args, "tag", "") or ""
+    if tag and not re.fullmatch(r"[a-z0-9]+", tag):
+        raise SystemExit("--tag must be lowercase letters and digits")
     if args.lock:
         changed = tv2freeze.verify(Path(args.lock))
         if changed:
@@ -53,7 +62,7 @@ def run(args):
     extractor = load_json(config_dir / "extractor.json")
     configs = {name: load_json(config_dir / CONFIGS[name]) for name in args.detectors.split(",")}
     now = datetime.now(timezone.utc)
-    run_id = f"R-{now:%Y%m%dT%H%M%SZ}-{args.split}-{extractor['version']}"
+    run_id = f"R-{now:%Y%m%dT%H%M%SZ}-{args.split}-{extractor['version']}" + (f"-{tag}" if tag else "")
     out = Path(args.out_root) / run_id
     records = []
     for row in rows:
@@ -94,19 +103,21 @@ def run(args):
                         "code_sha256": tv2features.code_digest()},
           "detectors": {n: {"version": c["version"], "config_sha256": tv2features.canonical_digest(c)}
                         for n, c in configs.items()},
-          "manifest_sha256": tv2freeze.file_digest(Path(args.manifest)), "samples": records}, out / "run.json")
+          "manifest": manifest_name(args.manifest), "manifest_sha256": tv2freeze.file_digest(Path(args.manifest)),
+          "samples": records}, out / "run.json")
     print(out)
     return out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", required=True, choices=("dev", "test", "probe", "all"))
+    parser.add_argument("--split", required=True, choices=("dev", "test", "diagnostic", "probe", "all"))
     parser.add_argument("--manifest", default=str(ROOT / "configs/tv2/manifest-provisional.csv"))
     parser.add_argument("--detectors", default="d0,static-only")
     parser.add_argument("--out-root", default=str(ROOT / "artifacts/runs/tv2"))
     parser.add_argument("--lock")
     parser.add_argument("--keep-input", action="store_true")
+    parser.add_argument("--tag", default="", help="suffix for the run ID, e.g. tv4split for the official split")
     run(parser.parse_args())
 
 

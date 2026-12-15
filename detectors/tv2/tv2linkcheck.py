@@ -23,7 +23,7 @@ CODE = re.compile(r"`([^`\n]+)`")
 PREFIXES = ("tv2/", "docs/", "evidence/", "configs/", "schemas/", "detectors/", "scripts/", "tests/", "samples/", "ban-giao/", "prompt-claude/")
 # These images are produced by the user-run capture step and are tracked as missing.
 PENDING_IMAGE = re.compile(r"evidence/G\d/TV2/G\d-TV2-\d\d/images/?")
-RELATIVE_EVIDENCE = re.compile(r"^(ghidra-headless|runs|d1-input-dev)/?$")
+RELATIVE_EVIDENCE = re.compile(r"^(ghidra-headless|runs|d1-input-(dev|test|diagnostic))/?$")
 # Named on purpose when documents explain the move. Files under it are still reported.
 REMOVED_DIRS = {"docs/tv2"}
 
@@ -79,10 +79,13 @@ def check_versions():
     digests = {k: tv2features.canonical_digest(json.loads((ROOT / "configs/tv2" / v).read_text(encoding="utf-8"))) for k, v in configs.items()}
     code = tv2features.code_digest()
     report = (ROOT / "tv2/G3-TV2-02/static-detector-report.md").read_text(encoding="utf-8")
-    # The report cites the newest run of each split; older runs stay as history.
-    latest = [sorted((ROOT / base).glob(f"R-*-{split}-{VERSION}"))[-1] for base, split in (
-        ("evidence/G2/TV2/G2-TV2-01/runs", "dev"), ("evidence/G3/TV2/G3-TV2-01/runs", "test"),
-        ("evidence/G3/TV2/G3-TV2-01/runs", "probe"))]
+    # The report cites the newest run of each split of TV4's official split (tag tv4split) and the
+    # newest compiler-probe run; older runs, including the provisional-split runs, stay as history.
+    latest = [sorted((ROOT / base).glob(pattern))[-1] for base, pattern in (
+        ("evidence/G2/TV2/G2-TV2-01/runs", f"R-*-dev-{VERSION}-tv4split"),
+        ("evidence/G3/TV2/G3-TV2-01/runs", f"R-*-test-{VERSION}-tv4split"),
+        ("evidence/G3/TV2/G3-TV2-01/runs", f"R-*-diagnostic-{VERSION}-tv4split"),
+        ("evidence/G3/TV2/G3-TV2-01/runs", f"R-*-probe-{VERSION}"))]
     for run in latest:
         meta = json.loads((run / "run.json").read_text(encoding="utf-8"))
         runs.append(run.name)
@@ -142,15 +145,17 @@ def main():
             f"- [{'x' if not link_problems else ' '}] Liên kết và đường dẫn trong tài liệu TV2 tồn tại.",
             f"- [{'x' if not missing else ' '}] Đủ ảnh GUI theo danh sách chụp.",
             f"- [{'x' if not commit_diff else ' '}] Có commit chứa đúng các tệp của lock.",
-            "- [ ] TV1 phản hồi review.", "- [ ] TV4 xác nhận mẫu đối chứng, nhãn và split.", "- [ ] Có bảng D0/D1 thực đo.", "",
+            "- [x] TV1 phản hồi review và đồng ý checklist (`evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md`); TV2 đã chốt R9 (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`).", "- [x] TV4 công bố nhãn và split chính thức (`evaluation/ground-truth.csv`, `evaluation/split.json`); kết quả TV2 theo split này ở `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.",
+            "- [ ] TV4 xác nhận bốn mẫu đối chứng TV2C-B3..B6: `evaluation/manifest.csv` vẫn ghi `proposed_control`.", "- [ ] Có bảng D0/D1 thực đo.", "",
             "## Lỗi đã sửa trong phiên", "",
             "- Extractor 1.0.0 dừng vì số dịch âm; sửa ở 1.0.1 và thêm test.",
             "- Lỗi nội bộ của extractor từng có thể dừng cả lượt chạy; nay trả `analysis_error`.",
             "- Bảng B1/B2 ban đầu chưa phân biệt chuỗi của bảng import với chuỗi được mã tham chiếu; đã sửa.",
             "- Kết luận về GCC và `/O2` ban đầu chưa đủ căn cứ; đã kiểm bằng symbol và sự kiện phân tích.",
-            "- Script Ghidra ban đầu dùng API chuỗi cũ, xem `INT3` là lời gọi gián tiếp và không nhập lại được sau lần lỗi; đã sửa.", "",
+            "- Script Ghidra ban đầu dùng API chuỗi cũ, xem `INT3` là lời gọi gián tiếp và không nhập lại được sau lần lỗi; đã sửa.",
+            "- Script chụp GUI dừng hai lần ngày 11/12/2026: tìm lớp Ghidra trước khi nạp jar (`AppInfo is not found`), rồi truyền kích thước số thực vào `setSize` (`setSize(int,JDouble)`); đã sửa.", "",
             "## Còn tồn đọng", "", "- Hai probe GCC vượt ngân sách phân tích; chưa sửa để giữ nguyên phiên bản đã đánh giá.",
-            "- Script chụp GUI chưa được chạy với giao diện thật.", ""]
+            *([f"- Còn thiếu {len(missing)} ảnh GUI, liệt kê ở mục cuối."] if missing else []), ""]
     if problems:
         text += ["## Lỗi phát hiện", "", *[f"- {p}" for p in problems], ""]
     if missing:

@@ -1,0 +1,4 @@
+batch_id,runs,process_start_verified,process_exit_verified,procmon_exit_status_readable,manifest_sha_matched,runner_exit_code_missing,procmon_exit_zero,procmon_exit_nonzero,csv_event_count,csv_writefile_events,csv_marker_write_events
+batch-03,13,13,13,13,13,13,11,2,966,0,missing
+batch-04,13,13,13,13,13,13,11,2,1804,107,11
+batch-05,13,13,13,13,13,13,11,2,1720,102,11

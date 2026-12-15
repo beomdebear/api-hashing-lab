@@ -1,6 +1,6 @@
 # So sánh B1 và B2 trên binary
 
-Nguồn số liệu: export headless của Ghidra 12.2 trong `ghidra-headless/` và đặc trưng của extractor. Đây chưa phải ảnh GUI.
+Nguồn số liệu: export headless của Ghidra 12.2 trong `ghidra-headless/` và đặc trưng của extractor. Ảnh GUI tương ứng và điều TV2 đọc được trong từng ảnh ở [gui-images.md](gui-images.md).
 
 | Mẫu | SHA-256 | Import liên quan | Chuỗi tên API | Lời gọi API trong mã người dùng | Gọi gián tiếp qua con trỏ | Vòng giống hash | Tên export → hash |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,36 @@
+{
+  "schema": "tv4-prediction/1.0",
+  "detector": {
+    "name": "D1",
+    "version": "1.0.0",
+    "config_version": "1.0.0"
+  },
+  "mode": "d1",
+  "sample_id": "S-0277D53B11",
+  "sha256": "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787",
+  "status": "analysis_failed",
+  "binary_verdict": "excluded_failed",
+  "reason": "Thiếu hoặc lỗi telemetry dynamic khớp SHA-256 (Không có bản ghi telemetry dynamic/memory nào khớp SHA-256.); D1 không tự coi là negative hay fallback static-only.",
+  "evidence": [
+    {
+      "source": "static",
+      "signal": "full_api_hashing_chain",
+      "detail": "{\"export_names_enumerated\": 1.0, \"export_name_to_hash\": 1.0, \"hash_to_compare\": 1.0, \"compare_to_name_selection\": 1.0, \"selection_to_resolve\": 1.0, \"resolve_to_pointer_use\": 1.0}",
+      "ref": "C:\\Users\\dvhn2\\AppData\\Local\\Temp\\tv4-g2-dev-inputs\\static\\S-0277D53B11.json"
+    },
+    {
+      "source": "dynamic",
+      "signal": "missing_matching_dynamic_telemetry",
+      "detail": "0 runs matched SHA-256",
+      "ref": null
+    }
+  ],
+  "aggregation": {
+    "total_runs_considered": 0,
+    "valid_runs": 0,
+    "min_valid_runs_required": 2,
+    "rule": "majority_of_valid_runs>=2"
+  },
+  "analysis_ms": 0.028,
+  "generated_at_utc": "2026-12-11T07:28:16.889754+00:00"
+}
