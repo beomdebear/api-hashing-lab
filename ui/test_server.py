@@ -67,6 +67,17 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(demo["scenarios"]["P1"]["verdicts"]["d1"]["status"], "analysis_failed")
         self.assertEqual(len(demo["scenarios"]["P1"]["pipeline_steps"]), 4)
 
+    def test_presentation_mode_html_structure(self) -> None:
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as resp:
+            self.assertEqual(resp.status, 200)
+            html = resp.read().decode("utf-8")
+            self.assertIn('id="demo-stepper"', html)
+            self.assertIn('id="demo-stage"', html)
+            self.assertIn('id="demo-evidence-btn"', html)
+            self.assertIn('id="demo-evidence-panel" hidden', html)
+            self.assertIn('id="demo-tech-details"', html)
+            self.assertNotIn('id="demo-tech-details" open', html)
+
 
 if __name__ == "__main__":
     unittest.main()

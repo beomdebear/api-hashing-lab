@@ -5,7 +5,8 @@
     sampleSplitFilter: "all",
     selectedSampleId: null,
     demoRole: "P1",
-    demoStep: 4,
+    demoStep: 1,
+    demoEvidenceOpen: false,
     demoTimer: null,
   };
 
@@ -159,15 +160,334 @@
     document.getElementById("metrics-chart").innerHTML = svg;
   }
 
+  const STEP_ICONS = {
+    1: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    2: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    3: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    4: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+  };
+
+  const DEMO_SHORT_TEXT = {
+    B1: {
+      variant: "Gọi trực tiếp qua IAT",
+      step1: "Đưa binary đối chứng B1 (gọi API qua IAT chuẩn) vào pipeline. Detector chỉ phân tích file PE, không đọc nhãn ground truth.",
+      step2: "Phân tích tĩnh không thấy duyệt Export Table, không có vòng hash và không dùng GetProcAddress. Cả 5 mắt xích API hashing đều vắng mặt.",
+      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng chưa đo phép đo API-resolution. Vì vậy nhánh D1 chưa đủ dữ liệu động để kết luận.",
+      step4: "Cả D0 và STATIC-ONLY đều loại trừ đúng (âm tính) vì B1 chỉ gọi API tĩnh qua IAT. D1 giữ nguyên trạng thái analysis_failed do thiếu phép đo động.",
+      d0Short: "Không thấy dấu hiệu API hashing.",
+      stShort: "Không có chuỗi duyệt export hay hash.",
+    },
+    B2: {
+      variant: "GetProcAddress theo tên rõ",
+      step1: "Đưa binary đối chứng B2 (tìm API động bằng chuỗi tên rõ) vào pipeline. Mục tiêu kiểm tra detector có nhầm Dynamic API thường với API hashing không.",
+      step2: "Có gọi GetProcAddress và gọi gián tiếp, nhưng chuỗi tên API nằm rõ và không có vòng lặp hash. Chuỗi 6 bước API hashing bị đứt ngay từ đầu.",
+      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng phép đo API-resolution trên bộ chung ở trạng thái chưa đo.",
+      step4: "Cả D0 và STATIC-ONLY đều loại trừ đúng (âm tính); STATIC-ONLY phân loại rõ đây chỉ là tìm API động bằng tên. D1 giữ analysis_failed vì thiếu dữ liệu động.",
+      d0Short: "Có GetProcAddress nhưng không có vòng hash.",
+      stShort: "Chỉ là dynamic resolution bằng tên rõ.",
+    },
+    P1: {
+      variant: "API Hashing (DJB2)",
+      step1: "Đưa mẫu dương tính nền P1 (giấu tên API bằng thuật toán DJB2) vào pipeline. Detector kiểm tra từ cấu trúc tĩnh đến đối chiếu runtime.",
+      step2: "Phân tích tĩnh khớp trọn vẹn chuỗi: duyệt Export Table → trộn hash DJB2 → so khớp hằng số → chọn tên → gọi GetProcAddress và con trỏ hàm.",
+      step3: "TV3 xác nhận 3/3 lượt thực thi tạo marker bình thường, nhưng chưa đo API-resolution. D1 tắt fallback tĩnh để báo trung thực tình trạng thiếu telemetry.",
+      step4: "D0 và STATIC-ONLY đều phát hiện đúng (TP) với đầy đủ mắt xích chuỗi. D1 giữ trạng thái analysis_failed thay vì ngụy trang kết quả tĩnh.",
+      d0Short: "Đủ 3 dấu hiệu rời của API hashing.",
+      stShort: "Khớp đầy đủ chuỗi quan hệ 6 bước.",
+    },
+    B5: {
+      variant: "Đối chứng khó (Hash dữ liệu + Resolve tách biệt)",
+      step1: "Đưa mẫu đối chứng khó B5 vào pipeline để thử thách giới hạn của rule rời. Mẫu này có vòng hash dữ liệu cục bộ nhưng tách biệt hoàn toàn với gọi API.",
+      step2: "D0 thấy đủ 3 dấu hiệu rời (GetProcAddress, vòng hash, gọi gián tiếp) nên dễ báo nhầm. Ngược lại, STATIC-ONLY thấy vòng hash không nối với Export Table hay tên API.",
+      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng chưa có phép đo API-resolution cho nhánh động.",
+      step4: "D0 báo nhầm (FP) do chỉ đếm dấu hiệu rời; STATIC-ONLY loại trừ đúng (TN) nhờ kiểm tra luồng dữ liệu 6 bước. D1 giữ analysis_failed vì thiếu phép đo động.",
+      d0Short: "Báo nhầm (FP) do đếm 3 dấu hiệu rời.",
+      stShort: "Loại trừ đúng (TN): hash không nối với API.",
+    },
+  };
+
   function statusBadge(st) {
     const map = {
-      matched: ["Khớp", "pill-ok"],
-      partial: ["Một phần", "pill-warn"],
-      absent: ["Không có", "pill-muted"],
-      missing_telemetry: ["Thiếu telemetry", "pill-warn"],
+      matched: ["✓", "Khớp", "state-ok", "pill-ok"],
+      partial: ["◐", "Một phần", "state-warn", "pill-warn"],
+      absent: ["✕", "Không có", "state-muted", "pill-muted"],
+      missing_telemetry: ["⚠", "Thiếu động", "state-warn", "pill-warn"],
     };
-    const [label, cls] = map[st] || [st, "pill-muted"];
-    return `<span class="pill ${cls}">${esc(label)}</span>`;
+    return map[st] || ["•", st || "N/A", "state-muted", "pill-muted"];
+  }
+
+  function verdictVisual(modeKey, v, shortReason) {
+    const isFailed = v.status === "analysis_failed";
+    const isFp = v.outcome === "FP" || v.outcome === "FN";
+    const isPositive = v.status === "api_hashing_detected";
+
+    let cardCls = "v-ok";
+    let pillCls = "pill-ok";
+    let icon = "✓";
+    let iconCls = "state-ok";
+    let headline = isPositive ? "Phát hiện API Hashing" : "Không phải API Hashing";
+
+    if (isFailed) {
+      cardCls = "v-warn";
+      pillCls = "pill-warn";
+      icon = "⚠";
+      iconCls = "state-warn";
+      headline = "Thiếu dữ liệu động";
+    } else if (isFp) {
+      cardCls = "v-err";
+      pillCls = "pill-err";
+      icon = "✕";
+      iconCls = "state-err";
+      headline = "Báo nhầm (False Positive)";
+    } else if (v.status === "dynamic_resolution_observed") {
+      headline = "Dynamic API (tên rõ)";
+    }
+
+    const titles = {
+      d0: "D0 · Baseline rời",
+      static_only: "STATIC-ONLY · Chuỗi 6 bước",
+      d1: "D1 · Static + Dynamic",
+    };
+
+    return `
+      <div class="verdict-card ${cardCls}">
+        <h3>
+          <span>${esc(titles[modeKey])}</span>
+          <span class="pill ${pillCls}">${esc(v.outcome)}</span>
+        </h3>
+        <div class="verdict-big">
+          <span class="state-dot ${iconCls}">${icon}</span>
+          <span>${esc(headline)}</span>
+        </div>
+        <div><code>${esc(v.status)}</code></div>
+        <p>${esc(shortReason)}</p>
+      </div>`;
+  }
+
+  function renderDemoStage(sc, short) {
+    const step = state.demoStep;
+    const g = sc.ghidra_evidence;
+    const rt = sc.runtime_evidence;
+    const sampleObj = state.data.samples.find((s) => s.role === sc.role) || {};
+
+    if (step === 1) {
+      return `
+        <div class="stage-head">
+          <div class="stage-title">${STEP_ICONS[1]}<span>Bước 1 · Đầu vào mẫu kiểm thử</span></div>
+          <span class="pill pill-info">Tập ${esc(sc.split)} · ${esc(sampleObj.architecture || "x64")}</span>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-node highlight">
+            <div class="flow-node-icon">${STEP_ICONS[1]}</div>
+            <div>
+              <div class="flow-node-title">Mẫu ${esc(sc.role)} (${esc(short.variant)})</div>
+              <div class="flow-node-sub">Binary PE Windows · ${esc(sampleObj.compiler || "MSVC")}</div>
+            </div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <div class="flow-node-icon">${STEP_ICONS[2]}</div>
+            <div>
+              <div class="flow-node-title">Pipeline phát hiện</div>
+              <div class="flow-node-sub">Phân tích tĩnh &amp; đối chiếu runtime</div>
+            </div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <div class="flow-node-icon">${STEP_ICONS[4]}</div>
+            <div>
+              <div class="flow-node-title">Đầu ra độc lập</div>
+              <div class="flow-node-sub">Không đọc nhãn ground truth</div>
+            </div>
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="pill pill-info">Vai trò: ${esc(sc.role)}</span>
+          <span class="pill pill-muted">Biến thể: ${esc(short.variant)}</span>
+          <span class="pill pill-muted">Tập đánh giá: ${esc(sc.split)}</span>
+        </div>
+        <p class="stage-summary">${esc(short.step1)}</p>
+      `;
+    }
+
+    if (step === 2) {
+      const mechRows = sc.mechanism_chain
+        .map((m) => {
+          const isAbsent = m.status === "absent" || m.detail.includes("KHÔNG duyệt") || m.detail.includes("Không duyệt") || m.detail.includes("Không tính");
+          const dotCls = isAbsent ? "state-muted" : "state-ok";
+          const dotIcon = isAbsent ? "–" : "✓";
+          return `
+            <div class="chain-row">
+              <div class="chain-row-left">
+                <span class="state-dot ${dotCls}">${dotIcon}</span>
+                <span>${esc(m.step)}</span>
+              </div>
+              <span class="pill ${isAbsent ? "pill-muted" : "pill-info"}">${isAbsent ? "Không dùng" : "Thực hiện"}</span>
+            </div>`;
+        })
+        .join("");
+
+      const detRows = sc.detector_chain
+        .map((d) => {
+          const [icon, label, dotCls, pillCls] = statusBadge(d.status);
+          return `
+            <div class="chain-row">
+              <div class="chain-row-left">
+                <span class="state-dot ${dotCls}">${icon}</span>
+                <span>${esc(d.step)}</span>
+              </div>
+              <span class="pill ${pillCls}">${esc(label)}</span>
+            </div>`;
+        })
+        .join("");
+
+      return `
+        <div class="stage-head">
+          <div class="stage-title">${STEP_ICONS[2]}<span>Bước 2 · Phân tích tĩnh (Cơ chế mẫu vs Detector)</span></div>
+          <span class="pill pill-info">${esc(g.imports_count)} imports · ${esc(g.indirect_calls_count)} indirect calls</span>
+        </div>
+        <div class="chain-compare">
+          <div class="chain-box">
+            <div class="chain-box-title">Cơ chế mẫu thực hiện</div>
+            <div class="chain-rows">${mechRows}</div>
+          </div>
+          <div class="chain-box">
+            <div class="chain-box-title">Mắt xích Detector quan sát</div>
+            <div class="chain-rows">${detRows}</div>
+          </div>
+        </div>
+        <p class="stage-summary">${esc(short.step2)}</p>
+      `;
+    }
+
+    if (step === 3) {
+      const totalRuns = rt.tv3_runs.length;
+      const okRuns = rt.tv3_runs.filter((r) => r.collector_status === "success").length;
+      const measuredRuns = rt.tv3_runs.filter((r) => r.api_resolution_status === "observed" || r.api_resolution_status === "not_observed").length;
+      return `
+        <div class="stage-head">
+          <div class="stage-title">${STEP_ICONS[3]}<span>Bước 3 · Đối chiếu Runtime (Telemetry TV3)</span></div>
+          <span class="pill pill-warn">API-resolution: not_measured</span>
+        </div>
+        <div class="runtime-status-grid">
+          <div class="rt-card rt-ok">
+            <div class="rt-icon state-ok">✓</div>
+            <div>
+              <div class="rt-title">Vòng đời tiến trình (Procmon · TV3)</div>
+              <div class="rt-metric">${okRuns} / ${totalRuns} lượt thành công</div>
+              <div class="rt-sub">Khớp đúng bản build chung và tạo file marker an toàn.</div>
+            </div>
+          </div>
+          <div class="rt-card rt-warn">
+            <div class="rt-icon state-warn">⚠</div>
+            <div>
+              <div class="rt-title">Phép đo API-Resolution (cho D1)</div>
+              <div class="rt-metric">${measuredRuns} / ${totalRuns} lượt có phép đo</div>
+              <div class="rt-sub">Trạng thái <code>not_measured</code> · D1 không đoán thay bằng kết quả tĩnh.</div>
+            </div>
+          </div>
+        </div>
+        <p class="stage-summary">${esc(short.step3)}</p>
+      `;
+    }
+
+    // Step 4: Verdict (ONLY shown at final step)
+    const v = sc.verdicts;
+    return `
+      <div class="stage-head">
+        <div class="stage-title">${STEP_ICONS[4]}<span>Bước 4 · Kết luận so sánh: D0 vs STATIC-ONLY vs D1</span></div>
+        <span class="pill ${sc.label === "positive" ? "pill-warn" : "pill-muted"}">Nhãn chuẩn: ${esc(sc.label)}</span>
+      </div>
+      <div class="verdict-grid">
+        ${verdictVisual("d0", v.d0, short.d0Short)}
+        ${verdictVisual("static_only", v.static_only, short.stShort)}
+        ${verdictVisual("d1", v.d1, "Giữ analysis_failed vì thiếu phép đo động.")}
+      </div>
+      <p class="stage-summary">${esc(short.step4)}</p>
+    `;
+  }
+
+  function renderDemoTechDetails(sc) {
+    const g = sc.ghidra_evidence;
+    const rt = sc.runtime_evidence;
+    const tv3Table = rt.tv3_runs.length
+      ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Batch</th><th>Run ID</th><th>PID</th><th>Collector</th><th>API Res</th></tr></thead><tbody>${rt.tv3_runs
+          .map(
+            (r) =>
+              `<tr><td><code>${esc(r.batch_id)}</code></td><td><code>${esc(r.run_id)}</code></td><td>${esc(r.pid)}</td><td><span class="pill pill-ok">${esc(r.collector_status)}</span></td><td><span class="pill pill-warn">${esc(r.api_resolution_status)}</span></td></tr>`
+          )
+          .join("")}</tbody></table></div>`
+      : '<p class="muted">Không có lượt TV3.</p>';
+
+    const dbgInfo = rt.debug_refs && rt.debug_refs.length
+      ? `<p class="muted" style="margin-top:8px;">Tham chiếu x64dbg lịch sử (tách riêng provenance): ${rt.debug_refs.length} dòng (RVA: ${rt.debug_refs.map((d) => `<code>${esc(d.rva)}</code>`).join(", ")}).</p>`
+      : "";
+
+    document.getElementById("demo-tech-body").innerHTML = `
+      <div class="tech-grid">
+        <div class="tech-block">
+          <h3>Định danh mẫu &amp; Rule tĩnh (TV2)</h3>
+          <div class="kv-grid">
+            <div class="kv-key">Sample ID</div><div class="kv-val"><code>${esc(sc.sample_id)}</code></div>
+            <div class="kv-key">SHA-256</div><div class="kv-val"><code>${esc(sc.sha256)}</code><button class="btn-copy" id="demo-copy-sha" type="button" data-sha="${esc(sc.sha256)}">Copy</button></div>
+            <div class="kv-key">Công cụ</div><div class="kv-val">${esc(g.tool)} (${esc(g.function_count ?? "N/A")} hàm)</div>
+            <div class="kv-key">Rule / RVA D0</div><div class="kv-val"><code>${esc(g.d0_evidence || "Không kích hoạt")}</code></div>
+            <div class="kv-key">Rule / RVA Static</div><div class="kv-val"><code>${esc(g.static_only_evidence || "Không kích hoạt chuỗi SR-C1..C5")}</code></div>
+          </div>
+        </div>
+        <div class="tech-block">
+          <h3>Bảng Telemetry TV3 (${rt.tv3_runs.length} lượt bộ chung)</h3>
+          ${tv3Table}
+          ${dbgInfo}
+        </div>
+      </div>
+    `;
+
+    const copyBtn = document.getElementById("demo-copy-sha");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(copyBtn.dataset.sha);
+        copyBtn.textContent = "Đã copy!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
+      });
+    }
+  }
+
+  function renderDemoEvidence(sc) {
+    const panel = document.getElementById("demo-evidence-panel");
+    const btn = document.getElementById("demo-evidence-btn");
+    const imgCount = sc.related_images.length;
+    btn.textContent = state.demoEvidenceOpen
+      ? `Thu gọn minh chứng (${imgCount} ảnh)`
+      : `Mở minh chứng (${imgCount} ảnh)`;
+    btn.setAttribute("aria-expanded", String(state.demoEvidenceOpen));
+    panel.hidden = !state.demoEvidenceOpen;
+
+    if (!state.demoEvidenceOpen) return;
+
+    const imgsHtml = imgCount
+      ? `<div class="gallery-grid" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">${sc.related_images
+          .map(
+            (im) =>
+              `<div class="gallery-card" data-url="${esc(im.url)}" data-cap="${esc(im.path)}"><img src="${esc(im.url)}" alt="${esc(im.name)}" /><div class="gallery-meta"><div class="g-name">${esc(im.name)}</div><div class="g-sub">${esc(im.owner)} · ${esc(im.task)}</div></div></div>`
+          )
+          .join("")}</div>`
+      : '<p class="muted">Mẫu này chưa có ảnh chụp riêng.</p>';
+
+    document.getElementById("demo-evidence-body").innerHTML = `
+      ${imgsHtml}
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button class="btn-chip" id="demo-open-sample-btn" type="button">Mở hồ sơ đầy đủ của ${esc(sc.role)} →</button>
+      </div>
+    `;
+
+    panel.querySelectorAll(".gallery-card").forEach((el) => {
+      el.addEventListener("click", () => openLightbox(el.dataset.url, el.dataset.cap));
+    });
+    const openBtn = document.getElementById("demo-open-sample-btn");
+    if (openBtn) {
+      openBtn.addEventListener("click", () => jumpToRole(sc.role));
+    }
   }
 
   function renderDemo() {
@@ -175,29 +495,38 @@
     const demo = state.data.detector_demo;
     const sc = demo.scenarios[state.demoRole] || demo.scenarios.P1;
     if (!sc) return;
+    const short = DEMO_SHORT_TEXT[sc.role] || DEMO_SHORT_TEXT.P1;
 
-    document.getElementById("demo-replay-badge").textContent = "REPLAY · " + demo.mode_notice;
-    document.getElementById("demo-subtitle").textContent = `${sc.title} — ${sc.subtitle}`;
-    document.getElementById("demo-step-indicator").textContent = `Bước ${state.demoStep} / ${sc.pipeline_steps.length}`;
+    document.getElementById("demo-replay-badge").textContent = "REPLAY · Dữ liệu đã lưu (không phải realtime)";
+    document.getElementById("demo-subtitle").textContent = sc.title;
+    document.getElementById("demo-step-indicator").textContent = `Bước ${state.demoStep} / 4`;
 
     document.querySelectorAll("#demo-sample-selector .seg").forEach((b) => {
       b.classList.toggle("active", b.dataset.demoRole === sc.role);
     });
 
-    document.getElementById("demo-pipeline").innerHTML = sc.pipeline_steps
-      .map((st) => {
-        const cls = st.step < state.demoStep ? "reached" : st.step === state.demoStep ? "current" : "";
+    const stepDefs = [
+      { step: 1, kicker: "Bước 1", label: "Đầu vào" },
+      { step: 2, kicker: "Bước 2", label: "Phân tích tĩnh" },
+      { step: 3, kicker: "Bước 3", label: "Runtime (TV3)" },
+      { step: 4, kicker: "Bước 4", label: "Kết luận" },
+    ];
+
+    document.getElementById("demo-stepper").innerHTML = stepDefs
+      .map((s) => {
+        const cls = s.step === state.demoStep ? "active" : s.step < state.demoStep ? "done" : "";
         return `
-        <div class="pipe-step ${cls}" data-step="${st.step}">
-          <div class="pipe-num">Bước ${st.step}</div>
-          <div class="pipe-title">${esc(st.name)}</div>
-          <div class="pipe-badge"><code>${esc(st.badge)}</code></div>
-          <p class="pipe-detail">${esc(st.detail)}</p>
-        </div>`;
+          <button class="stepper-item ${cls}" data-step="${s.step}" type="button" role="tab" aria-selected="${s.step === state.demoStep}">
+            <span class="stepper-icon">${STEP_ICONS[s.step]}</span>
+            <span class="stepper-meta">
+              <div class="stepper-kicker">${s.kicker}</div>
+              <div class="stepper-label">${s.label}</div>
+            </span>
+          </button>`;
       })
       .join("");
 
-    document.querySelectorAll("#demo-pipeline .pipe-step").forEach((el) => {
+    document.querySelectorAll("#demo-stepper .stepper-item").forEach((el) => {
       el.addEventListener("click", () => {
         stopDemoReplay();
         state.demoStep = Number(el.dataset.step);
@@ -205,87 +534,19 @@
       });
     });
 
-    document.getElementById("demo-mech-chain").innerHTML = sc.mechanism_chain
-      .map(
-        (m) => `
-      <div class="chain-step">
-        <div class="chain-step-head"><span>${esc(m.step)}</span></div>
-        <p>${esc(m.detail)}</p>
-      </div>`
-      )
-      .join("");
+    document.getElementById("demo-stage").innerHTML = renderDemoStage(sc, short);
+    document.getElementById("demo-prev-btn").disabled = state.demoStep <= 1;
+    document.getElementById("demo-next-btn").disabled = state.demoStep >= 4;
 
-    document.getElementById("demo-det-chain").innerHTML = sc.detector_chain
-      .map(
-        (d) => `
-      <div class="chain-step">
-        <div class="chain-step-head"><span>${esc(d.step)}</span>${statusBadge(d.status)}</div>
-        <p>${esc(d.detail)}</p>
-      </div>`
-      )
-      .join("");
-
-    const v = sc.verdicts;
-    const vCards = [
-      { title: "D0 (Baseline rời)", data: v.d0, pillCls: v.d0.outcome === "FP" ? "pill-err" : "pill-ok" },
-      { title: "STATIC-ONLY (Chuỗi 6 bước)", data: v.static_only, pillCls: "pill-ok" },
-      { title: "D1 (Static + Dynamic)", data: v.d1, pillCls: "pill-warn" },
-    ];
-    document.getElementById("demo-verdicts").innerHTML = vCards
-      .map(
-        (c) => `
-      <div class="verdict-card">
-        <h3><span>${esc(c.title)}</span><span class="pill ${c.pillCls}">${esc(c.data.outcome)}</span></h3>
-        <div><code>${esc(c.data.status)}</code></div>
-        <p>${esc(c.data.reason)}</p>
-        ${c.data.evidence ? `<p style="margin-top:5px"><code>${esc(c.data.evidence)}</code></p>` : ""}
-      </div>`
-      )
-      .join("");
-
-    document.getElementById("demo-why").textContent = sc.why_conclusion;
-
-    const g = sc.ghidra_evidence;
-    document.getElementById("demo-ghidra").innerHTML = `
-      <div class="kv-grid">
-        <div class="kv-key">Công cụ</div><div class="kv-val">${esc(g.tool)} (${esc(g.function_count ?? "N/A")} hàm)</div>
-        <div class="kv-key">Imports / Indirect</div><div class="kv-val">${esc(g.imports_count)} imports · ${esc(g.indirect_calls_count)} indirect calls</div>
-        <div class="kv-key">Bằng chứng D0</div><div class="kv-val"><code>${esc(g.d0_evidence || "Không kích hoạt")}</code></div>
-        <div class="kv-key">Bằng chứng Static</div><div class="kv-val"><code>${esc(g.static_only_evidence || "Không kích hoạt chuỗi SR-C1..C5")}</code></div>
-      </div>
-    `;
-
-    const rt = sc.runtime_evidence;
-    const tv3Html = rt.tv3_runs.length
-      ? `<table class="data-table"><thead><tr><th>Batch</th><th>Run ID</th><th>PID</th><th>Collector</th><th>API Res</th></tr></thead><tbody>${rt.tv3_runs
-          .map(
-            (r) =>
-              `<tr><td><code>${esc(r.batch_id)}</code></td><td><code>${esc(r.run_id)}</code></td><td>${esc(r.pid)}</td><td><span class="pill pill-ok">${esc(r.collector_status)}</span></td><td><span class="pill pill-warn">${esc(r.api_resolution_status)}</span></td></tr>`
-          )
-          .join("")}</tbody></table>`
-      : '<p class="muted">Không có lượt TV3.</p>';
-
-    const imgsHtml = sc.related_images.length
-      ? `<div class="gallery-grid" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${sc.related_images
-          .slice(0, 4)
-          .map(
-            (im) =>
-              `<div class="gallery-card" data-url="${esc(im.url)}" data-cap="${esc(im.path)}"><img src="${esc(im.url)}" alt="${esc(im.name)}" style="height:72px" /><div class="gallery-meta"><div class="g-name">${esc(im.name)}</div></div></div>`
-          )
-          .join("")}</div>`
-      : "";
-
-    document.getElementById("demo-runtime").innerHTML = tv3Html + imgsHtml;
-    document.querySelectorAll("#demo-runtime .gallery-card").forEach((el) => {
-      el.addEventListener("click", () => openLightbox(el.dataset.url, el.dataset.cap));
-    });
+    renderDemoEvidence(sc);
+    renderDemoTechDetails(sc);
   }
 
   function stopDemoReplay() {
     if (state.demoTimer) {
       clearInterval(state.demoTimer);
       state.demoTimer = null;
-      document.getElementById("demo-play-btn").textContent = "▶ Chạy Replay";
+      document.getElementById("demo-play-btn").textContent = "▶ Tự chạy";
     }
   }
 
@@ -293,7 +554,7 @@
     stopDemoReplay();
     state.demoStep = 1;
     renderDemo();
-    document.getElementById("demo-play-btn").textContent = "⏸ Đang chạy...";
+    document.getElementById("demo-play-btn").textContent = "⏸ Dừng";
     state.demoTimer = setInterval(() => {
       if (state.demoStep < 4) {
         state.demoStep += 1;
@@ -301,7 +562,7 @@
       } else {
         stopDemoReplay();
       }
-    }, 1100);
+    }, 1800);
   }
 
   function renderSamplesTable() {
@@ -563,7 +824,9 @@
     btn.addEventListener("click", () => {
       stopDemoReplay();
       state.demoRole = btn.dataset.demoRole;
-      state.demoStep = 4;
+      state.demoStep = 1;
+      state.demoEvidenceOpen = false;
+      document.getElementById("demo-tech-details").open = false;
       renderDemo();
     });
   });
@@ -580,15 +843,19 @@
     renderDemo();
   });
 
-  document.getElementById("demo-all-btn").addEventListener("click", () => {
-    stopDemoReplay();
-    state.demoStep = 4;
-    renderDemo();
-  });
-
   document.getElementById("demo-play-btn").addEventListener("click", () => {
     if (state.demoTimer) stopDemoReplay();
     else startDemoReplay();
+  });
+
+  document.getElementById("demo-evidence-btn").addEventListener("click", () => {
+    state.demoEvidenceOpen = !state.demoEvidenceOpen;
+    renderDemo();
+  });
+
+  document.getElementById("demo-evidence-close-btn").addEventListener("click", () => {
+    state.demoEvidenceOpen = false;
+    renderDemo();
   });
 
   document.querySelectorAll("[data-jump-role]").forEach((btn) => {
@@ -632,7 +899,22 @@
   document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
   document.getElementById("lightbox-close-btn").addEventListener("click", closeLightbox);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
+    if (e.key === "Escape") {
+      closeLightbox();
+      return;
+    }
+    const demoActive = document.getElementById("tab-demo").classList.contains("active");
+    const tag = (e.target && e.target.tagName) || "";
+    if (!demoActive || ["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (e.key === "ArrowRight" && state.demoStep < 4) {
+      stopDemoReplay();
+      state.demoStep += 1;
+      renderDemo();
+    } else if (e.key === "ArrowLeft" && state.demoStep > 1) {
+      stopDemoReplay();
+      state.demoStep -= 1;
+      renderDemo();
+    }
   });
 
   loadDashboard();

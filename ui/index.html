@@ -99,16 +99,16 @@
         </div>
       </section>
 
-      <!-- TAB 2: DETECTOR DEMO (REPLAY) -->
+      <!-- TAB 2: DETECTOR DEMO (REPLAY · PRESENTATION MODE) -->
       <section class="tab-panel" id="tab-demo">
-        <div class="card">
+        <div class="card demo-shell">
           <div class="card-header">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <h2>Detector Demo · Trình diễn từng bước</h2>
-                <span class="pill pill-warn" id="demo-replay-badge">REPLAY · Dữ liệu đã lưu (không phải realtime)</span>
+                <span class="pill pill-warn" id="demo-replay-badge">REPLAY · Dữ liệu đã lưu</span>
               </div>
-              <p class="muted" id="demo-subtitle">Chọn mẫu B1, B2, P1 hoặc B5 để xem chuỗi phát hiện và so sánh D0 / STATIC-ONLY / D1</p>
+              <p class="muted" id="demo-subtitle">Chọn mẫu B1, B2, P1 hoặc B5 để trình diễn luồng phát hiện</p>
             </div>
             <div class="segmented" id="demo-sample-selector">
               <button class="seg" data-demo-role="B1" type="button">B1 (IAT)</button>
@@ -118,72 +118,46 @@
             </div>
           </div>
 
-          <div class="demo-controls">
-            <button class="btn-secondary" id="demo-prev-btn" type="button">◀ Bước trước</button>
-            <button class="btn-secondary" id="demo-next-btn" type="button">Bước tiếp theo ▶</button>
-            <button class="btn-primary" id="demo-play-btn" type="button">▶ Chạy Replay</button>
-            <button class="btn-secondary" id="demo-all-btn" type="button">Hiện tất cả 4 bước</button>
-            <span class="muted" id="demo-step-indicator">Bước 4 / 4</span>
-          </div>
+          <!-- Compact 4-step visual stepper (no long text, no verdict leak) -->
+          <div class="stepper-bar" id="demo-stepper" role="tablist" aria-label="Các bước trình diễn"></div>
 
-          <div class="pipeline-grid" id="demo-pipeline"></div>
-        </div>
+          <!-- Focused Presentation Stage: shows ONLY current step content -->
+          <div class="demo-stage" id="demo-stage"></div>
 
-        <div class="grid-2" style="margin-top: 12px;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Cơ chế mẫu (Mechanism / Attack Chain)</h2>
-                <p class="muted">Các bước chương trình thực hiện để gọi API ghi marker</p>
-              </div>
+          <!-- Presentation Controls + On-Demand Evidence Toggle -->
+          <div class="demo-footer-bar">
+            <div class="demo-controls">
+              <button class="btn-secondary" id="demo-prev-btn" type="button">◀ Bước trước</button>
+              <button class="btn-primary" id="demo-next-btn" type="button">Bước tiếp theo ▶</button>
+              <button class="btn-secondary" id="demo-play-btn" type="button">▶ Tự chạy</button>
+              <span class="muted" id="demo-step-indicator">Bước 1 / 4</span>
             </div>
-            <div class="chain-list" id="demo-mech-chain"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Chuỗi phát hiện (Detector Chain)</h2>
-                <p class="muted">Mắt xích detector quan sát được từ Ghidra/Capstone và TV3</p>
-              </div>
+            <div class="demo-extra-actions">
+              <button class="btn-secondary" id="demo-evidence-btn" type="button" aria-expanded="false">Mở minh chứng (0 ảnh)</button>
             </div>
-            <div class="chain-list" id="demo-det-chain"></div>
           </div>
         </div>
 
-        <div class="card" style="margin-top: 12px;">
+        <!-- On-Demand Evidence Drawer (hidden by default) -->
+        <div class="card demo-evidence-panel" id="demo-evidence-panel" hidden>
           <div class="card-header">
             <div>
-              <h2>So sánh kết luận: D0 vs STATIC-ONLY vs D1</h2>
-              <p class="muted">Phân biệt rõ nhánh tĩnh và D1 (giữ nguyên <code>analysis_failed</code> khi thiếu phép đo API-resolution)</p>
+              <h2>Minh chứng ảnh &amp; hồ sơ liên quan</h2>
+              <p class="muted">Bấm vào ảnh để phóng to khi trình chiếu</p>
             </div>
+            <button class="btn-secondary" id="demo-evidence-close-btn" type="button">Thu gọn</button>
           </div>
-          <div class="verdict-grid" id="demo-verdicts"></div>
-          <div class="insight insight-info" style="margin-top: 10px;">
-            <div class="insight-title">Giải thích kết luận</div>
-            <p id="demo-why"></p>
-          </div>
+          <div id="demo-evidence-body"></div>
         </div>
 
-        <div class="grid-2" style="margin-top: 12px;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Minh chứng Ghidra &amp; Phân tích tĩnh</h2>
-                <p class="muted">Thông số và địa chỉ RVA trích từ dữ liệu TV2</p>
-              </div>
-            </div>
-            <div id="demo-ghidra"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Minh chứng Runtime &amp; Ảnh liên quan</h2>
-                <p class="muted">3 lượt TV3 bộ chung, tham chiếu x64dbg và ảnh chụp</p>
-              </div>
-            </div>
-            <div id="demo-runtime"></div>
-          </div>
-        </div>
+        <!-- Technical Details (collapsed by default) -->
+        <details class="card demo-tech-details" id="demo-tech-details">
+          <summary class="demo-tech-summary">
+            <span>Chi tiết kỹ thuật (Technical Details)</span>
+            <span class="muted">SHA-256 · RVA · Rule ID · PID · Run ID · Bảng Telemetry TV3</span>
+          </summary>
+          <div class="demo-tech-body" id="demo-tech-body"></div>
+        </details>
       </section>
 
       <!-- TAB 3: SAMPLES & LOOKUP -->
