@@ -582,6 +582,9 @@ REVIEW2_ID, REVIEW2_AT, TV1_PR11_HEAD = "6300280977", "21:23:06 ngày 11/12/2026
 # TV1 review of PR #17 (issue comment 7643089365, GitHub API), on TV2 commit 5e663f8.
 TV1_PR17_FILE = "evidence/TV2-shared/team/2026-12-12-tv1-review-pr17.md"
 TV1_PR17_AT, TV1_PR17_ON = "10:09:11 ngày 12/12/2026 (UTC+7)", "5e663f8"
+# TV1 final re-review of PR #17 (issue comment 7672103878, GitHub API), on c2cb9fe and head 5defa52; PR #17 merged into dev at ce56b3d.
+TV1_PR17_FINAL_AT, TV1_PR17_FINAL_ON = "19:22:13 ngày 13/12/2026 (UTC+7)", "5defa52"
+TV2_PR17_MERGE, TV2_PR17_MERGED_AT = "ce56b3d", "13:08:13 ngày 14/12/2026"
 # What TV2 read in each published R9 image, keyed by file name. The SHA-256 prefix is the file that was read;
 # if TV1 replaces an image, the review row asks for a new reading instead of reusing this text.
 R9_SEEN = {
@@ -1074,7 +1077,8 @@ def tv1_review(data):
     text = ["# Review phần PoC của TV1", "",
             f"- Phiên bản được review: `{TV1_COMMIT}` (11/12/2026, nhánh `tv1`, head của PR #11 lúc review), đã có trong nhánh `TV2` qua merge `{TV1_MERGE}`. Lần review trước dùng `{TV1_PREV}`.",
             f"- Sau review, TV1 đẩy `{TV1_PR11_HEAD}` lúc 21:21:10 ngày 11/12/2026: chỉ sửa câu chữ trong tài liệu TV1, không đổi ảnh, CSV hay log của hai batch. {pr11_state}. "
-            + (f"`{TV1_PR11_HEAD}` vào `TV2` qua merge `{pr11_tv2}`. " if pr11_tv2 else "")
+            + (f"`{TV1_PR11_HEAD}` cũng có trong `TV2` (nhánh `TV2` đã lên bằng `dev`). " if pr11_tv2 and pr11_tv2 == pr11_dev
+               else f"`{TV1_PR11_HEAD}` vào `TV2` qua merge `{pr11_tv2}`. " if pr11_tv2 else "")
             + f"Các bảng đối chiếu tài liệu TV1 bên dưới đọc bản trong cây `TV2` (commit cuối của `docs/TV1-REVIEW-RESPONSE.md`: `{tv1_tree}`).",
             "- Người thực hiện: AI hỗ trợ TV2. Không có tệp TV1 nào bị sửa nội dung.",
             f"- Quyết định lần 1: TV2 đăng review PR #11 (`6299323538`, `COMMENTED`) lúc {REVIEW_AT} trên `{TV1_PREV}`. Nội dung: đóng R8 với giới hạn, không chấp thuận ngoại lệ R9 cho batch `{TV1_BATCH_OLD}`, R14/R15 đã xử lý, G1-TV1-02/03 chưa phê duyệt. Nguyên văn ở `{REVIEW_FILE}`.",
@@ -1082,6 +1086,8 @@ def tv1_review(data):
             f"Đăng trên PR #11: review `{REVIEW2_ID}` (`COMMENTED`) lúc {REVIEW2_AT} trên `{TV1_PR11_HEAD}`, head của PR lúc đó. Biên bản `{R9_FILE}`.",
             f"- TV1 review PR #17 lúc {TV1_PR17_AT} trên commit TV2 `{TV1_PR17_ON}`: xác nhận đối chiếu R1–R15, R8/R9 đóng với giới hạn, static checklist trong phạm vi tài liệu và SHA-256, 22/22 ảnh Ghidra, 26/26 kết quả phân loại, 11/11 checksum lock; "
             f"kết luận `APPROVE_WITH_LIMITATIONS` trong phạm vi chuyên môn TV1. Ba nhóm yêu cầu hiệu đính được xử lý ngày 13/12/2026. Biên bản `{TV1_PR17_FILE}`.",
+            f"- TV1 re-review lần cuối PR #17 lúc {TV1_PR17_FINAL_AT} trên `c2cb9fe` và head `{TV1_PR17_FINAL_ON}`: toàn bộ finding của TV1 đã xử lý, không yêu cầu sửa thêm, giữ `APPROVE_WITH_LIMITATIONS` trong phạm vi TV1. "
+            f"PR #17 merge vào `dev` lúc {TV2_PR17_MERGED_AT} (`{TV2_PR17_MERGE}`). Nguyên văn ở cuối `{TV1_PR17_FILE}`.",
             f"- TV1 trả lời R1–R15 trong `docs/TV1-REVIEW-RESPONSE.md` (bản `{tv1_tree}`): {status_text}. Sau review lúc 20:19, TV1 thêm batch `{TV1_BATCH}` và chín ảnh cho R9."
             + (" Bản này vẫn ghi R9 là `WAITING_REVIEW`, vì TV1 đẩy nó lúc 21:21:10, trước khi TV2 đăng quyết định đóng R9 lúc 21:23:06; TV1 chưa cập nhật dòng này." if tv1_status.get("R9") == "WAITING_REVIEW" else ""),
             f"- Binary kiểm tra: build `{BUILD}` do TV2 build lại từ source, là bộ chung nhóm đã chọn. TV1 chạy correctness hai lần trên chính bộ này (batch `{TV1_BATCH_OLD}` và `{TV1_BATCH}`).", "",
@@ -1204,7 +1210,8 @@ def tv3_pr_tables():
         blob = git_out("show", f"{source}:{t['path']}")
         rows = list(csv.DictReader(io.StringIO(blob.decode("utf-8-sig")))) if blob else None
         same = [a for a in t["also"] if blob_id(a) and blob_id(a) == blob_id(t["rev"])]
-        state = (f"đã vào `dev` ở `{dev}` và `TV2` ở `{tv2}`" if dev and tv2 else f"đã vào `dev` ở `{dev}`, chưa vào `TV2`" if dev
+        state = (f"đã vào `dev` và `TV2` ở `{dev}`" if dev and dev == tv2 else
+                 f"đã vào `dev` ở `{dev}` và `TV2` ở `{tv2}`" if dev and tv2 else f"đã vào `dev` ở `{dev}`, chưa vào `TV2`" if dev
                  else "chưa vào `dev`")
         out.append({**t, "blob": blob, "rows": rows, "same_as": same, "shared": shared, "dev": dev, "tv2": tv2, "in_tree": in_tree,
                     "source": source, "state": state, "changed_in_tree": bool(tv2) and not in_tree,
@@ -1596,7 +1603,7 @@ TV4_DOCS_FILE = "tv2/G3-TV2-03/tv4-docs-review.md"
 TV4_REPORT, TV4_DEMO, TV4_SLIDES = "docs/final-report-draft.md", "docs/demo-script-10min.md", "docs/presentation-slides-outline.md"
 TV4_CHECKLIST, TV4_SHA_LIST = "evidence/G3/TV4/G3-TV4-03/acceptance-checklist.md", "evidence/G3/TV4/G3-TV4-03/final-sha256-list.txt"
 TV4_SUMMARY = "evidence/G3/TV4/G3-TV4-01/evaluation-summary-and-limitations.md"
-TV2_PR = "PR #17 (`TV2` → `dev`)"
+TV2_PR = f"PR #17 (`TV2` → `dev`, merge ở `{TV2_PR17_MERGE}` ngày 14/12/2026)"
 
 
 def line_of(path, snippet):
