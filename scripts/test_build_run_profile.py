@@ -33,6 +33,7 @@ class BuildRunProfileTests(unittest.TestCase):
         self.run_meta.write_text(
             json.dumps(
                 {
+                    "batch_id": "batch-03",
                     "run_id": "TEST-P1-RUN-001",
                     "sample_id": "P1",
                     "sha256": P1_SHA,
@@ -72,8 +73,8 @@ class BuildRunProfileTests(unittest.TestCase):
     def test_complete_same_run_profile_and_lookup(self) -> None:
         trace_ok = self.root / "trace-same-run.csv"
         trace_ok.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -168,8 +169,8 @@ class BuildRunProfileTests(unittest.TestCase):
         )
         trace_ok = self.root / "trace-ok.csv"
         trace_ok.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -186,8 +187,8 @@ class BuildRunProfileTests(unittest.TestCase):
     def test_negative_collector_failed_or_not_measured_blocks_d1_ready(self) -> None:
         trace_not_measured = self.root / "trace-not-measured.csv"
         trace_not_measured.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,procmon,not_measured,not_measured,p1.PML\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,procmon,not_measured,not_measured,p1.PML\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -207,8 +208,8 @@ class BuildRunProfileTests(unittest.TestCase):
         bad_marker.write_text("WRONG MARKER CONTENT\n", encoding="utf-8")
         trace_ok = self.root / "trace-ok.csv"
         trace_ok.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -226,8 +227,8 @@ class BuildRunProfileTests(unittest.TestCase):
     def test_negative_unknown_runtime_enum_rejected_for_d1_ready(self) -> None:
         trace_unknown_enum = self.root / "trace-unknown-enum.csv"
         trace_unknown_enum.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,unexpected_status,maybe_true,p1.trace\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,unexpected_status,maybe_true,p1.trace\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -244,8 +245,8 @@ class BuildRunProfileTests(unittest.TestCase):
     def test_negative_marker_text_only_does_not_count_as_file_verified(self) -> None:
         trace_ok = self.root / "trace-ok.csv"
         trace_ok.write_text(
-            "run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
+            "batch_id,run_id,sample_id,sha256,pid,build_id,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,20261118-094956,success,debugger,observed,true,p1.trace\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -262,8 +263,8 @@ class BuildRunProfileTests(unittest.TestCase):
     def test_negative_debugger_missing_collector_status_blocks_d1_ready(self) -> None:
         debug_no_collector = self.root / "debug-no-collector.csv"
         debug_no_collector.write_text(
-            "run_id,sample_id,binary_sha256_vm,debug_pid,resolution_status,indirect_call_status,evidence_path\n"
-            f"TEST-P1-RUN-001,P1,{P1_SHA},4242,observed,true,dbg.png\n",
+            "batch_id,run_id,sample_id,binary_sha256_vm,debug_pid,resolution_status,indirect_call_status,evidence_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,observed,true,dbg.png\n",
             encoding="utf-8",
         )
         profile = build_profile(
@@ -345,7 +346,6 @@ class BuildRunProfileTests(unittest.TestCase):
         trace_diff_batch = self.root / "trace-diff-batch.csv"
         trace_diff_batch.write_text(
             "batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
-            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,p1-a.trace\n"
             f"batch-04,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,p1-b.trace\n",
             encoding="utf-8",
         )
@@ -356,8 +356,63 @@ class BuildRunProfileTests(unittest.TestCase):
             static_json_path=self.static_ok,
             trace_csv_paths=[(trace_diff_batch, "trace-diff-batch.csv")],
         )
-        self.assertEqual(profile["runtime_trace"]["status"], "same_run_conflict")
+        self.assertEqual(profile["runtime_trace"]["status"], "same_binary_only")
+        self.assertFalse(profile["integrity_summary"]["same_run_linked"])
         self.assertFalse(profile["integrity_summary"]["d1_evidence_complete"])
+
+    def test_negative_missing_batch_id_in_metadata_or_csv_blocks_same_run(self) -> None:
+        """PR #15 sync PR #16: expected_batch_id hoặc row_batch_id là None/placeholder không được ghép same_run."""
+        meta_no_batch = self.root / "meta-no-batch.json"
+        meta_no_batch.write_text(
+            json.dumps(
+                {
+                    "run_id": "TEST-P1-RUN-001",
+                    "sample_id": "P1",
+                    "sha256": P1_SHA,
+                    "pid": 4242,
+                    "exit_code": 0,
+                    "timeout": False,
+                    "marker_exists": True,
+                    "marker_content_ok": True,
+                    "correctness_pass": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        trace_with_batch = self.root / "trace-with-batch.csv"
+        trace_with_batch.write_text(
+            "batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+            f"batch-03,TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,a.trace\n",
+            encoding="utf-8",
+        )
+        p_meta_missing = build_profile(
+            manifest_path=self.manifest,
+            run_metadata_path=meta_no_batch,
+            marker_file=self.marker_ok,
+            static_json_path=self.static_ok,
+            trace_csv_paths=[(trace_with_batch, "trace-with-batch.csv")],
+        )
+        self.assertEqual(p_meta_missing["runtime_trace"]["status"], "same_binary_only")
+        self.assertFalse(p_meta_missing["integrity_summary"]["same_run_linked"])
+        self.assertFalse(p_meta_missing["integrity_summary"]["d1_evidence_complete"])
+
+        for bad_batch in ("", "unknown", "missing"):
+            trace_no_batch = self.root / f"trace-bad-batch-{bad_batch or 'empty'}.csv"
+            trace_no_batch.write_text(
+                "batch_id,run_id,sample_id,sha256,pid,collector_status,telemetry_source,api_resolution_status,indirect_call_status,trace_path\n"
+                f"{bad_batch},TEST-P1-RUN-001,P1,{P1_SHA},4242,success,debugger,observed,true,b.trace\n",
+                encoding="utf-8",
+            )
+            p_row_missing = build_profile(
+                manifest_path=self.manifest,
+                run_metadata_path=self.run_meta,
+                marker_file=self.marker_ok,
+                static_json_path=self.static_ok,
+                trace_csv_paths=[(trace_no_batch, "trace-bad-batch.csv")],
+            )
+            self.assertEqual(p_row_missing["runtime_trace"]["status"], "same_binary_only")
+            self.assertFalse(p_row_missing["integrity_summary"]["same_run_linked"])
+            self.assertFalse(p_row_missing["integrity_summary"]["d1_evidence_complete"])
 
     def test_negative_conflicting_same_run_records_block_completion(self) -> None:
         """PR #15 #3: Hai bản ghi cùng phiên mâu thuẫn observed,true vs not_observed,false -> d1_evidence_complete=False."""

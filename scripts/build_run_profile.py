@@ -2,8 +2,8 @@
 """Ghép static, runtime trace và marker thành hồ sơ chạy theo run_id (G1-TV4-03).
 
 Nguyên tắc ràng buộc (cập nhật theo review TV3 trên PR #15):
-1. Phân biệt rõ `same_run_evidence` (khớp SHA-256 + run_id + PID) và `same_binary_evidence`
-   (khớp SHA-256 nhưng khác run_id hoặc PID).
+1. Phân biệt rõ `same_run_evidence` (khớp SHA-256 + `batch_id` + `run_id` + `PID >= 1`, không chấp nhận thiếu/placeholder) và `same_binary_evidence`
+   (khớp SHA-256 nhưng khác hoặc thiếu `batch_id`/`run_id`/`PID`).
 2. Tách rõ xác minh SHA-256 theo manifest với xác minh byte binary trên VM (`binary_sha256_vm`);
    nếu cột `binary_sha256_vm` tồn tại nhưng rỗng/`not_verified`/`missing` thì không nhận là khớp.
 3. Kiểm tra chất lượng nguồn: static phải có `analysis_status=ok` và đủ 6 trường chuỗi quan hệ;
@@ -305,9 +305,9 @@ def inspect_trace_csv(
                 and row_pid == expected_pid
             )
             batch_matches = (
-                expected_batch_id is None
-                or row_batch_id is None
-                or row_batch_id == expected_batch_id
+                expected_batch_id is not None
+                and row_batch_id is not None
+                and row_batch_id == expected_batch_id
             )
             if run_id_matches and pid_matches and batch_matches:
                 record["link_scope"] = "same_run_evidence"
@@ -425,7 +425,7 @@ def build_profile(
         if same_binary_linked:
             blocking_gaps.append(
                 f"Đã liên kết {len(same_binary_records)} bản ghi TV3 cùng SHA-256 ở mức same_binary_evidence, "
-                f"nhưng chưa có bản ghi khớp cùng run_id={run_id} và pid={run_pid}."
+                f"nhưng chưa có bản ghi khớp cùng batch_id={run_batch_id}, run_id={run_id} và pid={run_pid}."
             )
         else:
             blocking_gaps.append(f"Chưa có runtime trace TV3 khớp SHA-256 {run_sha} ({trace_status}).")
