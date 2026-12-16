@@ -64,8 +64,42 @@ class EvaluateMetricTests(unittest.TestCase):
         self.assertEqual(m["missing_prediction_count"], 3)
         self.assertIsNone(m["precision"])
         self.assertEqual(m["recall"], 0.0)
-        self.assertIsNone(m["f1"])
+        self.assertEqual(m["f1"], 0.0)
         self.assertEqual(m["fpr"], 0.0)
+
+    def test_f1_is_zero_when_tp_zero_fp_one_fn_one(self) -> None:
+        """PR #16 #7: Với TP=0, FP=1, FN=1 thì F1 = 2*0/(0+1+1) = 0.0 (không phải null)."""
+        preds = {
+            ("d0", "S1"): {"mode": "d0", "sample_id": "S1", "sha256": "A" * 64, "status": "not_detected", "analysis_ms": 10.0, "evidence_ref": "e1"},
+            ("d0", "S3"): {"mode": "d0", "sample_id": "S3", "sha256": "C" * 64, "status": "api_hashing_detected", "analysis_ms": 10.0, "evidence_ref": "e3"},
+        }
+        report, _ = evaluate_predictions("dev", self.split_entries, self.gt, self.manifest, preds, ["d0"])
+        m = report["modes"]["d0"]
+        self.assertEqual(m["confusion_matrix"], {"TP": 0, "TN": 0, "FP": 1, "FN": 1})
+        self.assertEqual(m["precision"], 0.0)
+        self.assertEqual(m["recall"], 0.0)
+        self.assertEqual(m["f1"], 0.0)
+
+    def test_missing_prediction_sha_manifest_mismatch_and_duplicate_split_rejected(self) -> None:
+        """PR #16 #4: Prediction thiếu SHA không được tính TN; manifest lệch split và split trùng phải raise ValueError."""
+        preds = {
+            ("d0", "S3"): {"mode": "d0", "sample_id": "S3", "sha256": "", "status": "not_detected", "analysis_ms": 10.0, "evidence_ref": "e3"},
+        }
+        report, rows = evaluate_predictions("dev", self.split_entries, self.gt, self.manifest, preds, ["d0"])
+        m = report["modes"]["d0"]
+        self.assertEqual(m["confusion_matrix"]["TN"], 0)
+        self.assertEqual(m["sha256_mismatch_count"], 1)
+        s3 = [r for r in rows if r["sample_id"] == "S3"][0]
+        self.assertEqual(s3["outcome"], "sha256_mismatch")
+
+        bad_manifest = dict(self.manifest)
+        bad_manifest["S1"] = dict(self.manifest["S1"], sha256="F" * 64)
+        with self.assertRaises(ValueError):
+            evaluate_predictions("dev", self.split_entries, self.gt, bad_manifest, preds, ["d0"])
+
+        dup_split = self.split_entries + [self.split_entries[0]]
+        with self.assertRaises(ValueError):
+            evaluate_predictions("dev", dup_split, self.gt, self.manifest, preds, ["d0"])
 
 
 if __name__ == "__main__":
