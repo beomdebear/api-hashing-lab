@@ -1,0 +1,46 @@
+{
+  "historical_capture": {
+    "batch_id": "trace_batch_20261206-050015",
+    "procmon_version": "4.12",
+    "version_source": "batch-procmon.PML (Procmon64.exe process metadata)",
+    "filter_export": "missing",
+    "original_pmc": "missing",
+    "lock_status": "not_verified"
+  },
+  "replay": {
+    "status": "requires_vm_capture",
+    "process_names": [
+      "B1.exe",
+      "B2.exe",
+      "P1.exe",
+      "P2.exe",
+      "P3.exe",
+      "P4.exe",
+      "P5.exe",
+      "E1.exe",
+      "E2.exe"
+    ],
+    "filter_field": "Process Name",
+    "filter_relation": "is",
+    "filter_action": "Include",
+    "event_classes": [
+      "File System",
+      "Registry",
+      "Network",
+      "Process and Thread",
+      "Profiling"
+    ],
+    "drop_filtered_events": false,
+    "save_pml": "All events",
+    "export_csv": "Events displayed using current filter",
+    "csv_columns": [
+      "Time of Day",
+      "Process Name",
+      "PID",
+      "Operation",
+      "Path",
+      "Result",
+      "Detail"
+    ]
+  }
+}

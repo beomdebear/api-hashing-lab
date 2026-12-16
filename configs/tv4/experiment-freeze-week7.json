@@ -1,7 +1,7 @@
 {
   "schema": "tv4-experiment-freeze/1.1",
   "freeze_tag_suggested": "v0.7-g2-freeze",
-  "frozen_at_utc": "2026-12-14T17:13:49.787300+00:00",
+  "frozen_at_utc": "2026-12-16T14:45:54.516576+00:00",
   "newline_policy": "canonical_lf_git_bytes",
   "shared_build_id": "20261118-094956",
   "tv2_lock_ref": "origin/TV2@b37c064:configs/tv2/locks/rule-lock-1.0.1.json",
@@ -18,10 +18,10 @@
     "configs/tv4/d1-config.json": "860251D745922549A5751B45D2F54C56FAD148AA89FF6A317E97CCDCD5D0CAB2",
     "schemas/prediction.schema.json": "D62071D82C4877EE33DC2D5B96AAB22D7200C36CBBF56E75E28F5EF16FE46CD7",
     "schemas/d1-dynamic-input.schema.json": "5723DC96E6AA32786FAE8DADDB8E42101AAD4AB220346FBC9D667BBB7B5F3D22",
-    "schemas/run-profile.schema.json": "27D68E574D6BB01C8DE7B2D6E6D0B7D9844C4CCA2102400FA263F100515866C9",
-    "scripts/run-experiment.ps1": "5273CB6507316EA770F8C73816C81921C92022C0535E173921A44D0C68DCAFB9",
+    "schemas/run-profile.schema.json": "EC8640FE07671E3893CE84D59FF6860D474C6D6CF26CDC6F4DB137C91945B387",
+    "scripts/run-experiment.ps1": "B02C93BBBF455407478642C4C6552F616A6AE078EF7044C50CAC6392269D0846",
     "scripts/run-week2.ps1": "274616F4BCC2386B491E22EE15FC15730B2AE179DB4F21E86BC2ADA4BBEA077D",
-    "scripts/build_run_profile.py": "9F8E3D80CA77D671E00BCD2ED48E449AC227C67F1ED6DDB7399F4637E069BDD5"
+    "scripts/build_run_profile.py": "6A5A3C3B255A4DC9D1D6B811ACFFFCB9D0133AEF48C66D6561386CE7EBCED33A"
   },
   "shared_binaries_sha256": {
     "B1": {

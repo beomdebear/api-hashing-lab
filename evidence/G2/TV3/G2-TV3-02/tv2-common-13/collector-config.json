@@ -1,0 +1,39 @@
+{
+  "batches": [
+    "batch-03",
+    "batch-04",
+    "batch-05"
+  ],
+  "pmc_path": "procmon-tv3-13.pmc",
+  "pmc_sha256": "9da9252c15816238ccce3cd57117532b4d28e6d0ea1c8e81a8a8ea28b38c7ffe",
+  "pmc_saved_at_stage": "after_capture",
+  "collector_lock_status": "not_verified",
+  "procmon_version": "missing",
+  "procmon_binary_sha256": "missing",
+  "runner_path": "run-13.ps1",
+  "runner_sha256": "611f14e2eaea5397173ab59905a3d224a74df221785de9a14b1abfd0c9461187",
+  "runner_exit_code": "missing",
+  "csv_columns": [
+    "Time of Day",
+    "Process Name",
+    "PID",
+    "Operation",
+    "Path",
+    "Result",
+    "Detail"
+  ],
+  "csv_operation_counts": {
+    "batch-03": {
+      "all": 966,
+      "WriteFile": 0
+    },
+    "batch-04": {
+      "all": 1804,
+      "WriteFile": 107
+    },
+    "batch-05": {
+      "all": 1720,
+      "WriteFile": 102
+    }
+  }
+}

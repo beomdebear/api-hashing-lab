@@ -1,0 +1,4 @@
+api,hash,matches,name_equal,address_equal,status
+CreateFileW,0xEB96C610,1,1,1,0
+WriteFile,0x663CECB0,1,1,1,0
+CloseHandle,0x3870CA07,1,1,1,0

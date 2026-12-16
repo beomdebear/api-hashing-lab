@@ -5,8 +5,8 @@
 #include <string.h>
 #include "tv1_hash.h"
 
-/* Only accepts a valid system DLL already loaded by Windows into THIS process.
-   This is not an on-disk PE parser or a parser for arbitrary untrusted bytes. */
+/* Pass a handle to a loaded PE32+ module in the current process.
+   The parser checks the PE metadata it uses. The caller selects the module. */
 static int tv1_span(DWORD rva, SIZE_T bytes, DWORD image_size)
 {
     return rva < image_size && bytes <= (SIZE_T)(image_size - rva);
