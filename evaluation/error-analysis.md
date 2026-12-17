@@ -1,24 +1,19 @@
-# Phân tích lỗi phát hiện (Error Analysis – `G3-TV4-01`)
+# Phân tích lỗi G3-TV4-01
 
-Tài liệu phân tích chi tiết các trường hợp báo động nhầm (`FP`), bỏ sót (`FN`) và phân tích lỗi (`analysis_failed`) trên tập `test` (6 mẫu) và `diagnostic` (2 mẫu) theo cấu hình đã khóa cuối Tuần 7 (`configs/tv4/experiment-freeze-week7.json`).
+## B5 là báo động nhầm duy nhất của D0
 
-## 1. False Positive (FP) của `D0` trên `B5` (`S-EB8A4426E1`)
+Trong [bảng test](../evidence/G3/TV4/G3-TV4-01/test-eval/per-sample.csv), `S-EB8A4426E1` chứa vòng hash dữ liệu và phân giải hàm theo tên ở hai phần độc lập. D0 thấy đủ các dấu hiệu rời nên trả `api_hashing_detected`. SR-R1 thiếu quan hệ từ tên export qua hash và so sánh đến chọn tên để resolve nên trả `not_detected`. D1 trả `dynamic_resolution_observed`. Hai kết luận sau đều là TN với nhãn API hashing.
 
-- **Mẫu:** `B5` (`TV2C-B5`, `data_hash_and_named_resolution`, nhãn `negative`).
-- **Kết quả:** `D0` báo `api_hashing_detected` (**FP**); `STATIC-ONLY` báo `not_detected` (**TN**).
-- **Nguyên nhân gốc:**
-  - `D0` chỉ kiểm tra 3 điều kiện rời rạc trên toàn binary: (1) có import `GetProcAddress`, (2) có ít nhất 1 vòng lặp kiểu hash, (3) có ít nhất 1 lời gọi gián tiếp ngoài IAT.
-  - Mẫu `B5` cố ý chứa một vòng hash dữ liệu cục bộ và một đoạn gọi `GetProcAddress` theo tên rõ ở **hai phần tách biệt**, không nối dữ liệu với nhau. `D0` thấy đủ 3 dấu hiệu rời nên kích hoạt `D0-R1` → báo nhầm.
-  - Ngược lại, `STATIC-ONLY` kiểm tra chuỗi quan hệ liên kết `export -> hash -> compare -> select -> resolve -> indirect call` (`SR-C1..SR-C5`). Do `B5` không có luồng dữ liệu từ bảng export vào vòng hash hay từ kết quả hash sang `GetProcAddress`, cả 5 điều kiện quan hệ đều trượt → loại bỏ hoàn toàn FP.
+![B5 phân giải theo tên trên Ghidra](../evidence/G3/TV2/G3-TV2-01/images/B5-FP-D0-resolve-by-name.png)
 
-## 2. Đánh giá riêng nhóm `diagnostic` (`E1`, `E2`)
+## Dynamic-only bỏ sót bốn mẫu dương trên test
 
-- **`E1` (`S-2916E4F9E8`, hash mục tiêu sai):** Có đầy đủ cơ chế resolver API hashing trong mã nguồn nhưng thoát an toàn trước khi tạo marker (`target_behavior_reached = false`). Cả `D0` và `STATIC-ONLY` đều phát hiện được cơ chế tĩnh (`TP`).
-- **`E2` (`S-F24E0C6E20`, dừng sớm trước đường thực thi):** Tương tự, nhánh tĩnh phát hiện được cơ chế (`TP`), nhưng theo thiết kế, phân tích động đơn lẻ sẽ gặp giới hạn bao phủ đường thực thi (không thấy lời gọi API marker lúc chạy).
+P2–P5 đều có phân giải động. Chế độ này chỉ xác nhận sự kiện quan sát được, không đủ bằng chứng về cách chọn tên hàm. Evaluator chấm `dynamic_resolution_observed` là âm với API hashing. Vì vậy có 4 FN, recall và F1 bằng 0, precision không xác định. Đây là bốn dự đoán hợp lệ.
 
-## 3. Lỗi phân tích (`analysis_failed`) ở `dynamic-only` và `D1`
+## E1 và E2 được chấm riêng
 
-- **Hiện tượng:** Cả `dynamic-only` và `D1` đều ghi `analysis_failed` trên `6/6` mẫu `test` và `2/2` mẫu `diagnostic` (`coverage = 0.0`).
-- **Nguyên nhân:** Toàn bộ telemetry TV3 hiện có trên remote (`origin/tv3/g2-tv3-03`) thuộc các bản build `20261206-*` khác SHA-256 với bộ binary chung `20261118-094956`, và batch Procmon chưa đo trường `api_resolution_status` (`not_measured`).
-- **Xử lý theo quy tắc đã khóa:** Không âm thầm quy `analysis_failed` thành `negative` (tránh làm méo Recall/FPR) và không tự động fallback `D1` về `static-only`. Ngay khi TV3 bổ sung `dynamic-features.csv` trùng SHA-256 bộ chung, chỉ cần chạy lại `scripts/run_week8_eval.py` mà không sửa bất kỳ rule nào.
+E1 sai hash và thoát mã 10. E2 dừng sớm và thoát mã 20. Cả hai đều không tạo marker. [Bảng diagnostic](../evidence/G3/TV4/G3-TV4-01/diagnostic-eval/per-sample.csv) ghi D0, SR-R1 và D1 đều TP nhờ bằng chứng tĩnh. Ba lượt debugger mỗi mẫu đều hợp lệ nhưng không thấy phân giải từ mẫu trong phạm vi theo dõi. Dynamic-only trả `not_detected` (FN).
 
+## Phân biệt lỗi dữ liệu và kết quả âm
+
+Lượt lịch sử thiếu phép đo API của Procmon và thiếu cả JSON tĩnh trên test/diagnostic. Khi chỉ dùng Procmon, D1 trả `analysis_failed` dù SHA-256 khớp. Lần chạy G3 ghép đủ 13 JSON tĩnh và 39 lượt debugger nên không còn lỗi phân tích. Không đổi cấu hình fallback hay quy lỗi thành âm tính.

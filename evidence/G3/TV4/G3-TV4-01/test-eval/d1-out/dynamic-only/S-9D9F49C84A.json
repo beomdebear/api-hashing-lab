@@ -2,29 +2,67 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.0.0",
-    "config_version": "1.0.0"
+    "version": "1.3.0",
+    "config_version": "1.3.0"
   },
   "mode": "dynamic-only",
   "sample_id": "S-9D9F49C84A",
   "sha256": "9D9F49C84A60E6297DED31BDE8CF0D34870607EDD58D8FA2FF4D9F2A4618B472",
-  "status": "analysis_failed",
-  "binary_verdict": "excluded_failed",
-  "reason": "Không có bản ghi telemetry dynamic/memory nào khớp SHA-256.",
+  "status": "dynamic_resolution_observed",
+  "binary_verdict": "negative",
+  "reason": "Gộp đa số 3/3 lượt dynamic hợp lệ -> dynamic_resolution_observed.",
   "evidence": [
     {
       "source": "dynamic",
-      "signal": "missing_matching_dynamic_telemetry",
-      "detail": "0 runs matched SHA-256",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P3_20261211-053213-825 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P3_20261211-054717-782 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P3_20261211-054918-548 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=P3_20261215-232606-394_04c750da api_resolution=observed, indirect_call=observed",
+      "ref": "runs/P3_20261215-232606-394_04c750da/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=P3_20261215-232637-846_a84ae4c4 api_resolution=observed, indirect_call=observed",
+      "ref": "runs/P3_20261215-232637-846_a84ae4c4/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=P3_20261215-232656-479_e6dccedd api_resolution=observed, indirect_call=observed",
+      "ref": "runs/P3_20261215-232656-479_e6dccedd/x64dbg.log.txt"
+    },
+    {
+      "source": "aggregator",
+      "signal": "majority_vote_passed",
+      "detail": "status=dynamic_resolution_observed (3/3 valid deduplicated runs)",
       "ref": null
     }
   ],
   "aggregation": {
-    "total_runs_considered": 0,
-    "valid_runs": 0,
+    "raw_records_considered": 6,
+    "total_runs_considered": 6,
+    "invalid_run_id_records": 0,
+    "valid_runs": 3,
     "min_valid_runs_required": 2,
-    "rule": "majority_of_valid_runs>=2"
+    "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.005,
-  "generated_at_utc": "2026-12-11T07:34:41.998892+00:00"
+  "analysis_ms": 0.226,
+  "generated_at_utc": "2026-12-17T14:35:11.254620+00:00"
 }

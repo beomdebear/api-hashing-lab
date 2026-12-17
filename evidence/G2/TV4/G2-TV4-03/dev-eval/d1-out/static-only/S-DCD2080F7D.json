@@ -16,10 +16,10 @@
       "source": "static",
       "signal": "no_api_hashing_static_evidence",
       "detail": "hash_like_loops=1, get_proc_address_calls=0.0",
-      "ref": "origin/TV2@b37c064:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-DCD2080F7D.json"
+      "ref": "evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-DCD2080F7D.json"
     }
   ],
   "aggregation": null,
-  "analysis_ms": 0.03,
-  "generated_at_utc": "2026-12-14T17:13:49.397489+00:00"
+  "analysis_ms": 0.069,
+  "generated_at_utc": "2026-12-17T14:35:11.025556+00:00"
 }

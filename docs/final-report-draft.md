@@ -1,36 +1,56 @@
-# Bản thảo báo cáo đồ án D08: Tái hiện và phát hiện API hashing trên Windows (`G3-TV4-02`)
+# Đồ án D08 · Phát hiện API hashing trên Windows x64
 
-> **Ghi chú ghép báo cáo:** Bản thảo này tổng hợp khung toàn bài và hoàn chỉnh phần tích hợp, dữ liệu, đánh giá và giới hạn của TV4; các mục đánh dấu `[TV1]`, `[TV2]`, `[TV3]` dẫn thẳng tới minh chứng trên nhánh tương ứng để các thành viên điền ảnh chụp và hoàn thiện văn phong trước khi chốt Tuần 10.
+## 1. Câu hỏi nghiên cứu
 
-## Chương 1. Tổng quan bài toán và phạm vi an toàn
-- **Bản chất kỹ thuật:** API hashing che giấu tên hàm Windows API bằng giá trị số (hash) và phân giải lúc chạy bằng cách duyệt Export Directory của DLL, tính hash từng tên hàm, so khớp giá trị mục tiêu rồi truyền tên tìm được cho `GetProcAddress` và gọi qua con trỏ hàm.
-- **Ranh giới kết luận:** Phát hiện API hashing là phát hiện *kỹ thuật che giấu*, không phải kết luận mã độc.
-- **An toàn phòng lab:** Mọi mẫu PoC chỉ ghi chuỗi vô hại `D08 LAB MARKER` trong thư mục lab; chỉ thực nghiệm trong Windows VM có snapshot/rollback và ngắt kết nối Internet.
+Làm thế nào để phân biệt một chương trình chọn hàm bằng hash với một chương trình vừa tính hash dữ liệu vừa gọi hàm theo tên? Trên sáu mẫu test của nhóm, D0 báo nhầm B5. Quy tắc tĩnh SR-R1 và bộ tích hợp D1 đều phân loại đúng cả sáu. Dữ liệu động giúp giải thích hoạt động đã diễn ra, nhưng chưa cho thấy mức tăng F1 so với SR-R1.
 
-## Chương 2. Bộ mẫu kiểm thử và phân chia dữ liệu
-- Nhóm thống nhất bộ binary chung 13 mẫu (Phương án A, build `20261118-094956`, MSVC `cl.exe 19.44.35221.0`, Windows x64) tại `evaluation/manifest.csv`.
-- **Phân chia tập đánh giá (`evaluation/split.json`, giải thích tại `evidence/G2/TV4/G2-TV4-01/split-rationale.md`):**
-  - `dev` (5 mẫu): `B1`, `B2`, `B3`, `B4`, `P1` (DJB2).
-  - `test` (6 mẫu giữ lại): `B5`, `B6`, `P2` (FNV-1a), `P3` (CRC32), `P4` (đổi seed), `P5` (đổi thứ tự resolve).
-  - `diagnostic` (2 mẫu tách riêng): `E1` (hash sai), `E2` (dừng sớm).
-- `[TV1]` Chèn sơ đồ cơ chế resolver, bảng hash mục tiêu và ảnh đối chiếu marker `B1`/`B2`/`P1` từ `origin/tv1:evidence/G2/TV1/G2-TV1-03/`.
+Trong PoC của nhóm, chương trình đối chiếu giá trị hash của tên export rồi dùng tên khớp với `GetProcAddress`. Cách tự tính địa chỉ qua bảng hàm hoặc duyệt PEB chưa được kiểm thử. Kết quả chỉ nhận diện kỹ thuật. Các chương trình lab chạy trong Windows VM cô lập, có snapshot, ngắt mạng.
 
-## Chương 3. Phân tích tĩnh, quan sát lúc chạy và kiến trúc D1
-- `[TV2]` Chèn ảnh Ghidra decompile có chú thích cho `B1`, `B2`, `P1` và mô tả rule `D0` vs chuỗi 6 bước `SR-R1` từ `origin/TV2:evidence/G1/TV2/G1-TV2-03/`.
-- `[TV3]` Chèn sơ đồ collector, bảng ánh xạ `module + RVA` và nhận xét giới hạn Procmon/x64dbg từ `origin/tv3/g2-tv3-03`.
-- **Kiến trúc tích hợp D1 (`detectors/d1/d1_detector.py`, `configs/tv4/d1-config.json`):**
-  - Khớp nhánh tĩnh (JSON từng mẫu của TV2) và nhánh động/bộ nhớ (CSV của TV3) tuyệt đối theo `sha256`.
-  - Xuất 4 trạng thái chuẩn (`api_hashing_detected`, `dynamic_resolution_observed`, `not_detected`, `analysis_failed`) kèm danh sách bằng chứng cụ thể; xử lý `null` là `analysis_failed`; gộp đa số `>= 2/3` lượt chạy; không đọc `ground-truth.csv`.
+## 2. Dữ liệu và kiểm soát phiên bản
 
-## Chương 4. Thực nghiệm và đánh giá định lượng
-- **Khóa cấu hình trước khi mở `test`:** Mốc Tuần 7 (`configs/tv4/experiment-freeze-week7.json`, tag `v0.7-g2-freeze`).
-- **Kết quả chính thức trên tập `test` (6 mẫu, nguồn `evidence/G3/TV4/G3-TV4-01/test-eval/metrics.json`):**
-  - `d0`: `TP=4, TN=1, FP=1 (B5), FN=0` → `Precision = 0.800`, `Recall = 1.000`, `F1 = 0.889`, `FPR = 0.500`.
-  - `static-only`: `TP=4, TN=2, FP=0, FN=0` → `Precision = 1.000`, `Recall = 1.000`, `F1 = 1.000`, `FPR = 0.000`.
-  - `d1` và `dynamic-only`: `analysis_failed = 6/6` (`coverage = 0.0`) do telemetry TV3 hiện có chưa trùng SHA-256 bộ chung `20261118-094956` (báo cáo trung thực, không quy về negative).
-- **Phân tích lỗi (`evaluation/error-analysis.md`):** Giải thích chi tiết FP của `D0` trên `B5` (dấu hiệu rời rạc không có luồng dữ liệu) và kết quả nhóm `diagnostic` (`E1`/`E2`: `TP=2/2` ở nhánh tĩnh).
+[Manifest](../evaluation/manifest.csv) ghi 13 binary của build `20261118-094956`, MSVC `cl.exe 19.44.35221.0`, x64. B3–B6 có trạng thái `accepted_control`. Thay đổi này chỉ cập nhật trạng thái quản lý, giữ nguyên SHA-256, nhãn và [phân tập](../evaluation/split.json).
 
-## Chương 5. Giới hạn và hướng phát triển
-- Nêu rõ 4 giới hạn cốt lõi trong `evidence/G3/TV4/G3-TV4-01/evaluation-summary-and-limitations.md`: kích thước tập mẫu nhỏ (13 mẫu), độ nhạy với cờ tối ưu compiler/obfuscation, thiếu độ bao phủ telemetry động trùng SHA-256 ở thời điểm hiện tại, và ranh giới không kết luận mã độc.
-- Hướng mở rộng: bổ sung trace TV3 trên bộ chung cho `D1`, thử nghiệm đa compiler (`/O2`, GCC), và phát hiện kỹ thuật gọi trực tiếp địa chỉ hàm từ Export Address Table không qua `GetProcAddress`.
+| Tập | Mẫu | Mục đích |
+|---|---|---|
+| dev | B1–B4, P1 | Phát triển quy tắc với các đối chứng và DJB2 |
+| test | B5, B6, P2–P5 | Kiểm tra đối chứng khó, FNV-1a, CRC32, đổi seed, đổi thứ tự |
+| diagnostic | E1, E2 | Tách trường hợp hash sai và dừng sớm khỏi mẫu số test |
 
+TV1 xác nhận [27/27 lượt correctness R9](../evidence/G2/TV1/G2-TV1-03/correctness/20261211-203259-830/correctness-summary.csv) trên 9 mẫu. B1, B2 và P1 cùng tạo marker dù cơ chế gọi khác nhau. E1/E2 thoát trước marker. Các lượt TV1 và TV3 được liên kết theo SHA-256, không gộp thành cùng phiên.
+
+## 3. Phương pháp
+
+### Phân tích tĩnh
+
+[Ảnh B1/B2](../evidence/G1/TV2/G1-TV2-02/images/) cho thấy sự khác biệt giữa import trực tiếp và phân giải theo tên. [D0](../evidence/G2/TV2/G2-TV2-01/images/) kiểm tra các dấu hiệu rời trên binary. [SR-R1](../configs/tv2/static-only.json) yêu cầu năm quan hệ `export → hash → compare → select → resolve`. [P1 trên Ghidra](../evidence/G1/TV2/G1-TV2-03/images/) còn có bước dùng con trỏ, được báo cáo riêng.
+
+![P1 đối chiếu tên export và giá trị hash](../evidence/G1/TV2/G1-TV2-03/images/P1-2-export-hash-compare.png)
+
+### Phân tích động và ghép dữ liệu
+
+TV3 cung cấp 39 lượt Procmon và 39 lượt x64dbg. Với từng SHA-256, ba lượt Procmon theo dõi vòng đời, ba lượt debugger đo phân giải và gọi gián tiếp. TV4 đã [đối soát log](../evidence/G3/TV4/G3-TV4-01/README.md) của 39 lượt debugger, gồm 18 lượt được rà soát lại từ dữ liệu gốc. Có 27 lượt ghi nhận ít nhất một liên kết và 12 lượt không thấy liên kết trong phạm vi quan sát.
+
+[D1 v1.3.0](../detectors/d1/d1_detector.py) kiểm tra định danh, loại lượt trùng, yêu cầu ít nhất hai lượt hợp lệ và gộp theo đa số. Nếu thiếu dữ liệu động hợp lệ thì trả `analysis_failed`. Nếu phép đo hợp lệ nhưng đường chạy không đi qua đoạn phân giải, D1 vẫn có thể kết luận nhờ bằng chứng tĩnh. Nhánh `static-only` nội bộ của D1 yêu cầu thêm `resolve_to_pointer_use` và chấp nhận `heuristic` ở trường ngoài lõi. **Số liệu static-only chính thức dùng SR-R1 của TV2**.
+
+### Chấm điểm
+
+Chỉ [evaluator](../evaluation/evaluate.py) đọc nhãn để chấm. `api_hashing_detected` là dương, `dynamic_resolution_observed` và `not_detected` là âm. Lỗi phân tích được báo riêng và loại khỏi ma trận nhầm lẫn. Coverage bằng số mẫu chấm được chia tổng số mẫu. Khi mẫu số bằng 0, metric là `null`.
+
+## 4. Kết quả và phân tích lỗi
+
+[Lock 1.0.1](../configs/tv2/locks/rule-lock-1.0.1.json) của TV2 ở commit `1befa67` có trước lượt test 11/12/2026. D1 được hoàn thiện từ 13–15/12. [Freeze G3](../configs/tv4/experiment-freeze-g3-final.json) ghi nhận bản chấm lại ngày 17/12 sau khi đã xem test. Lượt lịch sử thiếu phép đo API từ Procmon và thiếu JSON tĩnh trên test/diagnostic. Lượt này dùng đủ dữ liệu, D1 chấm 13/13 với 0 lỗi phân tích.
+
+| Test | TP | TN | FP | FN | Precision | Recall | F1 | FPR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| D0 | 4 | 1 | 1 | 0 | 0.800 | 1 | 0.889 | 0.500 |
+| SR-R1 | 4 | 2 | 0 | 0 | 1 | 1 | 1 | 0 |
+| D1 | 4 | 2 | 0 | 0 | 1 | 1 | 1 | 0 |
+| Dynamic-only | 0 | 2 | 0 | 4 | Không xác định | 0 | 0 | 0 |
+
+[Bảng theo mẫu](../evidence/G3/TV4/G3-TV4-01/test-eval/per-sample.csv) cho thấy ở B5, hash dữ liệu và phân giải hàm theo tên là hai hoạt động độc lập. D0 báo nhầm. D1 ghi `dynamic_resolution_observed` và phân loại âm đúng. Trên E1/E2, D0, SR-R1 và D1 đều TP. Dynamic-only trả `not_detected` ở cả hai. Xem [phân tích lỗi](../evaluation/error-analysis.md) và [bảng đầy đủ](../evidence/G3/TV4/G3-TV4-01/evaluation-summary-and-limitations.md).
+
+![B5 phân giải theo tên](../evidence/G3/TV2/G3-TV2-01/images/B5-FP-D0-resolve-by-name.png)
+
+## 5. Giới hạn và kết luận
+
+FPR của D0 là 1/2 mẫu âm, còn SR-R1 và D1 là 0/2. Người viết quy tắc biết mã nguồn. Hai mẫu âm và một lần chấm lại sau khi hoàn thiện D1 chưa đủ để suy rộng kết quả. Trên [probe của TV2](../tv2/G3-TV2-02/static-detector-report.md), MSVC `/O2` vẫn xác minh được chuỗi ở P1, P3. Hai probe GCC `-O2` dừng ở `partial` do hết ngân sách. Kết quả tiếp theo cần được kiểm tra trên mẫu độc lập, với phiên bản bộ phát hiện cố định trước khi mở tập đánh giá.

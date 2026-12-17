@@ -1,83 +1,83 @@
 {
   "schema": "tv4-evaluation-metrics/1.0",
-  "generated_at_utc": "2026-12-14T17:13:49.576096+00:00",
+  "generated_at_utc": "2026-12-17T14:35:11.193156+00:00",
   "split": "dev",
   "modes": {
     "d0": {
       "total_samples": 5,
-      "scored_samples": 0,
+      "scored_samples": 5,
       "analysis_failed_count": 0,
-      "missing_prediction_count": 5,
+      "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
-        "TP": 0,
-        "TN": 0,
+        "TP": 1,
+        "TN": 4,
         "FP": 0,
         "FN": 0
       },
-      "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": null
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 59.3
     },
     "d1": {
       "total_samples": 5,
-      "scored_samples": 0,
+      "scored_samples": 5,
       "analysis_failed_count": 0,
-      "missing_prediction_count": 5,
+      "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
-        "TP": 0,
-        "TN": 0,
+        "TP": 1,
+        "TN": 4,
         "FP": 0,
         "FN": 0
       },
-      "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": null
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 0.358
     },
     "static-only": {
       "total_samples": 5,
-      "scored_samples": 0,
+      "scored_samples": 5,
       "analysis_failed_count": 0,
-      "missing_prediction_count": 5,
+      "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
-        "TP": 0,
-        "TN": 0,
+        "TP": 1,
+        "TN": 4,
         "FP": 0,
         "FN": 0
       },
-      "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": null
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 59.3
     },
     "dynamic-only": {
       "total_samples": 5,
-      "scored_samples": 0,
+      "scored_samples": 5,
       "analysis_failed_count": 0,
-      "missing_prediction_count": 5,
+      "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
         "TP": 0,
-        "TN": 0,
+        "TN": 4,
         "FP": 0,
-        "FN": 0
+        "FN": 1
       },
       "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": null
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 0.072
     }
   },
   "scoring_policy": {

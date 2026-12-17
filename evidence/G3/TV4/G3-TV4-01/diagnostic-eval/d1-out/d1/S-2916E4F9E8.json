@@ -2,35 +2,73 @@
   "schema": "tv4-prediction/1.0",
   "detector": {
     "name": "D1",
-    "version": "1.0.0",
-    "config_version": "1.0.0"
+    "version": "1.3.0",
+    "config_version": "1.3.0"
   },
   "mode": "d1",
   "sample_id": "S-2916E4F9E8",
   "sha256": "2916E4F9E886E86343E08E0E525CF2CA13D9D6E4705EC68C7C0921E9A81EAA0E",
-  "status": "analysis_failed",
-  "binary_verdict": "excluded_failed",
-  "reason": "Static thất bại: Không tìm thấy bản ghi static features khớp SHA-256.",
+  "status": "api_hashing_detected",
+  "binary_verdict": "positive",
+  "reason": "Static xác nhận đủ chuỗi API hashing; đường thực thi động không kích hoạt resolve (giới hạn bao phủ runtime).",
   "evidence": [
     {
       "source": "static",
-      "signal": "missing_static_input",
-      "detail": "Chưa có static JSON khớp SHA-256.",
-      "ref": null
+      "signal": "full_api_hashing_chain",
+      "detail": "{\"export_names_enumerated\": 1.0, \"export_name_to_hash\": 1.0, \"hash_to_compare\": 1.0, \"compare_to_name_selection\": 1.0, \"selection_to_resolve\": 1.0, \"resolve_to_pointer_use\": 0.5}",
+      "ref": "evidence/G2/TV2/G2-TV2-03/d1-input-diagnostic/S-2916E4F9E8.json"
     },
     {
       "source": "dynamic",
-      "signal": "missing_matching_dynamic_telemetry",
-      "detail": "0 runs matched SHA-256",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=E1_20261211-053230-586 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=E1_20261211-054724-828 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=E1_20261211-054924-897 api_resolution_status=not_measured",
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=E1_20261215-232920-327_ab841cba api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/E1_20261215-232920-327_ab841cba/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=E1_20261215-232939-598_d27e23a5 api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/E1_20261215-232939-598_d27e23a5/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=E1_20261215-232957-308_c6d06095 api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/E1_20261215-232957-308_c6d06095/x64dbg.log.txt"
+    },
+    {
+      "source": "aggregator",
+      "signal": "majority_vote_passed",
+      "detail": "status=not_detected (3/3 valid deduplicated runs)",
       "ref": null
     }
   ],
   "aggregation": {
-    "total_runs_considered": 0,
-    "valid_runs": 0,
+    "raw_records_considered": 6,
+    "total_runs_considered": 6,
+    "invalid_run_id_records": 0,
+    "valid_runs": 3,
     "min_valid_runs_required": 2,
-    "rule": "majority_of_valid_runs>=2"
+    "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.011,
-  "generated_at_utc": "2026-12-11T07:34:42.107966+00:00"
+  "analysis_ms": 0.107,
+  "generated_at_utc": "2026-12-17T14:35:11.485121+00:00"
 }

@@ -8,37 +8,61 @@
   "mode": "dynamic-only",
   "sample_id": "S-DAA4113A94",
   "sha256": "DAA4113A94D76812937F9215305458612CF53BD3512CAB7701CCC4E3A1ECED5D",
-  "status": "analysis_failed",
-  "binary_verdict": "excluded_failed",
-  "reason": "Chỉ có 0/3 lượt dynamic độc lập hợp lệ (yêu cầu tối thiểu 2).",
+  "status": "dynamic_resolution_observed",
+  "binary_verdict": "negative",
+  "reason": "Gộp đa số 3/3 lượt dynamic hợp lệ -> dynamic_resolution_observed.",
   "evidence": [
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=B3_20261215-232003-399_ecd092d1 api_resolution=observed, indirect_call=observed",
+      "ref": "runs/B3_20261215-232003-399_ecd092d1/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=B3_20261215-232029-765_3063a18f api_resolution=observed, indirect_call=observed",
+      "ref": "runs/B3_20261215-232029-765_3063a18f/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "runtime_resolve_and_indirect_call",
+      "detail": "run_id=B3_20261215-232049-601_22bb3073 api_resolution=observed, indirect_call=observed",
+      "ref": "runs/B3_20261215-232049-601_22bb3073/x64dbg.log.txt"
+    },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=TV2C-B3_20261211-053237-045 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=TV2C-B3_20261211-054729-693 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=TV2C-B3_20261211-054929-181 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "aggregator",
+      "signal": "majority_vote_passed",
+      "detail": "status=dynamic_resolution_observed (3/3 valid deduplicated runs)",
+      "ref": null
     }
   ],
   "aggregation": {
-    "raw_records_considered": 3,
-    "total_runs_considered": 3,
+    "raw_records_considered": 6,
+    "total_runs_considered": 6,
     "invalid_run_id_records": 0,
-    "valid_runs": 0,
+    "valid_runs": 3,
     "min_valid_runs_required": 2,
     "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.033,
-  "generated_at_utc": "2026-12-14T17:13:49.399607+00:00"
+  "analysis_ms": 0.076,
+  "generated_at_utc": "2026-12-17T14:35:11.027555+00:00"
 }
