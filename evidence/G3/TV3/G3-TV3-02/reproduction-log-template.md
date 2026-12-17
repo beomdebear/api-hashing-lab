@@ -10,19 +10,20 @@ Sao chép mẫu cho mỗi phiên restore và điền theo thứ tự thực tế
 | vCPU, RAM, dung lượng trống, thư mục lưu evidence | pending |
 | Git commit, trạng thái cây nguồn, build ID, toolchain | pending |
 | Binary root, build manifest và SHA-256, kết quả kiểm hash | pending |
-| Phiên bản và SHA của Procmon, x64dbg, runner và exporter | pending |
-| PMC path/SHA, preflight log, filter, backing file | pending |
+| Phiên bản và SHA của x64dbg, script collector, driver và exporter | pending |
+| Gói runtime tham chiếu, đường dẫn/URI và SHA-256 | pending |
 | PowerShell/Python, quyền chạy, biến môi trường, timeout | pending |
 
 ## Phiên bản bàn giao TV4
 
-Tra cứu bản trước review tại commit `e6675234e102d45c9f0c34bca0523160958341e4` theo [checklist tái lập](reproducibility-checklist.md#phiên-bản-tv4-để-tái-lập). Bảng dưới ghi bộ thực dùng cho phiên. Nếu thiếu README hoặc gói chính thức, ghi bước phụ thuộc là `blocked` và để giá trị chưa xác minh ở `pending`.
+Mốc đối chiếu tích hợp là dev `27f74c5` sau PR #15 và #16. Tra cứu bản trước review tại commit `e6675234e102d45c9f0c34bca0523160958341e4` theo [checklist tái lập](reproducibility-checklist.md). Bảng dưới ghi bộ thực dùng cho phiên. Nếu thiếu README hoặc gói chính thức, ghi bước phụ thuộc là `blocked` và để giá trị chưa xác minh ở `pending`.
 
 | Hạng mục | Path/URI và phiên bản/commit thực dùng | SHA-256 kỳ vọng / quan sát | Trạng thái, phụ thuộc và người phụ trách |
 | --- | --- | --- | --- |
 | README TV4 và mục hướng dẫn chạy | pending | pending | pending |
 | Commit/tag bàn giao và trạng thái checkout TV4 | pending | pending | pending |
 | Gói bàn giao TV4, biên bản và danh sách checksum | pending | pending | pending |
+| ZIP TV3 TV4 đã nhận và bản export debugger/reconciliation thực dùng | pending | pending | pending |
 | ZIP binary chung, manifest và bảng kiểm SHA-256 từng binary | pending | pending | pending |
 | Ground truth, split và cấu hình khóa | pending | pending | pending |
 | D1, schema prediction, run-profile, schema telemetry và cấu hình D1 | pending | pending | pending |
@@ -35,18 +36,22 @@ Tra cứu bản trước review tại commit `e6675234e102d45c9f0c34bca052316095
 | --- | --- | --- | --- | --- |
 | pending | Khôi phục snapshot | pending | pending | pending |
 | pending | Ghi môi trường và kiểm byte binary | pending | pending | pending |
-| pending | Preflight, nạp PMC, kiểm filter và backing file | pending | pending | pending |
-| pending | Bắt đầu capture và gọi runner | pending | pending | pending |
-| pending | Dừng capture và lưu PML/CSV | pending | pending | pending |
+| pending | Xác minh cấu hình x64dbg, thu fixture và pilot | pending | pending | pending |
+| pending | Ghi tham chiếu pilot đã xác nhận, thu dev còn lại và ghi freeze | pending | pending | pending |
+| pending | Thu test và diagnostic, lưu log và metadata | pending | pending | pending |
 | pending | Đối soát, export và kiểm kết quả | pending | pending | pending |
 
 ## Kết quả theo lượt
 
 Thêm một dòng cho mỗi lượt. Đính kèm bảng có cấu trúc nếu cột đường dẫn hoặc log dài.
 
-| Batch ID | Run ID | Sample | PID | Binary SHA-256 | Start/end có offset | Collector status | Run status | Runner exit code | Procmon Exit Status | Marker path/SHA hoặc tình trạng | WriteFile marker theo PID | PML/CSV/log và SHA |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| Batch ID | Run ID | Sample | PID mẫu / PID debugger | Binary SHA-256 | Start/end có offset | Collector status | Exit code | Marker path/SHA hoặc tình trạng | Raw log, metadata, review và SHA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+
+## Nhật ký Procmon theo điều kiện nghiệm thu
+
+Nếu phạm vi đã thống nhất yêu cầu capture Procmon mới, ghi phiên bản và SHA-256 Procmon/runner, PMC path/SHA, preflight log, filter và backing file. Ghi lệnh capture/export, timestamp, batch ID và PML/CSV kèm SHA-256. Đính kèm đối soát Start/Exit, Exit Status, event count và marker theo run ID, PID và SHA-256. Ghi `not_applicable` khi phạm vi đã chốt chỉ yêu cầu runtime x64dbg và evaluator.
 
 ## Nhật ký evaluator
 

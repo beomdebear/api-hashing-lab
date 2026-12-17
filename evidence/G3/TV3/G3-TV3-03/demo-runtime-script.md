@@ -2,6 +2,8 @@
 
 Trạng thái demo là `pending`. Dùng binary B1, B2, P1 có sẵn của lab. Các mẫu thao tác với `marker.txt` trong thư mục làm việc. Dùng working directory riêng cho từng mẫu. Trước khi quay, ghi SHA-256 trên VM, snapshot, phiên bản công cụ, đường dẫn đến output static và thông tin phiên xem runtime. Điền [version matrix](version-matrix.csv) với các giá trị đã xác minh.
 
+[Chỉ mục runtime full](../G3-TV3-01/runtime-full/run-index.csv) giúp tra đúng run ID, SHA-256, PID và log B1/B2/P1 khi chuẩn bị demo. Ở P1, review offline đề xuất link CreateFileW trong ba slot. Quan sát trực tiếp đường chọn API bằng hash vẫn cần bằng chứng riêng khi trình diễn. Giữ trạng thái demo `pending` đến khi thực hiện và lưu hiện vật.
+
 | Thời gian | Trình chiếu | Lời dẫn và bằng chứng cần thu |
 | --- | --- | --- |
 | 0:00–0:25 | Hiện ba binary đã đối chiếu manifest và hai cửa sổ static/runtime. | “Static đọc cấu trúc của file PE. Runtime quan sát tiến trình cụ thể. Ba mẫu cùng dùng thao tác marker để so sánh cách gọi API.” |

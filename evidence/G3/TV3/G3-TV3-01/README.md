@@ -1,8 +1,8 @@
 # G3-TV3-01 · Latency, coverage và repeatability của 39 lượt lịch sử
 
-README này và cả ba CSV bên dưới ghi **historical analysis** của 39 lượt capture cũ thuộc build chung TV2 `20261118-094956`. Mỗi batch có B1, B2, P1–P5, E1, E2 và TV2C-B3–B6. Collector lock của cả ba batch là `not_verified`. Collector freeze cho capture mới vẫn `pending`.
+README này và cả ba CSV bên dưới ghi **historical analysis** của 39 lượt capture cũ thuộc build chung TV2 `20261118-094956`. Mỗi batch có B1, B2, P1–P5, E1, E2 và TV2C-B3–B6. Collector lock của cả ba batch là `not_verified`. Preflight PMC cho đợt Procmon mới vẫn `pending`.
 
-**G3-TV3-01, G3-TV3-02 và G3-TV3-03 đều chưa được nghiệm thu chính thức.** G3-TV3-01 chờ capture test với collector đã xác minh. G3-TV3-02 chờ phiên tái lập trên VM sạch, còn G3-TV3-03 chờ demo và bằng chứng runtime từ VM.
+**TV4 đã nghiệm thu kỹ thuật D1 cho đợt runtime x64dbg full.** G3-TV3-01 đã có [đợt runtime x64dbg mới](runtime-full/README.md) với 39 lượt và collector khóa trước test. Bản gốc có 21 success và 18 incomplete. TV4 xác nhận 39/39 lượt hợp lệ trên gói review offline. Nghiệm thu cuối của archive còn `blocked` do chưa có byte ZIP TV4 đã nhận để đối chiếu digest. Xác nhận operator cho 18 hiệu chỉnh vẫn `pending`. G3-TV3-02 chờ phiên tái lập trên VM sạch, còn G3-TV3-03 chờ thực hiện demo và lưu bằng chứng trình diễn. [Checklist theo nhiệm vụ](../acceptance-checklist.md)
 
 - [historical-runs.csv](historical-runs.csv) ghi 39 lượt với khóa batch/run ID/PID/SHA-256, hai khoảng thời gian và trạng thái riêng theo nguồn.
 - [historical-coverage.csv](historical-coverage.csv) ghi ba batch, số lượt có lifecycle, Exit Status, marker và các thống kê thời gian.
@@ -21,7 +21,7 @@ README này và cả ba CSV bên dưới ghi **historical analysis** của 39 l�
 - `collector_overhead_ms=not_measured`. Chênh lệch runner và lifetime gồm các phần việc bao quanh tiến trình. Dữ liệu thiếu một phép đo đối chứng hoặc phép đo riêng để quy thời gian cho Procmon.
 - `collector_status=success` ở 39 lượt biểu thị lifecycle đã đối soát. `run_status` lấy theo Exit Status của Procmon, gồm 33 lượt `exit_zero` và 6 lượt `exit_nonzero`. `exit_code` là giá trị runner, còn `missing` ở cả 39 lượt. Exit Status số của Procmon nằm ở `trace_exit_code`.
 - CSV của batch-03 thiếu sự kiện `WriteFile` dù archive có 11 file marker của batch. Coverage ghi 0 record `WriteFile` trong CSV và giữ `marker_write_events=missing` ở cả 13 lượt. Hai batch kia có 26 lượt đo được marker, gồm 22 lượt có một sự kiện và 4 lượt có số 0 quan sát được.
-- Lifecycle và Exit Status lặp lại ở 13/13 cặp mẫu/SHA-256. E1 luôn trả 10, E2 luôn trả 20, 11 mẫu còn lại trả 0. Tổng event theo PID thay đổi ở cả 13 cặp. Repeatability của latency và event count dưới collector đã khóa còn chờ capture chính thức.
+- Lifecycle và Exit Status lặp lại ở 13/13 cặp mẫu/SHA-256. E1 luôn trả 10, E2 luôn trả 20, 11 mẫu còn lại trả 0. Tổng event theo PID thay đổi ở cả 13 cặp. Repeatability của latency và event count dưới cấu hình Procmon đã khóa còn chờ capture.
 - Các trường API resolution, indirect call, module map và memory snapshot đều là `not_measured` ở 39 lượt. Phiên x64dbg riêng có provenance riêng.
 
 ## Nguồn và kiểm tra
@@ -30,6 +30,6 @@ README này và cả ba CSV bên dưới ghi **historical analysis** của 39 l�
 - Hai bảng khớp 39/39 khóa `(batch_id, run_id, pid, sha256)`. Mỗi `run_id` duy nhất và mỗi PID duy nhất trong batch. Mỗi cặp mẫu/SHA xuất hiện đúng một lần trong từng batch. Audit archive của PR #7 và chế độ `--check` của exporter PR #8 đều đạt. SHA-256 của binary được đối chiếu giữa các bản ghi và manifest. Byte binary gốc vắng mặt trong archive.
 - ZIP/PML gốc hiện lưu cục bộ. Audit PML kiểm tra toàn vẹn file, còn sự kiện được đối soát từ các CSV xuất sẵn. Manifest ghi cây nguồn đã thay đổi nên commit tái tạo chính xác build còn `pending`.
 
-## Còn thiếu để nghiệm thu
+## Còn thiếu cho phép đo Procmon dưới cấu hình khóa
 
 Khôi phục snapshot VM sạch, xác minh byte của 13 binary trên VM và thu bằng chứng [collector freeze](collector-freeze.md) cùng preflight PMC cho từng batch. Sau đó thu ba batch đủ Start, Exit và filesystem, ghi timeout/exit code runner, lưu PML và CSV nguồn theo PID/run ID/SHA-256, rồi đối soát lại. Đo riêng phần collector nếu overhead là tiêu chí nghiệm thu. Thu bằng chứng API/memory cùng provenance theo phạm vi đã thống nhất với TV4 nếu dùng làm đầu vào D1. Bàn giao trace, cấu hình và manifest kèm hash qua vị trí lưu trữ dùng chung.
