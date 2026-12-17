@@ -53,7 +53,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\tv2-ghidra.ps1 -BuildId 20
 artifacts\tools\venv\Scripts\python.exe tests\tv2\test_tv2.py
 
 # 4. Chạy detector theo lock và đánh giá
+#    a) split tạm của TV2 (lượt 18/11/2026, giữ làm lịch sử) và các probe compiler
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\tv2-evaluate-all.ps1 -Splits 'dev,test,probe'
+#    b) nhãn và split chính thức của TV4 (báo cáo dùng lượt này)
+artifacts\tools\venv\Scripts\python.exe detectors\tv2\tv2manifest.py --official-from-tv4
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\tv2-evaluate-all.ps1 -Splits 'dev,test,diagnostic' -Manifest configs/tv2/manifest-official-tv4.csv -Truth evaluation/ground-truth.csv -Tag tv4split
 
 # 5. Sinh lại bảng minh chứng và kiểm tra cuối
 artifacts\tools\venv\Scripts\python.exe detectors\tv2\tv2report.py --docs-only
@@ -73,6 +77,8 @@ Không cần chạy mẫu để phân tích tĩnh. Các lệnh trên không th�
 
 ## Giới hạn
 
-- Build, nhãn, split và `TV2C-*` là sản phẩm hoặc đề xuất của TV2, chưa được nhóm duyệt.
-- Ảnh GUI Ghidra và bảng D0/D1 chưa có.
-- Kết quả hiện tại không phải đánh giá held-out chính thức.
+- Build và `TV2C-*` do TV2 đề xuất. Nhóm đồng ý dùng chung ngày 2026-12-07, xem `evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`.
+- Nhãn và split chính thức do TV4 công bố ngày 2026-12-11 (`evaluation/ground-truth.csv`, `evaluation/split.json`). Kết quả theo split này ở `evidence/G3/TV2/G3-TV2-01/official-split-results.md`.
+- Bảng D0/D1 chưa có.
+- Ảnh GUI Ghidra (22 ảnh) do người dùng chụp bằng `scripts/tv2-capture-gui.ps1` ngày 2026-12-12. Điều TV2 đọc được trong từng ảnh ghi ở tệp `gui-images.md` của năm thư mục `evidence/G1/TV2/G1-TV2-02/`, `evidence/G1/TV2/G1-TV2-03/`, `evidence/G2/TV2/G2-TV2-01/`, `evidence/G2/TV2/G2-TV2-02/`, `evidence/G3/TV2/G3-TV2-01/`.
+- Test theo split chính thức, nhưng P/E cùng một họ PoC và người viết rule biết source, nên điểm số không chứng minh khả năng tổng quát.

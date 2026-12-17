@@ -1,0 +1,50 @@
+{
+  "schema": "tv4-prediction/1.0",
+  "detector": {
+    "name": "D1",
+    "version": "1.3.0",
+    "config_version": "1.3.0"
+  },
+  "mode": "d1",
+  "sample_id": "S-0277D53B11",
+  "sha256": "0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787",
+  "status": "analysis_failed",
+  "binary_verdict": "excluded_failed",
+  "reason": "Thiếu hoặc lỗi telemetry dynamic khớp SHA-256 (Chỉ có 0/3 lượt dynamic độc lập hợp lệ (yêu cầu tối thiểu 2).); D1 không tự coi là negative hay fallback static-only.",
+  "evidence": [
+    {
+      "source": "static",
+      "signal": "full_api_hashing_chain",
+      "detail": "{\"export_names_enumerated\": 1.0, \"export_name_to_hash\": 1.0, \"hash_to_compare\": 1.0, \"compare_to_name_selection\": 1.0, \"selection_to_resolve\": 1.0, \"resolve_to_pointer_use\": 1.0}",
+      "ref": "origin/TV2@b37c064:evidence/G2/TV2/G2-TV2-03/d1-input-dev/S-0277D53B11.json"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P1_20261211-053207-714 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P1_20261211-054711-432 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "api_resolution_not_measured_or_invalid",
+      "detail": "run_id=P1_20261211-054914-086 api_resolution_status=not_measured",
+      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    }
+  ],
+  "aggregation": {
+    "raw_records_considered": 3,
+    "total_runs_considered": 3,
+    "invalid_run_id_records": 0,
+    "valid_runs": 0,
+    "min_valid_runs_required": 2,
+    "rule": "dedup_by_run_id_then_majority>=2"
+  },
+  "analysis_ms": 0.058,
+  "generated_at_utc": "2026-12-14T17:13:49.395899+00:00"
+}

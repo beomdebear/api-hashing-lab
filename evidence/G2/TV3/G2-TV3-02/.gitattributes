@@ -1,0 +1,4 @@
+verified-run-summary.csv text eol=lf
+tv2-common-13/*.csv text eol=lf
+tv2-common-13/*.json text eol=lf
+tv2-common-13/*.pmc binary

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tv4-d1-dynamic-input/1.1",
+  "title": "TV4 D1 Dynamic Input CSV Contract",
+  "version": "1.1.0",
+  "description": "Giao diện CSV đầu vào chính thức cho nhánh dynamic/memory của D1. Khớp mẫu theo sha256/binary_sha256_vm (không được mâu thuẫn), yêu cầu batch_id + pid hợp lệ khi hợp nhất nhiều nguồn cùng run_id, và chống đếm đôi cùng (sha256, batch_id, pid) khi đổi run_id.",
+  "type": "object",
+  "required": [
+    "batch_id",
+    "run_id",
+    "sample_id",
+    "sha256",
+    "pid",
+    "collector_status",
+    "api_resolution_status",
+    "indirect_call_status"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "description": "Phiên bản schema xuất CSV (vd: 0.2.0)." },
+    "batch_id": { "type": "string" },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Định danh lượt chạy duy nhất để khử trùng lặp. Không dùng 'missing' hoặc rỗng nếu muốn tính vào đa số >= 2/3."
+    },
+    "sample_id": { "type": "string", "description": "Mã mẫu tham chiếu (vd: P1, B1); D1 chỉ join theo sha256." },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{64}$",
+      "description": "SHA-256 của binary khớp evaluation/manifest.csv."
+    },
+    "binary_sha256_vm": {
+      "type": "string",
+      "pattern": "^[0-9A-Fa-f]{64}$",
+      "description": "Bắt buộc khi xuất từ debugger (debug-reference.csv) để xác minh byte binary trên VM."
+    },
+    "collector_status": {
+      "type": "string",
+      "enum": ["success", "error", "timeout", "incomplete", "missing", "analysis_failed"]
+    },
+    "telemetry_source": {
+      "type": "string",
+      "enum": ["procmon", "x64dbg", "windbg", "frida", "api_monitor", "other"]
+    },
+    "api_resolution_status": {
+      "type": "string",
+      "enum": ["observed", "not_observed", "not_measured", "missing", "not_verified", "analysis_failed"],
+      "description": "Chỉ 'observed' và 'not_observed' được coi là đã đo hợp lệ."
+    },
+    "indirect_call_status": {
+      "type": "string",
+      "enum": ["true", "false", "observed", "not_observed", "not_measured", "missing", "not_verified", "analysis_failed"],
+      "description": "Bắt buộc thuộc {true, false, observed, not_observed} khi api_resolution_status=observed."
+    },
+    "module_map_status": {
+      "type": "string",
+      "enum": ["observed", "not_observed", "not_measured", "missing", "not_verified"]
+    },
+    "memory_snapshot_status": {
+      "type": "string",
+      "enum": ["observed", "not_observed", "not_measured", "missing", "not_verified"]
+    },
+    "trace_path": { "type": "string" }
+  }
+}
+

@@ -1,6 +1,8 @@
 # Static checklist
 
-Danh sách dấu hiệu dự kiến cho phân tích tĩnh. **TV1 chưa xác nhận danh sách này.** Nội dung đã được đối chiếu với source hiện tại và binary build `20261118-094956`.
+Danh sách dấu hiệu dự kiến cho phân tích tĩnh. Nội dung đã được đối chiếu với source hiện tại và binary build `20261118-094956`.
+
+**Trạng thái xác nhận (cập nhật 13/12/2026):** TV1 đã xác nhận 12 dấu hiệu trong phạm vi tài liệu TV2 và SHA-256 bộ chung, hai lần: bảng đối chiếu [`evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md`](../../evidence/G3/TV1/G3-TV1-01/STATIC-CHECKLIST-REVIEW.md) (TV1 đọc checklist tại `3c87301`, commit `d63711f`), và review PR #17 ngày 12/12/2026 trên `5e663f8` ([biên bản](../../evidence/TV2-shared/team/2026-12-12-tv1-review-pr17.md)). Giới hạn TV1 tự ghi: lệnh và luồng dữ liệu lấy từ tài liệu TV2, TV1 chưa disassemble hay trích features độc lập.
 
 | # | Dấu hiệu | Vị trí cần xem | Cách kiểm tra | Dễ hiểu nhầm | Đặc trưng tương ứng |
 |---:|---|---|---|---|---|
@@ -14,7 +16,7 @@ Danh sách dấu hiệu dự kiến cho phân tích tĩnh. **TV1 chưa xác nh�
 | 8 | Hash được so sánh | `CMP` ngay sau hash | Xác định toán hạng kia là tham số hoặc hằng | Hash có thể chỉ để kiểm tra toàn vẹn | `rel.hash_to_compare` |
 | 9 | Phép so quyết định tên được giữ | Khối phụ thuộc vào nhánh so sánh | Xem tên được gán trong nhánh khớp | Không đồng nhất với so chuỗi `strcmp` | `rel.compare_to_name_selection` |
 | 10 | Tên đã chọn đi vào resolve | Đối số RDX của `GetProcAddress` | Theo biến tên, kể cả qua tham số out | Resolver khác có thể không dùng `GetProcAddress` | `rel.selection_to_resolve` |
-| 11 | Địa chỉ được dùng | `CALL reg` hoặc `CALL [stack]` | Theo giá trị trả về tới đích gọi | Lời gọi trong CRT không liên quan. E1 resolve nhưng không gọi | `rel.resolve_to_pointer_use` |
+| 11 | Địa chỉ được dùng | `CALL reg` hoặc `CALL [stack]` | Theo giá trị trả về tới đích gọi | Lời gọi trong CRT không liên quan. E1 có đủ mã resolve nhưng hash đích bị đổi bit 31; không lời gọi nào nối được với địa chỉ resolve, còn ba lời gọi gián tiếp extractor thấy nằm trong đoạn mã Ghidra không disassemble | `rel.resolve_to_pointer_use` |
 | 12 | Hằng hash đích | Hằng 32 bit truyền vào resolver | Chỉ dùng để phân tích thủ công | Không đưa bảng hash của PoC vào detector | Không dùng làm đặc trưng |
 
 ## Quy tắc ghi bằng chứng
@@ -24,8 +26,10 @@ Danh sách dấu hiệu dự kiến cho phân tích tĩnh. **TV1 chưa xác nh�
 - Không ghép địa chỉ hoặc ảnh từ nhiều build.
 - Tên `FUN_*` là tên Ghidra đặt, không phải symbol gốc.
 
-## Nội dung cần TV1 xác nhận
+## Nội dung đã nhờ TV1 xác nhận
 
-1. Bộ dấu hiệu trên có khớp mô tả cơ chế PoC không.
-2. Binary và commit nào sẽ được chốt cho đánh giá chính thức.
-3. E1 và E2 có giữ nhãn chứa mã API hashing như hướng dẫn TV1 đang ghi không.
+TV1 đã trả lời cả ba câu; đối chiếu từng câu ở mục "Ba câu hỏi trong static checklist" của [`tv2/G3-TV2-03/tv1-review.md`](../G3-TV2-03/tv1-review.md).
+
+1. Bộ dấu hiệu trên có khớp mô tả cơ chế PoC không. TV1: khớp trong phạm vi tài liệu đã đối chiếu.
+2. Binary và commit nào sẽ được chốt cho đánh giá chính thức. TV1: 13 EXE build `20261118-094956`, nguồn khớp `0620b59`, `1befa67`, `dc9887b`.
+3. E1 và E2 có giữ nhãn chứa mã API hashing như hướng dẫn TV1 đang ghi không. TV1: giữ nhãn có mã API hashing. TV1 ghi hai mẫu "thuộc test" theo split đề xuất cũ; split chính thức của TV4 xếp E1, E2 vào `diagnostic`.
