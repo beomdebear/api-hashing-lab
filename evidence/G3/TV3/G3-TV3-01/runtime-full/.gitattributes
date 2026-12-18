@@ -1,0 +1,3 @@
+debugger.csv -text whitespace=cr-at-eol
+offline-review-reconciliation.csv -text whitespace=cr-at-eol
+review-history/** -text whitespace=cr-at-eol
