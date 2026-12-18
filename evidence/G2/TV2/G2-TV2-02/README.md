@@ -2,7 +2,7 @@
 
 Nội dung: Đối chứng B3–B6.
 
-Trạng thái: **Đã kiểm tra, còn thiếu minh chứng nghiệm thu**.
+Trạng thái: **Hoàn thành và đã kiểm chứng**.
 
 Tài liệu của task: `tv2/G2-TV2-02/`.
 
@@ -17,6 +17,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- Xác nhận cuối của TV4 cho TV2C-B3..B6: `evaluation/ground-truth.csv` ghi nhãn `approved` cho bốn mẫu, nhưng `evaluation/manifest.csv` vẫn ghi `record_status=proposed_control`. Kiểm lại ngày 15/12/2026: `dev` và bốn nhánh TV4 (`quyen-g2`, `quyen-g3`, `quyen-week3`, `quyen-ui`) đều còn `proposed_control` cho bốn mẫu. Câu hỏi gửi TV4 đã soạn (`tv2/G3-TV2-03/tin-gui-tv4-2026-12-15.md`, mục 1), chưa gửi.
+- Không thiếu phần của TV2. Ngày 18/12/2026 TV4 báo B3–B6 đã chuyển sang `accepted_control` (`evidence/TV2-shared/team/2026-12-18-tv4-pr22.md`); `5db1504:evaluation/manifest.csv` ở PR #22 ghi `accepted_control` ở 4/4 mẫu, SHA-256 trùng manifest TV2 4/4. PR #22 chưa vào `dev`, nên `evaluation/manifest.csv` trong `dev` và `TV2` vẫn ghi `proposed_control` đến khi PR này merge.
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

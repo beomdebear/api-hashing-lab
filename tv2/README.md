@@ -8,10 +8,10 @@ Mỗi task có một thư mục riêng. Minh chứng gốc vẫn nằm trong `ev
 | [G1-TV2-02](G1-TV2-02/README.md) | Phân tích B1/B2 bằng Ghidra | Hoàn thành và đã kiểm chứng | [mở](../evidence/G1/TV2/G1-TV2-02) |
 | [G1-TV2-03](G1-TV2-03/README.md) | Chuỗi bằng chứng API hashing trong P1 | Hoàn thành và đã kiểm chứng | [mở](../evidence/G1/TV2/G1-TV2-03) |
 | [G2-TV2-01](G2-TV2-01/README.md) | Baseline D0 | Hoàn thành và đã kiểm chứng | [mở](../evidence/G2/TV2/G2-TV2-01) |
-| [G2-TV2-02](G2-TV2-02/README.md) | Đối chứng B3–B6 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | [mở](../evidence/G2/TV2/G2-TV2-02) |
+| [G2-TV2-02](G2-TV2-02/README.md) | Đối chứng B3–B6 | Hoàn thành và đã kiểm chứng | [mở](../evidence/G2/TV2/G2-TV2-02) |
 | [G2-TV2-03](G2-TV2-03/README.md) | Static features, bàn giao D1 và khóa rule | Hoàn thành và đã kiểm chứng | [mở](../evidence/G2/TV2/G2-TV2-03) |
 | [G3-TV2-01](G3-TV2-01/README.md) | Đánh giá và phân tích FP/FN | Hoàn thành và đã kiểm chứng | [mở](../evidence/G3/TV2/G3-TV2-01) |
-| [G3-TV2-02](G3-TV2-02/README.md) | Báo cáo static detector | Bị chặn ở phần cụ thể | [mở](../evidence/G3/TV2/G3-TV2-02) |
+| [G3-TV2-02](G3-TV2-02/README.md) | Báo cáo static detector | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | [mở](../evidence/G3/TV2/G3-TV2-02) |
 | [G3-TV2-03](G3-TV2-03/README.md) | Kiểm tra cuối và review PoC TV1 | Đã kiểm tra, còn thiếu minh chứng nghiệm thu | [mở](../evidence/G3/TV2/G3-TV2-03) |
 
 ## Tài liệu chung

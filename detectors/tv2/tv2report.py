@@ -1166,6 +1166,22 @@ TV3_PR_TABLES = (
 TV3_STATUS_COLS = ("collector_status", "api_resolution_status", "indirect_call_status", "module_map_status", "memory_snapshot_status")
 OFFICIAL_SPLITS = ("dev", "test", "diagnostic")
 OFFICIAL_OK = "nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`)"
+# TV4 G3 replay with D1 v1.3.0 (PR #22). On 18/12/2026 TV4 asked TV2 to check the D0/D1 table and re-review the 12 doc points.
+# `rev` is the PR head TV2 checked. TV4 files are read at `rev` with `git show` until `rev` is in HEAD (PR #22 merged into
+# dev, then dev merged into TV2); from then on the copy committed in HEAD is read. New commits on PR #22: update `rev`.
+TV4_G3 = {"pr": "PR #22", "branch": "codex/quyen-g3-final", "rev": "5db1504", "asked": "18/12/2026"}
+# Full replay TV2 ran once, by hand: `python scripts/run_week8_eval.py --g3 --out-root <tmp>` in a detached worktree at `rev`,
+# then rows compared on split, mode, sample, SHA-256, label, status, binary verdict, outcome (timings and paths ignored).
+TV4_G3_REPLAY = {"rev": "5db1504", "date": "18/12/2026", "rows": (52, 52), "matrices": (12, 12), "python": "3.11.9"}
+TV4_G3_TABLES = {"dev": f"{TV4_DEV_EVAL}/per-sample.csv", "test": f"{TV4_EVAL['test']}/per-sample.csv",
+                 "diagnostic": f"{TV4_EVAL['diagnostic']}/per-sample.csv"}
+TV4_G3_DIRS = {"dev": TV4_DEV_EVAL, **TV4_EVAL}
+TV4_DEBUGGER, TV4_LOG_REVIEW = "evidence/G3/TV4/G3-TV4-01/tv3-input/debugger.csv", "evidence/G3/TV4/G3-TV4-01/tv3-input/log-review.csv"
+TV4_G3_FREEZE = "configs/tv4/experiment-freeze-g3-final.json"
+TV4_MODES = (("d0", "D0"), ("static-only", "SR-R1"), ("d1", "D1"), ("dynamic-only", "Dynamic-only"))
+# TV3's own copy of the x64dbg table (PR #18, merged into dev on 18/12/2026).
+TV3_DEBUGGER = "evidence/G3/TV3/G3-TV3-01/runtime-full/debugger.csv"
+TV3_RECONCILE = "evidence/G3/TV3/G3-TV3-01/runtime-full/offline-review-reconciliation.csv"
 
 
 def official_run_dir(split):
@@ -1195,6 +1211,20 @@ def merged_at(rev, ref):
     later = set(git_out("rev-list", "--ancestry-path", f"{rev}..{ref}").decode().split())
     hits = [c for c in first if c in later]
     return hits[-1][:7] if hits else None
+
+
+@cache
+def merge_conflicts(base, other):
+    """Files a merge of other into base would leave in conflict (`git merge-tree`, nothing is written to the work tree)."""
+    done = subprocess.run(["git", "merge-tree", "--write-tree", "--name-only", base, other], cwd=ROOT, capture_output=True)
+    if done.returncode == 0:
+        return ()
+    names = []
+    for line in done.stdout.decode().splitlines()[1:]:
+        if not line.strip():
+            break
+        names.append(line.strip())
+    return tuple(names)
 
 
 @cache
@@ -1234,6 +1264,132 @@ def tv3_pr_summary():
             "module map và memory (`not_measured`)")
 
 
+@cache
+def tv4_g3():
+    """Where TV4's G3 files are read: the pinned PR #22 head until it reaches TV2 through dev, then HEAD."""
+    rev = TV4_G3["rev"]
+    have = bool(git_out("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}").strip())
+    dev = merged_at(rev, "origin/dev") if have else None
+    tv2 = merged_at(rev, "HEAD") if have else None
+    state = (f"đã vào `dev` và `TV2` ở `{dev}`" if dev and dev == tv2 else f"đã vào `dev` ở `{dev}` và `TV2` ở `{tv2}`" if dev and tv2
+             else f"đã vào `dev` ở `{dev}`, chưa vào `TV2`" if dev else "chưa vào `dev`" if have
+             else "commit chưa có trên máy này, cần `git fetch`")
+    ref = "HEAD" if tv2 or not have else rev
+    return {**TV4_G3, "have": have, "dev": dev, "tv2": tv2, "ref": ref, "state": state, "merged": bool(tv2),
+            "label": f"{TV4_G3['pr']} (`{TV4_G3['branch']}` ở `{rev}`, {state})",
+            "read": "đọc bản trong cây" if ref == "HEAD" else f"đọc tại `{rev}` bằng `git show`"}
+
+
+def tv4_ref(path):
+    """A PR #22 path as the docs print it: `rev:path` until the PR reaches TV2, so no one opens the older copy in the tree."""
+    g3 = tv4_g3()
+    return f"`{path}`" if g3["ref"] == "HEAD" else f"`{g3['rev']}:{path}`"
+
+
+def tv4_text(path, ref=None):
+    return git_out("show", f"{ref or tv4_g3()['ref']}:{path}").decode("utf-8-sig")
+
+
+def tv4_csv(path, ref=None):
+    return list(csv.DictReader(io.StringIO(tv4_text(path, ref))))
+
+
+def tv4_json_dir(folder, ref=None):
+    ref = ref or tv4_g3()["ref"]
+    names = git_out("ls-tree", "--name-only", f"{ref}:{folder}").decode().split()
+    return {n: json.loads(tv4_text(f"{folder}/{n}", ref)) for n in sorted(names) if n.endswith(".json")}
+
+
+@cache
+def tv4_g3_rows():
+    return tuple(r for split in OFFICIAL_SPLITS for r in tv4_csv(TV4_G3_TABLES[split]))
+
+
+def confusion(found):
+    counts = Counter(r["outcome"] for r in found)
+    return {k: counts.get(k, 0) for k in ("TP", "TN", "FP", "FN")}
+
+
+def rates(c):
+    """Precision, recall, F1, FPR; None when the denominator is 0."""
+    ratio = lambda a, b: a / b if b else None
+    return (ratio(c["TP"], c["TP"] + c["FP"]), ratio(c["TP"], c["TP"] + c["FN"]),
+            ratio(2 * c["TP"], 2 * c["TP"] + c["FP"] + c["FN"]), ratio(c["FP"], c["FP"] + c["TN"]))
+
+
+def rate_text(value):
+    return "—" if value is None else f"{value:.3f}"
+
+
+def counts_text(counter):
+    return ", ".join(f"`{k}` {v}" for k, v in sorted(counter.items()))
+
+
+def md_row(text, first):
+    """Cells of the first markdown table row whose first cell is `first`; None if there is none."""
+    for line in text.splitlines():
+        if line.lstrip().startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cells and cells[0] == first:
+                return cells
+    return None
+
+
+def cell_number(cell):
+    try:
+        return float(cell.replace(",", "."))
+    except ValueError:
+        return None
+
+
+def expand_roles(text):
+    """'B1–B4, P1' → {'B1', 'B2', 'B3', 'B4', 'P1'}."""
+    out = set()
+    for part in re.split(r"[,;]", text.replace("`", "")):
+        part = part.strip()
+        span = re.fullmatch(r"([A-Za-z]+)(\d+)\s*[–-]\s*(?:[A-Za-z]+)?(\d+)", part)
+        if span:
+            out |= {f"{span.group(1)}{n}" for n in range(int(span.group(2)), int(span.group(3)) + 1)}
+        elif part:
+            out.add(part)
+    return out
+
+
+def run_ids(pred, signal):
+    """TV3 run IDs behind one dynamic signal of a D1 prediction."""
+    return [m.group(1) for e in pred.get("evidence", []) if e.get("source") == "dynamic" and e.get("signal") == signal
+            for m in [re.search(r"run_id=(\S+)", e.get("detail") or "")] if m]
+
+
+@cache
+def tv4_debugger():
+    """The x64dbg table D1 used, TV4's log review, and TV3's own copy on HEAD (compared row by row)."""
+    rows_ = tv4_csv(TV4_DEBUGGER)
+    review = tv4_csv(TV4_LOG_REVIEW)
+    shared = frozenset(r["sha256"].upper() for r in read_csv(ROOT / TV4_MANIFEST))
+    key = lambda rs, cols: sorted(tuple((r.get(c) or "").strip().lower() for c in cols) for r in rs)
+    tv3 = list(csv.DictReader(io.StringIO(git_out("show", f"HEAD:{TV3_DEBUGGER}").decode("utf-8-sig"))))
+    cols = list(rows_[0]) if rows_ else []
+    changed = [r for r in review if r.get("previous_status") != r.get("proposed_status")]
+    valid_before = Counter(r["sample_id"] for r in review if r.get("previous_status") == "success")
+    return {"rows": rows_, "review": review, "changed": changed, "valid_before": valid_before,
+            "shas": frozenset(r["sha256"].upper() for r in rows_), "shared": shared,
+            "vm_same": sum(r["sha256"].upper() == r["binary_sha256_vm"].upper() for r in rows_),
+            "resolution": Counter(r["resolution_status"] for r in rows_), "indirect": Counter(r["indirect_call_status"] for r in rows_),
+            "not_observed": Counter(r["sample_id"] for r in rows_ if r["resolution_status"] != "observed"),
+            "collector": Counter(r["collector_status"] for r in rows_),
+            "tv3_same": bool(tv3) and key(tv3, cols) == key(rows_, cols), "tv3_rows": len(tv3)}
+
+
+def tv4_debugger_summary():
+    t = tv4_debugger()
+    if not t["rows"]:
+        return f"bảng x64dbg {tv4_ref(TV4_DEBUGGER)} chưa đọc được ở {tv4_g3()['label']}"
+    g3 = tv4_g3()
+    return (f"bảng x64dbg {len(t['rows'])} lượt TV4 dùng cho D1 ({tv4_ref(TV4_DEBUGGER)}; {g3['pr']}, {g3['state']}) trùng "
+            f"{len(t['shas'] & t['shared'])}/{len(t['shared'])} SHA-256 bộ chung và đo API-resolution: {counts_text(t['resolution'])}")
+
+
 def same_content(path, expected):
     """True when the file matches by SHA-256 as in the working tree, as committed (LF) or as committed with CRLF."""
     blob = git_out("show", f"HEAD:{path}")
@@ -1271,14 +1427,18 @@ def official_split(data):
                 same_predictions += p["verdict"] == q["verdict"] and p["conditions"] == q["conditions"]
     n_samples = sum(len(list((run / "features").glob("*.json"))) for run in data.official.values())
     data.official_check = (same_features, n_samples, same_predictions, total)
-    # TV4 scored TV2's 18/11 predictions with the same split; compare outcome by outcome.
-    tv4_rows = read_csv(ROOT / TV4_DEV_EVAL / "per-sample.csv") + [r for s in TV4_EVAL for r in read_csv(ROOT / TV4_EVAL[s] / "per-sample.csv")]
+    # TV4 scored TV2's predictions with the same split (G3 replay, PR #22); compare outcome by outcome.
+    g3 = tv4_g3()
+    tv4_rows = tv4_g3_rows()
     tv4_outcome = {(r["mode"], r["sample_id"]): r["outcome"] for r in tv4_rows}
     mode = {"D0": "d0", "STATIC-ONLY": "static-only"}
     ours = [r for s in OFFICIAL_SPLITS for r in data.official_results[s]]
     compared = [(r, tv4_outcome.get((mode[r["detector"]], r["sample_id"]))) for r in ours]
     agree = sum(r["outcome"] == other for r, other in compared if other)
     differ = [f"{r['role']} {r['detector']}: TV2 {r['outcome']}, TV4 {other}" for r, other in compared if other and other != r["outcome"]]
+    ours_runs = {data.rel_path(p) for p in data.official.values()}
+    tv4_runs = {r["evidence_ref"].split("/predictions/")[0] for r in tv4_rows if r["mode"] in mode.values()}
+    data.tv4_static_check = (agree, len(compared), len(tv4_runs & ours_runs), len(ours_runs), sorted(tv4_runs - ours_runs))
     metrics = [metric_row(s, name, item, data.official_results[s]) for s in OFFICIAL_SPLITS for name, item in data.official_metrics[s]["detectors"].items()]
     head = METRIC_HEAD
     rows_out =[(s, r["detector"], *result_row(r)) for s in ("test", "diagnostic") for r in data.official_results[s]]
@@ -1304,8 +1464,10 @@ def official_split(data):
            "## 5. Kiểm lại", "",
            f"- Features: {same_features}/{n_samples} mẫu có phần `features` và `analysis` giống hệt lượt 1.0.1 ngày 18/11/2026 (`{data.runs['dev'].name}`, `{data.runs['test'].name}`). Chỉ run ID, analysis ID và thời gian khác.",
            f"- Prediction: {same_predictions}/{total} cặp mẫu × detector giống kết luận và điều kiện.",
-           f"- Bảng của TV4 (`{TV4_DEV_EVAL}/per-sample.csv`, `{TV4_EVAL['test']}/per-sample.csv`, `{TV4_EVAL['diagnostic']}/per-sample.csv`) chấm prediction ngày 18/11/2026 của TV2 theo cùng split: {agree}/{len(compared)} kết quả TP/TN/FP/FN trùng"
-           + (f"; khác: {'; '.join(differ)}." if differ else "."),
+           f"- Bảng của TV4 ở {g3['label']}, {g3['read']} ({tv4_ref(TV4_G3_TABLES['dev'])}, {tv4_ref(TV4_G3_TABLES['test'])}, {tv4_ref(TV4_G3_TABLES['diagnostic'])}) chấm prediction của TV2 theo cùng split: {agree}/{len(compared)} kết quả TP/TN/FP/FN trùng"
+           + (f"; khác: {'; '.join(differ)}." if differ else ".")
+           + f" Cột `evidence_ref` của các dòng D0, static-only trỏ tới {len(tv4_runs & ours_runs)}/{len(ours_runs)} run ở mục 6"
+           + (f"; trỏ thêm tới {', '.join(f'`{p}`' for p in sorted(tv4_runs - ours_runs))}." if tv4_runs - ours_runs else "."),
            "- Lỗi duy nhất trên test chính thức vẫn là FP của D0 ở TV2C-B5. Phân tích vị trí và nguyên nhân ở `evidence/G3/TV2/G3-TV2-01/error-analysis.md`.", "",
            "## 6. Dữ liệu gốc", "",
            *[f"- {s}: `{data.rel_path(data.official[s])}` gồm `run.json`, `features/`, `predictions/`, `per-sample.csv`, `metrics.json`." for s in OFFICIAL_SPLITS],
@@ -1337,17 +1499,23 @@ def d1_check(data):
             same += binary == mine["verdict"]
             body.append((mine["role"], split, mine["verdict"], f"`{status}` ({binary})", record["values"]["resolve_to_pointer_use"],
                          record["values"]["export_names_enumerated"], record["values"]["compare_to_name_selection"], "có" if binary == mine["verdict"] else "**không**"))
-    # D1 outputs that TV4 committed
-    signals = {}
-    for split, folder in (("dev", TV4_DEV_EVAL), *TV4_EVAL.items()):
-        for path in sorted((ROOT / folder / "d1-out" / "d1").glob("*.json")):
-            pred = load(path)
+    # D1 outputs TV4 committed: the G3 replay of PR #22 (read at the pinned head until it reaches TV2)
+    g3 = tv4_g3()
+    signals, per_status, tv4_d1 = {}, Counter(), {}
+    for split, folder in TV4_G3_DIRS.items():
+        for pred in tv4_json_dir(f"{folder}/d1-out/d1").values():
+            tv4_d1[pred["sample_id"]] = pred
             key = (split, pred["status"])
+            per_status[key] += 1
             entry = signals.setdefault(key, Counter())
             for ev in pred["evidence"]:
                 entry[f"{ev['source']}: `{ev['signal']}`"] += 1
-    d1_rows = [(split, status, sum(1 for _ in (ROOT / (TV4_DEV_EVAL if split == "dev" else TV4_EVAL[split]) / "d1-out" / "d1").glob("*.json")),
-                "; ".join(f"{k} ×{v}" for k, v in sorted(c.items()))) for (split, status), c in sorted(signals.items())]
+    data.tv4_d1 = tv4_d1
+    d1_rows = [(split, f"`{status}`", per_status[(split, status)], "; ".join(f"{k} ×{v}" for k, v in sorted(c.items())))
+               for (split, status), c in sorted(signals.items(), key=lambda kv: (OFFICIAL_SPLITS.index(kv[0][0]), kv[0][1]))]
+    d1_total, d1_failed = sum(per_status.values()), sum(n for (_, st), n in per_status.items() if st == "analysis_failed")
+    code_same = all(git_out("rev-parse", "--verify", "--quiet", f"HEAD:{p}").strip() == git_out("rev-parse", "--verify", "--quiet", f"{g3['ref']}:{p}").strip()
+                    for p in (D1_CODE, D1_CONFIG))
     shared = {r["sha256"].upper() for r in read_csv(ROOT / TV4_MANIFEST)}
     tv3 = []
     for path in TV3_TABLES:
@@ -1371,27 +1539,54 @@ def d1_check(data):
         states = "; ".join(f"`{c}`: " + ", ".join(f"`{v}` ×{n}" for v, n in sorted(Counter(r[c] for r in rows_).items()))
                            for c in TV3_STATUS_COLS if c in rows_[0])
         tv3_pr.append((f"{t['pr']} `{t['branch']}`", t["state"], rev, where, len(rows_), f"{len(t['shas'] & t['shared'])}/{len(t['shas'])}", batches, builds, states))
-    # Trial: TV4's own D1 functions, in memory, on TV2's d1-input records and the TV3 13-sample dynamic table
+    # Trial: TV4's own D1 functions, in memory, on TV2's d1-input records with three dynamic inputs:
+    # (a) Procmon only (TV3 13-sample table), (b) Procmon + the x64dbg table of PR #22, as in TV4's G3 replay,
+    # (c) as (b) but the runs TV4 changed after reviewing the logs keep their first collector status.
     dyn_table = next(t for t in tv3_pr_tables() if t["kind"] == "dynamic")
-    trial, trial_status = [], Counter()
+    dbg = tv4_debugger()
+    trial, trial_status, data.d1_trial = [], Counter(), {}
+    variant_status = {"procmon": Counter(), "first_status": Counter()}
     if dyn_table["rows"] is not None:
+        first = {r["run_id"]: r["previous_status"] for r in dbg["changed"]}
         with tempfile.TemporaryDirectory() as tmp:
-            csv_path = Path(tmp) / Path(dyn_table["path"]).name
-            csv_path.write_bytes(dyn_table["blob"])
-            dynamic_map = d1.load_dynamic_csv(csv_path)
+            procmon = Path(tmp) / Path(dyn_table["path"]).name
+            procmon.write_bytes(dyn_table["blob"])
+            maps = {"procmon": d1.load_dynamic_csv(procmon)}
+            for variant, override in ((("debugger", {}), ("first_status", first)) if dbg["rows"] else ()):
+                path = Path(tmp) / f"debugger-{variant}.csv"
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=list(dbg["rows"][0]), lineterminator="\n")
+                    writer.writeheader()
+                    writer.writerows({**r, "collector_status": override.get(r["run_id"], r["collector_status"])} for r in dbg["rows"])
+                maps[variant] = d1.load_dynamic_csv(procmon, path)
+        main = "debugger" if "debugger" in maps else "procmon"
         for split in OFFICIAL_SPLITS:
             ours = {r["sample_id"]: r for r in data.official_results[split] if r["detector"] == "STATIC-ONLY"}
             for path in sorted((data.official[split] / "features").glob("*.json")):
                 record = tv2d1adapter.adapt(load(path))
                 sha = d1.normalize_sha(record.get("sha256"))
-                runs = dynamic_map.get(sha, [])
                 s_res = d1.evaluate_static((record, path.name), config)
-                d_res = d1.aggregate_dynamic_runs(runs, config)
-                status = d1.fuse_d1(s_res, d_res, config)[0]
+                out = {}
+                for variant, dynamic_map in maps.items():
+                    d_res = d1.aggregate_dynamic_runs(dynamic_map.get(sha, []), config)
+                    out[variant] = (d_res, d1.fuse_d1(s_res, d_res, config)[0])
+                d_res, status = out[main]
                 trial_status[status] += 1
-                signals_ = Counter(e["signal"] for e in d_res[2])
-                trial.append((ours[path.stem]["role"], split, f"`{sha[:16]}…`", len(runs), f"`{s_res[0]}`", f"`{d_res[0]}`",
-                              "; ".join(f"`{k}` ×{v}" for k, v in sorted(signals_.items())), f"`{status}`"))
+                for variant in variant_status:
+                    if variant in out:
+                        variant_status[variant][out[variant][1]] += 1
+                committed = tv4_d1.get(path.stem, {}).get("status")
+                data.d1_trial[path.stem] = {"status": status, "committed": committed, "procmon": out["procmon"][1],
+                                            "first_status": out["first_status"][1] if "first_status" in out else None}
+                n_dbg = sum(r["sha256"].upper() == sha.upper() for r in dbg["rows"])
+                trial.append((ours[path.stem]["role"], split, f"`{sha[:16]}…`", f"{len(maps['procmon'].get(sha, []))} / {n_dbg}",
+                              f"`{s_res[0]}`", f"`{d_res[0]}`", f"`{status}`", f"`{committed}`" if committed else "không có",
+                              "có" if status == committed else "**không**", f"`{out['procmon'][1]}`",
+                              f"`{out['first_status'][1]}`" if "first_status" in out else "—"))
+    trial_same = sum(v["status"] == v["committed"] for v in data.d1_trial.values())
+    role_by_id = {r["sample_id"]: r["role"] for s in OFFICIAL_SPLITS for r in data.official_results[s]}
+    first_failed = sorted(role_by_id[sid] for sid, v in data.d1_trial.items() if v["first_status"] == "analysis_failed")
+    data.d1_first_failed = first_failed
     fallback = config["fusion_rules"].get("allow_static_fallback_when_dynamic_missing", False)
     min_runs = config["dynamic_rules"]["min_valid_runs_for_majority"]
     frozen = freeze["frozen_artifacts_sha256"]
@@ -1402,8 +1597,23 @@ def d1_check(data):
     ref_rev, ref_path = lock_ref.removeprefix("origin/TV2@").split(":", 1)
     lock_same = git_out("show", f"{ref_rev}:{ref_path}") == git_out("show", f"HEAD:{ref_path}")
     bins = freeze["shared_binaries_sha256"]
-    bins_ok = sum(v["sha256"].upper() == data.manifest[by_key]["sha256"].upper()
-                  for by_key, v in ((("TV2C-" + k) if k in ("B3", "B4", "B5", "B6") else k, v) for k, v in bins.items()))
+    role_of = lambda k: ("TV2C-" + k) if k in ("B3", "B4", "B5", "B6") else k
+    bins_ok = sum(v["sha256"].upper() == data.manifest[role_of(k)]["sha256"].upper() for k, v in bins.items())
+    # Freeze G3 of PR #22: each hash against the LF bytes Git stores at the same commit (TV4's `canonical_lf_git_bytes`).
+    g3_text = tv4_text(TV4_G3_FREEZE)
+    g3_freeze = json.loads(g3_text) if g3_text.strip() else None
+    g3_lines = []
+    if g3_freeze:
+        arts = g3_freeze["frozen_artifacts_sha256"]
+        g3_bad = [p for p, h in arts.items() if sha256(git_out("show", f"{g3['ref']}:{p}")) != h.upper()]
+        g3_bins = sum(v["sha256"].upper() == data.manifest[role_of(k)]["sha256"].upper() for k, v in g3_freeze["shared_binaries_sha256"].items())
+        g3_rev, g3_path = g3_freeze["tv2_lock_ref"].removeprefix("origin/TV2@").split(":", 1)
+        g3_lock = git_out("show", f"{g3_rev}:{g3_path}") == git_out("show", f"HEAD:{g3_path}")
+        g3_lines = [f"- {tv4_ref(TV4_G3_FREEZE)} ở {g3['label']}: `newline_policy` = `{g3_freeze.get('newline_policy')}`, `evaluation_date` = {g3_freeze.get('evaluation_date')}, `timeline`: \"{g3_freeze.get('timeline')}\"",
+                    f"- `frozen_artifacts_sha256`: {len(arts) - len(g3_bad)}/{len(arts)} tệp khớp byte Git lưu ở cùng commit (LF)."
+                    + (f" Không khớp: {', '.join(f'`{p}`' for p in g3_bad)}." if g3_bad else ""),
+                    f"- `shared_binaries_sha256`: {g3_bins}/{len(g3_freeze['shared_binaries_sha256'])} SHA-256 khớp manifest của TV2. `tv2_lock_ref` = `{g3_freeze['tv2_lock_ref']}`: {'giống' if g3_lock else '**khác**'} `{g3_path}` hiện tại.",
+                    "- Freeze G3 ghi lại lượt chấm lại sau khi đã xem test, không phải bằng chứng khóa trước test. Bằng chứng khóa trước test của phần tĩnh là lock 1.0.1 của TV2 (commit `1befa67`)."]
     handoff = [
         ("1. D1 nhận JSON từng mẫu hay bảng gộp", f"`static_format`: {contract['static_format']}; khóa ghép `{contract['join_key']}`", "Khớp `schemas/tv2/d1-static-input-1.0.schema.json`. Dynamic của TV3 vẫn là CSV gộp"),
         ("2. Xử lý `null`", contract["null_policy"], "Khớp đề xuất: không coi là benign. TV4 thêm: `null` ở trường bắt buộc làm nhánh static thành `analysis_failed`"),
@@ -1411,11 +1621,47 @@ def d1_check(data):
          f"Chế độ static-only của nhóm là SR-R1. Nhánh static trong D1 khác SR-R1 ở hai điểm, xem mục 3"),
         ("4. Split chính thức", f"`{TV4_SPLIT}`, trạng thái `{load(ROOT / TV4_SPLIT)['status']}`", "Đã công bố, xem `evidence/G3/TV2/G3-TV2-01/official-split-results.md`"),
     ]
+    counts = lambda c: ", ".join(f"`{k}` {v}" for k, v in sorted(c.items()))
+    dbg_rows = []
+    if dbg["rows"]:
+        short_before = sorted(s for s in {r["sample_id"] for r in dbg["review"]} if dbg["valid_before"].get(s, 0) < min_runs)
+        moves = Counter(f"`{r['previous_status']}` → `{r['proposed_status']}`" for r in dbg["changed"])
+        confirm = ROOT / "evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md"
+        n_changed = len(dbg["changed"])
+        confirmed = confirm.is_file() and f"{n_changed}/{n_changed}" in confirm.read_text(encoding="utf-8-sig")
+        dbg_rows = [
+            ("Số lượt", f"{len(dbg['rows'])}; SHA-256 trùng bộ chung {len(dbg['shas'] & dbg['shared'])}/{len(dbg['shared'])}; `binary_sha256_vm` = `sha256` ở {dbg['vm_same']}/{len(dbg['rows'])} lượt"),
+            ("`collector_status`", counts(dbg["collector"])),
+            ("`resolution_status`", f"{counts(dbg['resolution'])}. Không quan sát được ở: " + ", ".join(f"{k} ×{v}" for k, v in sorted(dbg["not_observed"].items()))),
+            ("`indirect_call_status`", counts(dbg["indirect"])),
+            (f"Đối soát log của TV4 ({tv4_ref(TV4_LOG_REVIEW)})", f"{n_changed}/{len(dbg['review'])} lượt đổi trạng thái thu: {', '.join(f'{k} ×{v}' for k, v in moves.items())}. "
+             f"Trước đối soát, {len(short_before)} mẫu có ít hơn {min_runs} lượt `success`: {', '.join(short_before) or 'không'}"),
+            (f"Bản của TV3 (`{TV3_DEBUGGER}`)", (f"{'trùng' if dbg['tv3_same'] else '**khác**'} nội dung {dbg['tv3_rows']} dòng, so từng ô sau khi bỏ dấu ngoặc kép, khoảng trắng và chữ hoa/thường"
+                                                if dbg["tv3_rows"] else "chưa có trong `HEAD`")),
+            ("Xác nhận của TV3", f"`evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md` ghi operator TV3 xác nhận {n_changed}/{n_changed} hiệu chỉnh, kèm dòng log gốc từng lượt"
+             if confirmed else "chưa thấy tệp xác nhận của TV3 trong `HEAD`"),
+        ]
+    conflicts = merge_conflicts("origin/dev", g3["rev"]) if g3["have"] and not g3["dev"] else []
+    todo = []
+    if not g3["merged"]:
+        todo.append(f"- TV4: đưa {g3['pr']} vào `dev`."
+                    + (f" Thử merge head `{g3['rev']}` với `origin/dev` hiện tại: conflict ở {', '.join(f'`{p}`' for p in conflicts)}. Sau khi giải, nội dung các tệp này đổi nên cần sinh lại `final-sha256-list.txt` và freeze G3, rồi báo head mới." if conflicts else ""))
+    todo.append(f"- TV3: bảng x64dbg của TV3 (`{TV3_DEBUGGER}`) đã có trong `TV2` và trùng bảng D1 dùng (mục 5.3); không còn dữ liệu TV3 nào chặn bảng D0/D1."
+                if dbg["tv3_same"] else f"- TV3: đối chiếu bảng x64dbg TV4 dùng ({tv4_ref(TV4_DEBUGGER)}) với bản của TV3 (mục 5.3).")
+    todo.append(f"- TV2: khi {g3['pr']} có head mới, cập nhật `rev` trong `TV4_G3`, chạy lại `python scripts/run_week8_eval.py --g3 --out-root <thư mục tạm>` của TV4 trong worktree tách tại head đó, "
+                "cập nhật `TV4_G3_REPLAY`, rồi chạy generator. Khi PR vào `dev` và `TV2` merge `dev`, generator tự đọc bản trong cây.")
+    week7 = ([f"- `frozen_artifacts_sha256`: {len(frozen) - len(frozen_bad)}/{len(frozen)} tệp khớp nội dung trong repo (thử working tree, bản commit LF và bản CRLF). "
+              f"Không khớp: {', '.join(f'`{p}`' for p in frozen_bad)}. "
+              f"{len(frozen_bad) - len(changed_after)}/{len(frozen_bad)} tệp không khớp không đổi kể từ commit freeze `{freeze_commit}`, nên hash có thể đã được tính trên một nội dung khác bản đã commit. "
+              "TV2 không kết luận nội dung nào đúng; cần TV4 giải thích hoặc tính lại."] if frozen_bad else
+             [f"- `frozen_artifacts_sha256`: {len(frozen)}/{len(frozen)} tệp khớp nội dung trong repo (bản ở commit `{freeze_commit}`)."
+              + (f" `frozen_at_utc` = `{freeze['frozen_at_utc']}`, sau lượt test ngày 11/12/2026, nên bản này không chứng minh cấu hình được khóa trước test." if freeze.get("frozen_at_utc") else "")])
     out = ["# Đối chiếu D1 của TV4 với đầu vào static của TV2", "",
-           "TV2 chỉ đọc mã, cấu hình và kết quả TV4 đã commit, và chỉ chạy hàm `evaluate_static` của TV4 trong bộ nhớ trên đầu vào của TV2. Không tệp nào của TV4 bị sửa.", "",
+           "TV2 chỉ đọc mã, cấu hình và kết quả TV4 đã commit, và chỉ chạy các hàm D1 của TV4 trong bộ nhớ trên đầu vào của TV2 và các bảng dynamic đã commit. Không tệp nào của TV4 bị sửa.", "",
            "## 1. Tệp đã đọc", "",
            table(["Tệp", "Commit cuối", "SHA-256 working tree"], [(f"`{p}`", last_commit(p), sha256((ROOT / p).read_bytes())[:16] + "…")
                                                                   for p in (D1_CODE, D1_CONFIG, TV4_FREEZE, TV4_SPLIT, TV4_TRUTH)]), "",
+           f"`{D1_CODE}` và `{D1_CONFIG}` trong `HEAD` {'giống' if code_same else '**khác**'} bản ở {g3['label']}. Kết quả D1 ở mục 4 và bảng x64dbg ở mục 5.3 {g3['read'].replace('đọc', 'được đọc', 1)}.", "",
            "## 2. Các câu hỏi trong `tv2/G2-TV2-03/D1-HANDOFF.md`", "",
            table(["Câu hỏi", "TV4 chốt", "Đối chiếu"], handoff), "",
            "## 3. Nhánh static của D1 chạy trên đầu vào TV2", "",
@@ -1425,9 +1671,12 @@ def d1_check(data):
            table(["Mẫu", "Tập", "SR-R1 (TV2)", "Nhánh static D1", "→ dùng con trỏ", "Duyệt export", "→ chọn tên", "Cùng kết luận"], body), "",
            f"Trên bộ chung, {same}/{len(body)} mẫu cùng kết luận nhị phân. E1 qua được nhánh static của D1 vì `resolve_to_pointer_use` = 0.5 (heuristic), đúng bằng ngưỡng.", "",
            "## 4. Kết quả D1 TV4 đã commit", "",
+           f"Nguồn: lượt chấm lại G3 của TV4 ở {g3['label']}, {g3['read']}: {tv4_ref(TV4_DEV_EVAL + '/d1-out/d1/')}, {tv4_ref(TV4_EVAL['test'] + '/d1-out/d1/')}, {tv4_ref(TV4_EVAL['diagnostic'] + '/d1-out/d1/')}.", "",
            table(["Tập", "Trạng thái D1", "Số mẫu", "Tín hiệu"], d1_rows), "",
-           "- Dev dùng `d1-input-dev/` của TV2 nên nhánh static có dữ liệu. Ở lượt TV4 đã commit, D1 vẫn `analysis_failed` vì bảng TV3 lúc đó không có SHA-256 nào khớp (mục 5.1).",
-           "- Test và diagnostic không có đầu vào static: TV2 mới giao bản ghi cho tập dev. Từ lượt này TV2 giao thêm `evidence/G2/TV2/G2-TV2-03/d1-input-test/` và `evidence/G2/TV2/G2-TV2-03/d1-input-diagnostic/`, sinh từ run chính thức với lock 1.0.1.", "",
+           f"- Lượt G3 dùng `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` của TV2, bảng Procmon 13 mẫu của TV3 (mục 5.2) và bảng x64dbg (mục 5.3): "
+           f"{d1_total - d1_failed}/{d1_total} mẫu có kết luận, {d1_failed} mẫu `analysis_failed`.",
+           "- Các lượt D1 trước đó đều trả `analysis_failed` 13/13: lượt dev đầu vì bảng TV3 khi đó không có SHA-256 trùng bộ chung (mục 5.1); lượt dev ở PR #16 vì Procmon chỉ ghi `api_resolution_status=not_measured`; "
+           "lượt test, diagnostic ngày 11/12/2026 vì còn thiếu đầu vào static (`missing_static_input` 8/8). Các lượt đó còn trong lịch sử Git của các thư mục `d1-out/`.", "",
            "## 5. Telemetry của TV3", "",
            "### 5.1. Bảng có trong nhánh `TV2`", "",
            table(["Tệp", "Commit cuối", "Dòng", "Cột SHA-256", "SHA-256 trùng bộ chung", "Build"], tv3), "",
@@ -1436,30 +1685,34 @@ def d1_check(data):
            "TV3 nêu PR #7 (`3e38ac8`) và PR #8 (`82b0509`) khi review PR #17 ngày 12/12/2026. TV2 không gộp riêng nhánh PR nào của TV3 vào `TV2`, để PR #17 không mang thêm tệp TV3 chưa được review. "
            "PR đã vào `dev` và `TV2` (qua merge `dev`) được đọc trong cây; PR còn mở được đọc tại head ghi dưới đây bằng `git show`. Trạng thái merge tính từ `origin/dev` và `HEAD` trên máy này.", "",
            table(["PR, nhánh", "Trạng thái merge", "Commit", "Tệp đã đọc", "Dòng", "SHA-256 trùng bộ chung", "Batch", "Build", "Trạng thái thu"], tv3_pr), "",
-           "### 5.3. D1 chạy thử trên đầu vào mới", "",
-           "TV2 gọi các hàm của TV4 (`evaluate_static`, `aggregate_dynamic_runs`, `fuse_d1`) trong bộ nhớ với `configs/tv4/d1-config.json`, đầu vào static `d1-input-*` (cùng nội dung với bản ghi sinh từ run chính thức) và bảng dynamic 13 mẫu ở mục 5.2. "
+           "### 5.3. Bảng x64dbg D1 dùng", "",
+           f"{tv4_ref(TV4_DEBUGGER)} ở {g3['label']}, {g3['read']}. TV4 lập bảng này từ 39 log x64dbg của TV3 và ghi phần đối soát ở {tv4_ref(TV4_LOG_REVIEW)}. "
+           "Đường dẫn `runs/...` trong bảng trỏ vào gói của TV3 ngoài Git; TV2 không đọc log gốc, các số dưới đây chỉ là đọc bảng.", "",
+           table(["Mục", "Giá trị"], dbg_rows) if dbg_rows else "Chưa đọc được bảng.", "",
+           "### 5.4. D1 chạy thử trên cùng đầu vào", "",
+           f"TV2 gọi các hàm của TV4 (`evaluate_static`, `aggregate_dynamic_runs`, `fuse_d1`) trong bộ nhớ với `{D1_CONFIG}`, đầu vào static `d1-input-*` (cùng nội dung với bản ghi sinh từ run chính thức) và ba bộ dữ liệu động: "
+           "(a) chỉ bảng Procmon ở mục 5.2; (b) Procmon và bảng x64dbg ở mục 5.3, như lượt G3 của TV4; (c) như (b), nhưng các lượt TV4 đổi trạng thái sau khi đối soát log giữ trạng thái thu ban đầu. "
            "Đây là lượt chạy thử của TV2, không thay lượt chạy tích hợp của TV4.", "",
-           table(["Mẫu", "Tập", "SHA-256", "Lượt TV3 khớp", "Nhánh static D1", "Nhánh dynamic D1", "Tín hiệu dynamic", "D1"], trial) if trial else "Chưa chạy được vì chưa đọc được bảng dynamic ở mục 5.2.", "",
-           *([f"Kết quả: {', '.join(f'`{k}` {v}/{len(trial)}' for k, v in sorted(trial_status.items()))}."] if trial else []), "",
-           "### 5.4. Kết luận về telemetry", "",
-           f"- Đã có: {tv3_pr_summary()}.",
-           f"- Chưa có: telemetry API-resolution và memory đủ điều kiện cho D1. D1 coi mỗi lượt có `api_resolution_status` = `not_measured` là `analysis_failed`, cần ít nhất {min_runs} lượt hợp lệ, "
-           f"và `allow_static_fallback_when_dynamic_missing` = `{str(fallback).lower()}` nên không quay về kết luận static.",
+           table(["Mẫu", "Tập", "SHA-256", "Lượt Procmon / x64dbg", "Nhánh static D1", "Nhánh dynamic D1 (b)", "D1 (b)", "D1 TV4 đã commit", "Trùng", "D1 (a)", "D1 (c)"], trial)
+           if trial else "Chưa chạy được vì chưa đọc được bảng dynamic ở mục 5.2.", "",
+           *([f"Kết quả: (b) {counts(trial_status)}; trùng D1 TV4 đã commit ở {trial_same}/{len(trial)} mẫu. (a) {counts(variant_status['procmon'])}."
+              + (f" (c) {counts(variant_status['first_status'])}" + (f"; `analysis_failed` ở {', '.join(first_failed)}." if first_failed else ".") if variant_status["first_status"] else "")]
+             if trial else []), "",
+           "### 5.5. Kết luận về telemetry", "",
+           f"- Procmon: {tv3_pr_summary()}.",
+           f"- x64dbg: {tv4_debugger_summary()}.",
+           f"- D1 cần ít nhất {min_runs} lượt hợp lệ cho mỗi mẫu, và `allow_static_fallback_when_dynamic_missing` = `{str(fallback).lower()}` nên không quay về kết luận static khi thiếu dữ liệu động. "
+           "Khi dữ liệu động hợp lệ nhưng không thấy resolve (E1, E2), D1 kết luận theo nhánh static.",
+           *([f"- Độ phủ của D1 phụ thuộc đợt đối soát log: nếu {len(dbg['changed'])} lượt giữ trạng thái ban đầu, D1 trả `analysis_failed` ở {len(first_failed)}/{len(trial)} mẫu (cột (c))."] if dbg["changed"] and trial else []),
            "- `analysis_failed` nghĩa là thiếu dữ liệu, không phải âm tính. Không tính các mẫu này là `not_detected` hay TN.", "",
-           "## 6. Bản freeze tuần 7 của TV4", "",
+           "## 6. Freeze của TV4", "",
+           f"### 6.1. Bản tuần 7 (`{TV4_FREEZE}`, trong cây)", "",
            f"- `tv2_lock_ref` = `{lock_ref}`: {'giống' if lock_same else '**khác**'} `{ref_path}` hiện tại.",
            f"- `shared_binaries_sha256`: {bins_ok}/{len(bins)} SHA-256 khớp manifest của TV2.",
-           f"- `frozen_artifacts_sha256`: {len(frozen) - len(frozen_bad)}/{len(frozen)} tệp khớp nội dung trong repo (thử working tree, bản commit LF và bản CRLF). "
-           f"Không khớp: {', '.join(f'`{p}`' for p in frozen_bad) or 'không'}. "
-           + (f"{len(frozen_bad) - len(changed_after)}/{len(frozen_bad)} tệp không khớp không đổi kể từ commit freeze `{freeze_commit}`, nên hash có thể đã được tính trên một nội dung khác bản đã commit. " if frozen_bad else "")
-           + "TV2 không kết luận nội dung nào đúng; cần TV4 giải thích hoặc tính lại.",
-           "- Chưa coi freeze tuần 7 là đã xác minh cho tới khi TV4 nêu danh sách tệp, commit nguồn, chính xác byte đã hash (LF hay CRLF, working tree hay bản commit) và lệnh tái lập.", "",
-           "## 7. Việc còn lại", "",
-           f"- TV3: telemetry lifecycle trên 13 SHA-256 đã có (mục 5.2; {tv3_pr_states()})."
-           + (f" Còn chờ {', '.join(t['pr'] for t in tv3_pr_tables() if not t['dev'])} vào `dev`." if any(not t["dev"] for t in tv3_pr_tables()) else "")
-           + " Còn thiếu `api_resolution_status`, `indirect_call_status` đo được trên cùng 13 SHA-256 (và module map, memory nếu dùng). Nếu không đo được, ghi rõ để nhóm chốt D1 chỉ báo `analysis_failed`.",
-           "- TV4: sau khi nhận dữ liệu mới, chạy test tích hợp D1 với `--static-dir` trỏ vào `d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/` và `--dynamic-csv` trỏ vào bảng 13 mẫu của TV3; ghi trạng thái từng SHA-256 và nguyên nhân `analysis_failed` (thiếu API-resolution). Ghi rõ nhánh static của D1 khác SR-R1. Giải thích các hash freeze không khớp (mục 6).",
-           "- TV2: generator tự đọc bản trong cây khi một PR của TV3 đã vào `TV2` qua merge `dev`. Nếu TV3 đẩy commit mới lên PR còn mở, cập nhật `rev` trong `TV3_PR_TABLES` của `detectors/tv2/tv2report.py` rồi chạy lại generator."]
+           *week7, "",
+           f"### 6.2. Freeze G3 ({tv4_ref(TV4_G3_FREEZE)})", "",
+           *(g3_lines or [f"Chưa đọc được ở {g3['label']}."]), "",
+           "## 7. Việc còn lại", "", *todo]
     write(D1_CHECK_DOC, "\n".join(out))
 
 
@@ -1606,157 +1859,373 @@ TV4_SUMMARY = "evidence/G3/TV4/G3-TV4-01/evaluation-summary-and-limitations.md"
 TV2_PR = f"PR #17 (`TV2` → `dev`, merge ở `{TV2_PR17_MERGE}` ngày 14/12/2026)"
 
 
-def line_of(path, snippet):
-    """`path:line` of the first line holding snippet; None once TV4 has changed that text."""
-    target = ROOT / path
-    if target.is_file():
-        for number, line in enumerate(target.read_text(encoding="utf-8-sig").splitlines(), 1):
-            if snippet in line:
-                return f"`{path}:{number}`"
+TV4_DOCS_BASE = "870e8c5"  # `dev` on 15/12/2026: the TV4 text behind the 12 findings TV2 sent to TV4
+
+
+def line_of(path, snippet, ref=None):
+    """`path:line` of the first line holding snippet, in the work tree or in commit `ref`; None when absent."""
+    if ref:
+        text = git_out("show", f"{ref}:{path}").decode("utf-8-sig")
+    else:
+        target = ROOT / path
+        text = target.read_text(encoding="utf-8-sig") if target.is_file() else ""
+    for number, line in enumerate(text.splitlines(), 1):
+        if snippet in line:
+            return f"`{path}:{number}`"
     return None
 
 
-def tv4_sha_list():
-    """Checks TV4's final SHA-256 list: text files against working tree (raw, LF, CRLF), binaries against the TV2 manifest."""
-    text = (ROOT / TV4_SHA_LIST).read_text(encoding="utf-8-sig")
-    files_part, _, bin_part = text.partition("Shared 13")
+def tv4_sha_list(ref=None):
+    """TV4's final SHA-256 list at `ref` (default: the PR #22 source). Text files are checked against the bytes Git stores
+    at the same commit (as stored, LF, CRLF); binaries are reference hashes and are compared with the TV2 manifest."""
+    ref = ref or tv4_g3()["ref"]
+    text = tv4_text(TV4_SHA_LIST, ref)
+    split = re.search(r"(?im)^#?\s*shared\b.*$", text)
+    files_part, bin_part = (text[:split.start()], text[split.end():]) if split else (text, "")
     same, differ = [], []
     for want, name in re.findall(r"^([0-9A-Fa-f]{64})\s+\*?(\S+)\s*$", files_part, flags=re.M):
-        target = ROOT / name
-        raw = target.read_bytes() if target.is_file() else b""
+        raw = git_out("show", f"{ref}:{name}")
         lf = raw.replace(b"\r\n", b"\n")
         (same if raw and want.upper() in {sha256(raw), sha256(lf), sha256(lf.replace(b"\n", b"\r\n"))} else differ).append(name)
     return same, differ, {s.upper() for s in re.findall(r"\b([0-9A-Fa-f]{64})\b", bin_part)}
 
 
+def finding_state(old_now, fixes, extra=True):
+    """Result of one finding on the new text: old text gone and every fix present → fixed."""
+    if any(old_now):
+        return "**Chưa sửa**"
+    return "Đã sửa" if all(fixes) and extra else "Cần đọc lại"
+
+
 def tv4_docs_review(data):
-    """Cross-checks TV4's final report, demo script, slides and checklist against measured TV2 results."""
-    read = lambda path: (ROOT / path).read_text(encoding="utf-8-sig") if (ROOT / path).is_file() else ""
-    report, demo = read(TV4_REPORT), read(TV4_DEMO)
+    """Re-reviews TV4's final docs at the PR #22 source: recomputed matches, a fix check for each of the 12 findings sent
+    on 15/12/2026, new notes, and the 15/12 table kept as history (located in `dev` at TV4_DOCS_BASE)."""
+    g3 = tv4_g3()
+    ref = g3["ref"]
+    report, demo, readme = tv4_text(TV4_REPORT), tv4_text(TV4_DEMO), tv4_text("README.md")
     verdict = lambda ok: "Khớp" if ok else "**Không khớp**"
     short = lambda role: role.replace("TV2C-", "")
+    at = lambda path, snippet: line_of(path, snippet, ref)
+    close = lambda cell, value: (cell_number(cell) is None) == (value is None) and (value is None or abs(cell_number(cell) - value) < 0.0005)
+    found = list(tv4_g3_rows())
+    tv4_counts = lambda split, mode: confusion([r for r in found if r["split"] == split and r["mode"] == mode])
     matches = []
-    # 1. Test metrics quoted in the report vs the official TV2 run.
+    # 1. Test metrics in the report: D0, SR-R1 from the official TV2 run; D1 from TV4's table, recomputed and re-run by TV2.
     test = data.official_metrics["test"]["detectors"]
-    for det in ("d0", "static-only"):
-        c, m = test[det]["counts"], test[det]
-        fpr = c["FP"] / (c["FP"] + c["TN"]) if c["FP"] + c["TN"] else 0.0
-        want = [f"TP={c['TP']}, TN={c['TN']}, FP={c['FP']}", f"FN={c['FN']}", f"Precision = {m['precision']:.3f}",
-                f"Recall = {m['recall']:.3f}", f"F1 = {m['f1']:.3f}", f"FPR = {fpr:.3f}"]
-        line = next((l for l in report.splitlines() if f"`{det}`: `TP=" in l), "")
-        matches.append((f"Metric `{det}` trên test", line_of(TV4_REPORT, f"`{det}`: `TP=") or "không thấy",
-                        f"TP={c['TP']} TN={c['TN']} FP={c['FP']} FN={c['FN']}, P={m['precision']:.3f} R={m['recall']:.3f} "
-                        f"F1={m['f1']:.3f} FPR={fpr:.3f} (`{data.rel_path(data.official['test'])}/metrics.json`)",
-                        verdict(line and all(w in line for w in want))))
-    # 2. Split membership.
+    for det, name in (("d0", "D0"), ("static-only", "SR-R1"), ("d1", "D1")):
+        if det == "d1":
+            c = tv4_counts("test", "d1")
+            source = "bảng TV4; TV2 tính lại và chạy lại D1, mục 7 của `tv2/G3-TV2-02/static-detector-report.md`"
+        else:
+            c = {k: test[det]["counts"][k] for k in ("TP", "TN", "FP", "FN")}
+            source = f"`{data.rel_path(data.official['test'])}/metrics.json`"
+        p, r, f1, fpr = rates(c)
+        cells = md_row(report, name)
+        ok = bool(cells) and len(cells) >= 9 and cells[1:5] == [str(c[k]) for k in ("TP", "TN", "FP", "FN")] \
+            and all(close(x, v) for x, v in zip(cells[5:9], (p, r, f1, fpr)))
+        matches.append((f"Metric {name} trên test", at(TV4_REPORT, f"| {name} |") or "không thấy",
+                        f"TP={c['TP']} TN={c['TN']} FP={c['FP']} FN={c['FN']}, P={rate_text(p)} R={rate_text(r)} F1={rate_text(f1)} FPR={rate_text(fpr)} ({source})",
+                        verdict(ok)))
+    # 2. Split membership (table rows such as `| dev | B1–B4, P1 |`).
     for split in OFFICIAL_SPLITS:
-        roles = sorted({short(r["role"]) for r in data.official_results[split]})
-        line = next((l for l in report.splitlines() if l.strip().startswith(f"- `{split}`")), "")
-        matches.append((f"Tập `{split}`", line_of(TV4_REPORT, f"- `{split}`") or "không thấy", ", ".join(roles),
-                        verdict(line and all(f"`{r}`" in line for r in roles))))
-    # 3. Diagnostic and B5.
-    diag = data.official_metrics["diagnostic"]["detectors"]["static-only"]["counts"]
-    matches.append(("E1/E2 ở nhánh tĩnh", line_of(TV4_REPORT, "TP=2/2") or "không thấy",
-                    f"static-only TP={diag['TP']}/{sum(diag.values())}", verdict(diag["TP"] == 2 and "TP=2/2" in report)))
+        roles = {short(r["role"]) for r in data.official_results[split]}
+        cells = md_row(report, split)
+        matches.append((f"Tập `{split}`", at(TV4_REPORT, f"| {split} |") or "không thấy", ", ".join(sorted(roles)),
+                        verdict(bool(cells) and len(cells) > 1 and expand_roles(cells[1]) == roles)))
+    # 3. Diagnostic, B5 and the x64dbg counts.
+    diag = data.official_metrics["diagnostic"]["detectors"]
+    n_diag = len({r["sample_id"] for r in data.official_results["diagnostic"]})
+    d1_diag = tv4_counts("diagnostic", "d1")
+    e_said = "Trên E1/E2, D0, SR-R1 và D1 đều TP"
+    matches.append(("E1/E2 là TP của D0, SR-R1, D1", at(TV4_REPORT, e_said) or "không thấy",
+                    f"D0 TP={diag['d0']['counts']['TP']}/{n_diag}, SR-R1 TP={diag['static-only']['counts']['TP']}/{n_diag} (run TV2); D1 TP={d1_diag['TP']}/{n_diag} (bảng TV4)",
+                    verdict(e_said in report and diag["d0"]["counts"]["TP"] == diag["static-only"]["counts"]["TP"] == d1_diag["TP"] == n_diag)))
     b5 = {r["detector"]: r["outcome"] for r in data.official_results["test"] if r["role"] == "TV2C-B5"}
-    matches.append(("FP của D0 trên B5", line_of(TV4_REPORT, "FP=1 (B5)") or "không thấy",
-                    f"TV2C-B5: D0 {b5.get('D0')}, static-only {b5.get('STATIC-ONLY')} (`evidence/G3/TV2/G3-TV2-01/error-analysis.md`)",
-                    verdict(b5.get("D0") == "FP" and b5.get("STATIC-ONLY") == "TN")))
-    # 4. Binaries, package and compiler.
+    b5_d1 = next((r["outcome"] for r in found if r["mode"] == "d1" and r["sample_id"] == data.manifest["TV2C-B5"]["sample_id"]), None)
+    matches.append(("FP của D0 trên B5; D1 phân loại đúng", at(TV4_REPORT, "D0 báo nhầm B5") or "không thấy",
+                    f"TV2C-B5: D0 {b5.get('D0')}, SR-R1 {b5.get('STATIC-ONLY')} (`evidence/G3/TV2/G3-TV2-01/error-analysis.md`); D1 {b5_d1} (bảng TV4)",
+                    verdict("D0 báo nhầm B5" in report and b5.get("D0") == "FP" and b5.get("STATIC-ONLY") == "TN" and b5_d1 == "TN")))
+    dbg = tv4_debugger()
+    if dbg["rows"]:
+        linked = dbg["indirect"].get("true", 0)
+        said = f"Có {linked} lượt ghi nhận ít nhất một liên kết và {len(dbg['rows']) - linked} lượt không thấy liên kết"
+        matches.append(("Số lượt x64dbg có liên kết", at(TV4_REPORT, said) or "không thấy",
+                        f"{tv4_ref(TV4_DEBUGGER)}: `indirect_call_status` {counts_text(dbg['indirect'])}; `resolution_status` {counts_text(dbg['resolution'])}",
+                        verdict(said in report and dbg["resolution"].get("observed", 0) == linked)))
+    # 4. Samples, binaries, package, compiler.
+    manifest4 = {r["role"]: r for r in tv4_csv(TV4_MANIFEST)}
+    controls = [manifest4[k] for k in ("B3", "B4", "B5", "B6") if k in manifest4]
+    accepted = [r["role"] for r in controls if r["record_status"] == "accepted_control"]
+    same_sha = sum(r["sha256"].upper() == data.manifest["TV2C-" + r["role"]]["sha256"].upper() for r in controls)
+    matches.append(("B3–B6 là đối chứng chính thức", at(TV4_REPORT, "`accepted_control`") or f"`{TV4_MANIFEST}`",
+                    f"{tv4_ref(TV4_MANIFEST)}: `record_status=accepted_control` ở {len(accepted)}/4 mẫu ({', '.join(accepted) or 'không'}); SHA-256 trùng manifest TV2 {same_sha}/4",
+                    verdict(len(accepted) == 4 and same_sha == 4)))
     same, differ, shas = tv4_sha_list()
     want_shas = {r["sha256"].upper() for r in data.manifest.values() if r["split"] != "probe"}
-    matches.append(("SHA-256 13 binary", f"`{TV4_SHA_LIST}`", f"{len(shas & want_shas)}/{len(want_shas)} trùng manifest TV2",
-                    verdict(shas == want_shas)))
+    matches.append(("SHA-256 13 binary", f"`{TV4_SHA_LIST}`", f"{len(shas & want_shas)}/{len(want_shas)} trùng manifest TV2", verdict(shas == want_shas)))
+    matches.append(("SHA-256 tệp văn bản trong danh sách cuối", f"`{TV4_SHA_LIST}`",
+                    f"{len(same)}/{len(same) + len(differ)} tệp khớp byte Git lưu ở cùng commit" + (f"; không khớp: {', '.join(f'`{n}`' for n in differ)}" if differ else ""),
+                    verdict(bool(same) and not differ)))
+    freeze_text = tv4_text(TV4_G3_FREEZE)
+    freeze_bad = None
+    if freeze_text.strip():
+        arts = json.loads(freeze_text)["frozen_artifacts_sha256"]
+        freeze_bad = [p for p, h in arts.items() if sha256(git_out("show", f"{ref}:{p}")) != h.upper()]
+        matches.append(("Freeze G3", at(TV4_REPORT, "[Freeze G3]") or f"{tv4_ref(TV4_G3_FREEZE)}",
+                        f"{len(arts) - len(freeze_bad)}/{len(arts)} tệp trong {tv4_ref(TV4_G3_FREEZE)} khớp byte Git lưu ở cùng commit (mục 6.2 của `{D1_CHECK_DOC}`)",
+                        verdict(not freeze_bad)))
     zip_sha = sha256(HANDOFF_ZIP.read_bytes()) if HANDOFF_ZIP.is_file() else None
-    matches.append(("SHA-256 gói ZIP bộ binary", line_of("README.md", "tv2-binaries-") or "không thấy",
+    matches.append(("SHA-256 gói ZIP bộ binary", at("README.md", "tv2-binaries-") or "không thấy",
                     f"`{zip_sha[:16]}…` (tệp ở `artifacts/handoff/`)" if zip_sha else "Máy này không có gói ZIP",
-                    verdict(bool(zip_sha) and zip_sha in read("README.md")) if zip_sha else "Không kiểm được"))
-    compiler = re.search(r"cl\.exe (\d+\.\d+\.\d+\.\d+)", read(f"evidence/TV2-shared/build/{BUILD}/build-manifest.json")).group(1)
-    matches.append(("Phiên bản MSVC", line_of(TV4_REPORT, "cl.exe") or "không thấy", f"`cl.exe {compiler}` (build manifest)",
-                    verdict(f"cl.exe {compiler}" in report)))
+                    verdict(zip_sha in readme) if zip_sha else "Không kiểm được"))
+    compiler = re.search(r"cl\.exe (\d+\.\d+\.\d+\.\d+)", (ROOT / f"evidence/TV2-shared/build/{BUILD}/build-manifest.json").read_text(encoding="utf-8")).group(1)
+    matches.append(("Phiên bản MSVC", at(TV4_REPORT, "cl.exe") or "không thấy", f"`cl.exe {compiler}` (build manifest)", verdict(f"cl.exe {compiler}" in report)))
     p1_imports = {r["symbol"] for r in rows(EXPORT / "P1" / "imports.csv")}
-    matches.append(("Bảng import của P1 không có API ghi file", line_of(TV4_DEMO, "bảng Import của `P1`") or "không thấy",
+    matches.append(("Bảng import của P1 không có API ghi file", at(TV4_DEMO, "Bảng import P1") or "không thấy",
                     f"P1 không import {', '.join(FILE_APIS)}: {not (p1_imports & set(FILE_APIS))} (ảnh `P1-D0-C1-imports.png`)",
-                    verdict(not (p1_imports & set(FILE_APIS)))))
-    # Findings. Each location is searched again on every run; a changed text is reported as "cần đọc lại".
+                    verdict("không có ba API ghi file" in demo and not (p1_imports & set(FILE_APIS)))))
+    replay_rev = "9b7ac87"
+    if g3["have"] and replay_rev in report:
+        changed = [p for p in git_out("diff", "--name-only", replay_rev, g3["rev"]).decode().split() if not p.endswith(".md") and not p.startswith("ui/")]
+        inputs = [p for p in changed if p.startswith(("scripts/", "detectors/", "configs/", "evaluation/", "schemas/")) or "/d1-input-" in p or "/tv3-input/" in p or "/runs/" in p]
+        matches.append((f"Tái lập của TV3 ở `{replay_rev}` dùng được cho `{g3['rev']}`", at(TV4_REPORT, replay_rev) or "không thấy",
+                        f"Giữa hai commit, ngoài tệp `.md` và `ui/`, chỉ đổi: {', '.join(f'`{p}`' for p in changed) or 'không tệp nào'}. TV2 chạy lại ở `{g3['rev']}`: mục 7 của báo cáo static",
+                        verdict(not inputs)))
+    # Findings sent on 15/12/2026: where each was in `dev` then, and whether the PR #22 text fixes it.
     sr_conditions = len(load(CFG / "static-only.json")["conditions"])
     images_at = git_out("ls-tree", "-r", "--name-only", "3c87301", "--", "evidence/G1/TV2/G1-TV2-03/images").decode().split()
     added = git_out("log", "--diff-filter=A", "--format=%h", "-1", "--", "evidence/G1/TV2/G1-TV2-03/images/P1-1-hash-loop.png").decode().strip()
     negatives = sorted(short(r["role"]) for r in data.official_results["test"] if r["detector"] == "D0" and r["label"] == "negative")
     e2 = {r["detector"]: r["outcome"] for r in data.official_results["diagnostic"] if r["role"] == "E2"}
+    _, base_differ, _ = tv4_sha_list(TV4_DOCS_BASE)
+    base_total = len(tv4_sha_list(TV4_DOCS_BASE)[0]) + len(base_differ)
     findings = [
         ("Cần sửa", [(TV4_REPORT, "chuỗi 6 bước `SR-R1`"), (TV4_SLIDES, "6 mắt xích")],
          "Gọi SR-R1 là chuỗi 6 bước/6 mắt xích",
          f"SR-R1 bắt buộc {sr_conditions} quan hệ (duyệt tên export → hash → so sánh → chọn tên → resolve); dùng con trỏ được báo cáo nhưng không bắt buộc, vì ở E1 không có lời gọi nào nối được với địa chỉ resolve (`configs/tv2/static-only.json`)",
-         "Ghi SR-R1 = 5 quan hệ bắt buộc. Chuỗi 6 bước vẫn đúng khi mô tả P1 trên Ghidra"),
+         "Ghi SR-R1 = 5 quan hệ bắt buộc. Chuỗi 6 bước vẫn đúng khi mô tả P1 trên Ghidra",
+         [(TV4_REPORT, "yêu cầu năm quan hệ"), (TV4_SLIDES, "SR-R1 có năm quan hệ bắt buộc")], True),
         ("Cần sửa", [(TV4_CHECKLIST, "origin/TV2@3c87301")],
          "Dòng TV2: \"Ảnh Ghidra … Đạt\", trỏ `origin/TV2@3c87301`",
          f"Tại `3c87301` chưa có ảnh GUI ({'0 tệp' if not images_at else 'có ảnh'} trong `images/`); ảnh vào ở commit `{added}`, {TV2_PR}. TV2 còn chờ TV4 xác nhận B3–B6 và bảng D0/D1",
-         f"Trỏ tới {TV2_PR}; ghi TV2 \"Đạt, còn 2 việc chờ TV3/TV4\""),
+         f"Trỏ tới {TV2_PR}; ghi TV2 \"Đạt, còn 2 việc chờ TV3/TV4\"",
+         [(TV4_CHECKLIST, "Ảnh Ghidra đã vào dev qua [PR #17]")], True),
         ("Cần ghi rõ", [("README.md", "Bộ phát hiện D1 (`d1`, `static-only`, `dynamic-only`)"), (TV4_REPORT, "Khớp nhánh tĩnh (JSON từng mẫu của TV2)")],
          "Gọi `static-only` là một chế độ của `d1_detector.py`; không nói nhánh static của D1 khác SR-R1",
          "Số liệu static-only chính thức lấy từ `per-sample.csv` của TV2 (SR-R1) qua `scripts/run_week8_eval.py`. Nhánh static của D1 bắt buộc thêm `resolve_to_pointer_use` và nhận mức `heuristic` ở trường ngoài lõi (mục 3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`)",
-         "Ghi static-only = SR-R1 của TV2; chế độ `static-only` của `d1_detector.py` là nhánh static của D1, khác SR-R1 ở hai điểm"),
+         "Ghi static-only = SR-R1 của TV2; chế độ `static-only` của `d1_detector.py` là nhánh static của D1, khác SR-R1 ở hai điểm",
+         [("README.md", "**Static-only chính thức là SR-R1 của TV2**"), (TV4_REPORT, "**Số liệu static-only chính thức dùng SR-R1 của TV2**")], True),
         ("Cần giải thích", [(TV4_REPORT, "Khóa cấu hình trước khi mở `test`")],
          "Dẫn bản freeze tuần 7 làm bằng chứng khóa cấu hình",
-         f"Freeze tuần 7: 7/11 hash không khớp nội dung đã commit (mục 6 của `d1-tv4-check.md`). `{TV4_SHA_LIST}`: {len(differ)}/{len(same) + len(differ)} tệp văn bản không khớp, kể cả khi đổi LF/CRLF: {', '.join(f'`{n}`' for n in differ)}",
-         f"TV4 tính lại hoặc giải thích. Có thể dẫn thêm lock 1.0.1 của TV2 (commit `{load(CFG / 'locks' / 'lock-commits.json')[VERSION]['commit'][:7]}`), tạo trước khi chạy test"),
+         f"Freeze tuần 7 bản `4130b20`: 7/11 hash không khớp nội dung đã commit. `{TV4_SHA_LIST}` ở `{TV4_DOCS_BASE}`: {len(base_differ)}/{base_total} tệp văn bản không khớp, kể cả khi đổi LF/CRLF: {', '.join(f'`{n}`' for n in base_differ)}",
+         f"TV4 tính lại hoặc giải thích. Có thể dẫn thêm lock 1.0.1 của TV2 (commit `{load(CFG / 'locks' / 'lock-commits.json')[VERSION]['commit'][:7]}`), tạo trước khi chạy test",
+         [(TV4_REPORT, "ở commit `1befa67` có trước lượt test 11/12/2026"), (TV4_REPORT, "ghi nhận bản chấm lại ngày 17/12 sau khi đã xem test")],
+         freeze_bad == [] and not differ),
         ("Nên sửa", [(TV4_REPORT, "do telemetry TV3 hiện có chưa trùng SHA-256")],
          "Nguyên nhân `analysis_failed` của D1 chỉ ghi là thiếu telemetry",
          "Ở lượt D1 đó, test và diagnostic còn thiếu đầu vào static (`missing_static_input` 8/8, mục 4 của `d1-tv4-check.md`). TV2 đã giao `evidence/G2/TV2/G2-TV2-03/d1-input-test/` và `evidence/G2/TV2/G2-TV2-03/d1-input-diagnostic/` ngày 11/12/2026",
-         "Thêm nguyên nhân thứ hai; chạy lại D1 với `d1-input-*` khi có telemetry"),
+         "Thêm nguyên nhân thứ hai; chạy lại D1 với `d1-input-*` khi có telemetry",
+         [(TV4_REPORT, "thiếu JSON tĩnh trên test/diagnostic")], True),
         ("Nên sửa", [(TV4_DEMO, "20261209-091442-620-P1-1"), ("README.md", "20261209-091442-620-P1-1")],
          "Demo và README dùng hồ sơ P1 của lượt `20261209-091442-620-P1-1`",
          "Theo biên bản chốt R9, batch `20261209-091442-620` không dùng để nghiệm thu; batch được chấp nhận là `20261211-203259-830` (`evidence/TV2-shared/team/2026-12-11-tv2-chot-r9.md`)",
-         "Dùng lượt P1 của batch `20261211-203259-830`, hoặc ghi rõ lượt 09/12 chỉ để minh họa"),
+         "Dùng lượt P1 của batch `20261211-203259-830`, hoặc ghi rõ lượt 09/12 chỉ để minh họa",
+         [(TV4_DEMO, "`20261211-203259-830-P1-1`"), ("README.md", "20261211-203259-830-P1-1/run-metadata.json")], True),
         ("Nên sửa", [(TV4_DEMO, "Nhấn mạnh cải thiện từ `D0`")],
          "\"Cải thiện từ D0 (FPR=0.50) sang chuỗi quan hệ (FPR=0.00)\"",
          f"Test chỉ có {len(negatives)} mẫu âm ({', '.join(negatives)}): FPR 0,50 là 1/{len(negatives)} mẫu. Người viết rule biết source (mục 9 của `tv2/G3-TV2-02/static-detector-report.md`)",
-         f"Nói rõ 1/{len(negatives)} mẫu âm và giới hạn tập nhỏ"),
+         f"Nói rõ 1/{len(negatives)} mẫu âm và giới hạn tập nhỏ",
+         [(TV4_DEMO, "FPR giảm từ 1/2 xuống 0/2"), (TV4_DEMO, "người viết rule biết mã nguồn")], True),
         ("Nên sửa", [(TV4_DEMO, "`E2` dừng sớm / `analysis_failed`")],
          "Gộp \"E2 dừng sớm\" với \"`analysis_failed` khi thiếu telemetry\" thành một giới hạn",
          f"E2 được phát hiện ở nhánh tĩnh (D0 {e2.get('D0')}, static-only {e2.get('STATIC-ONLY')}); `analysis_failed` là của D1/dynamic-only do thiếu telemetry API-resolution trên SHA-256 bộ chung",
-         "Tách hai ý: E2 là mẫu chẩn đoán; `analysis_failed` là giới hạn dữ liệu động"),
+         "Tách hai ý: E2 là mẫu chẩn đoán; `analysis_failed` là giới hạn dữ liệu động",
+         [(TV4_DEMO, "E2 dừng sớm nhưng D0, SR-R1 và D1 vẫn là TP"), (TV4_DEMO, "Phân biệt với `analysis_failed` khi phép đo thiếu")], True),
         ("Nên sửa", [(TV4_REPORT, "từ `origin/TV2:evidence/G1/TV2/G1-TV2-03/`")],
          "Chỗ chèn ảnh [TV2] chỉ trỏ `evidence/G1/TV2/G1-TV2-03/`",
          "Ảnh B1/B2 ở `evidence/G1/TV2/G1-TV2-02/images/`, P1 ở `evidence/G1/TV2/G1-TV2-03/images/`, D0 ở `evidence/G2/TV2/G2-TV2-01/images/`, FP B5 ở `evidence/G3/TV2/G3-TV2-01/images/`; mỗi thư mục có `gui-images.md`",
-         "Sửa đường dẫn; gợi ý `P1-2-export-hash-compare.png` và `B5-FP-D0-resolve-by-name.png` (đã chèn ở mục 8 báo cáo static TV2)"),
+         "Sửa đường dẫn; gợi ý `P1-2-export-hash-compare.png` và `B5-FP-D0-resolve-by-name.png` (đã chèn ở mục 8 báo cáo static TV2)",
+         [(TV4_REPORT, "../evidence/G1/TV2/G1-TV2-02/images/"), (TV4_REPORT, "../evidence/G2/TV2/G2-TV2-01/images/"),
+          (TV4_REPORT, "P1-2-export-hash-compare.png"), (TV4_REPORT, "B5-FP-D0-resolve-by-name.png")], True),
         ("Gợi ý", [(TV4_SLIDES, "compiler `/O2`"), (TV4_SUMMARY, "Các cờ tối ưu hóa mạnh (`/O2`")],
          "Nêu `/O2` là giới hạn ở dạng \"có thể làm gãy\"",
          "TV2 đã đo trên probe: MSVC `/O2` vẫn xác minh chuỗi ở P1, P3; GCC `-O2` có hai probe `partial` do hết ngân sách (mục 9 của báo cáo static TV2)",
-         "Dẫn số liệu probe của TV2 thay cho phỏng đoán"),
+         "Dẫn số liệu probe của TV2 thay cho phỏng đoán",
+         [(TV4_SLIDES, "MSVC `/O2` vẫn xác minh được P1, P3"), (TV4_SUMMARY, "TV2 xác minh được chuỗi ở P1 và P3 trên MSVC `/O2`")], True),
         ("Gợi ý", [(TV4_REPORT, "**Bản chất kỹ thuật:**")],
          "Mô tả cơ chế của PoC (truyền tên cho `GetProcAddress`) như bản chất chung của API hashing",
          "Resolver tự tính địa chỉ qua AddressOfFunctions hoặc duyệt PEB chưa có mẫu thử (mục 10 của báo cáo static TV2); chính chương 5 của TV4 cũng xếp vào hướng mở rộng",
-         "Viết \"Trong PoC của nhóm, …\" hoặc nêu cả biến thể không qua `GetProcAddress`"),
+         "Viết \"Trong PoC của nhóm, …\" hoặc nêu cả biến thể không qua `GetProcAddress`",
+         [(TV4_REPORT, "Trong PoC của nhóm,")], True),
         ("Gợi ý", [("README.md", "--static-dir <tv2_static_json_dir>")],
          "Bước 4 để trống thư mục static",
          "Đầu vào static của TV2: `evidence/G2/TV2/G2-TV2-03/d1-input-dev/`, `d1-input-test/`, `d1-input-diagnostic/`",
-         "Điền đường dẫn cụ thể"),
+         "Điền đường dẫn cụ thể",
+         [("README.md", "`evidence/G2/TV2/G2-TV2-03/d1-input-dev/`")], True),
     ]
-    table_rows, stale = [], 0
-    for number, (level, places, said, tv2, ask) in enumerate(findings, 1):
-        found = [line_of(path, snippet) for path, snippet in places]
-        stale += not any(found)
-        where_cell = ", ".join(f or f"`{path}`: đoạn đã đổi, cần đọc lại" for f, (path, _) in zip(found, places))
-        table_rows.append((f"T{number}", level, where_cell, said, tv2, ask))
-    levels = Counter(f[0] for f in findings)
+    rereview, history, states = [], [], Counter()
+    for number, (level, places, said, tv2, ask, fixes, extra) in enumerate(findings, 1):
+        before = [line_of(path, snippet, TV4_DOCS_BASE) for path, snippet in places]
+        old_now = [at(path, snippet) for path, snippet in places]
+        fixed_at = [at(path, snippet) for path, snippet in fixes]
+        state = finding_state(old_now, fixed_at, extra)
+        states[state] += 1
+        before_cell = ", ".join(b or f"`{path}`: không thấy" for b, (path, _) in zip(before, places))
+        fix_cell = "; ".join(f"{loc or f'`{path}`: không thấy'} \"{snippet}\"" for loc, (path, snippet) in zip(fixed_at, fixes))
+        if number == 4:
+            fix_cell += f"; freeze G3 {'khớp' if freeze_bad == [] else '**chưa khớp**'}, danh sách SHA-256 {'khớp' if not differ else '**chưa khớp**'} (mục 1)"
+        rereview.append((f"T{number}", level, ask, before_cell, fix_cell, state))
+        history.append((f"T{number}", level, before_cell, said, tv2, ask))
+    # New notes from the re-review (not part of the 15/12 message).
+    notes = []
+    first_failed = getattr(data, "d1_first_failed", [])
+    if dbg["changed"]:
+        g3_readme = "evidence/G3/TV4/G3-TV4-01/README.md"
+        said_before = line_of(g3_readme, "incomplete", ref)
+        notes.append(("N1", "Nên ghi rõ", at(TV4_REPORT, "lượt được rà soát lại") or "không thấy",
+                      f"Báo cáo nói {len(dbg['changed'])} lượt được rà soát lại"
+                      + (f"; {said_before} ghi các lượt này trước đó là `incomplete`" if said_before else "")
+                      + f". Chưa tài liệu nào nói độ phủ của D1 phụ thuộc vào đợt đối soát: nếu giữ trạng thái ban đầu, D1 trả `analysis_failed` ở "
+                      f"{len(first_failed)}/{len(getattr(data, 'd1_trial', {})) or 13} mẫu ({', '.join(first_failed)}) (mục 5.4 của `{D1_CHECK_DOC}`)",
+                      "Thêm một câu vào mục giới hạn của báo cáo, dẫn `evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md` của TV3"))
+    d0d1_link = at(TV4_CHECKLIST, "bảng D0/D1")
+    if d0d1_link:
+        notes.append(("N2", "Gợi ý", d0d1_link,
+                      "Dòng TV2 trỏ \"bảng D0/D1\" sang bảng của TV4. Bảng D0/D1 của TV2 (G3-TV2-02) nằm ở mục 7 của `tv2/G3-TV2-02/static-detector-report.md`, đọc cùng ba bảng `per-sample.csv`",
+                      "Khi bản mới của báo cáo static TV2 vào `dev`, trỏ thêm tới mục 7"))
+    conflicts = merge_conflicts("origin/dev", g3["rev"]) if g3["have"] and not g3["dev"] else ()
+    listed = set(same) | set(differ)
+    if conflicts:
+        notes.append(("N3", "Cần làm trước khi merge", "—",
+                      f"Thử merge `{g3['rev']}` với `origin/dev` hiện tại (`{git_out('rev-parse', '--short', 'origin/dev').decode().strip()}`): conflict ở {', '.join(f'`{p}`' for p in conflicts)}. "
+                      + (f"{len(listed & set(conflicts))} tệp trong số này có trong `{TV4_SHA_LIST}`, nên checksum sẽ đổi sau khi giải conflict." if listed & set(conflicts) else ""),
+                      "Gộp `dev`, giải conflict, sinh lại danh sách SHA-256 và freeze G3, rồi báo head mới để TV2 kiểm lại"))
     ok_count = sum(m[3] == "Khớp" for m in matches)
+    levels = Counter(f[0] for f in findings)
     text = ["# Đối chiếu tài liệu cuối của TV4 với kết quả TV2", "",
-            f"Phạm vi G3-TV2-03: \"liên kết minh chứng trong báo cáo\". Đọc bản trên nhánh `TV2` của: `{TV4_REPORT}`, `{TV4_DEMO}`, `{TV4_SLIDES}`, `README.md`, "
-            f"`{TV4_CHECKLIST}`, `{TV4_SHA_LIST}`, `{TV4_SUMMARY}` (TV4, commit `97a6241`, `e667523`). Sinh bởi `detectors/tv2/tv2report.py`; "
-            "mỗi dòng \"Khớp\" được tính lại từ dữ liệu, mỗi vị trí được tìm lại trong tệp TV4 ở mọi lần chạy.", "",
-            f"**Kết quả:** {ok_count}/{len(matches)} ý so được khớp kết quả TV2. {len(findings)} điểm cần TV4 sửa hoặc giải thích: "
-            + ", ".join(f"{n} {k.lower()}" for k, n in levels.items()) + "."
-            + (f" {stale} điểm có đoạn đã đổi, cần đọc lại." if stale else ""), "",
-            "## 1. Những ý khớp", "", table(["Ý", "Vị trí trong tài liệu TV4", "Kết quả TV2", "Đối chiếu"], matches), "",
-            "## 2. Cần TV4 sửa hoặc giải thích", "",
-            table(["#", "Mức", "Vị trí", "TV4 viết", "Đối chiếu TV2", "Đề nghị"], table_rows), "",
-            "## 3. Ngoài phạm vi lần đối chiếu này", "",
+            f"Phạm vi G3-TV2-03: \"liên kết minh chứng trong báo cáo\". Lượt re-review ngày {g3['asked']} theo đề nghị của TV4, trên {g3['label']}, {g3['read']}. Tệp đã đọc: `{TV4_REPORT}`, `{TV4_DEMO}`, `{TV4_SLIDES}`, `README.md`, "
+            f"`{TV4_CHECKLIST}`, `{TV4_SHA_LIST}`, `{TV4_SUMMARY}`, {tv4_ref(TV4_G3_FREEZE)}. 12 điểm góp ý gửi TV4 được viết trên bản ở `dev` `{TV4_DOCS_BASE}` (15/12/2026). "
+            "Sinh bởi `detectors/tv2/tv2report.py`; mỗi dòng \"Khớp\" và mỗi kết quả sửa được tính lại ở mọi lần chạy.", "",
+            f"**Kết quả:** {ok_count}/{len(matches)} ý so được khớp kết quả TV2. 12 điểm góp ý: "
+            + ", ".join(f"{n} {k.strip('*').lower()}" for k, n in states.most_common()) + "."
+            + (f" {len(notes)} ghi chú mới (mục 3)." if notes else ""), "",
+            "## 1. Những ý khớp", "", table(["Ý", f"Vị trí ở `{g3['rev']}`", "Kết quả TV2", "Đối chiếu"], matches), "",
+            "## 2. Kết quả sửa 12 điểm góp ý", "",
+            "\"Đã sửa\": đoạn cũ không còn và mọi đoạn sửa đều tìm thấy. Vị trí cũ tính trên bản ở `dev` mà TV2 đã đối chiếu.", "",
+            table(["#", "Mức", "Đề nghị ngày 15/12/2026", f"Vị trí cũ (`dev` `{TV4_DOCS_BASE}`)", f"Bản ở `{g3['rev']}`", "Kết quả"], rereview), "",
+            "## 3. Ghi chú mới khi re-review", "",
+            table(["#", "Mức", "Vị trí", "Ghi chú", "Đề nghị"], notes) if notes else "Không có.", "",
+            f"## 4. 12 điểm đã gửi ngày 15/12/2026 (bản ở `dev` `{TV4_DOCS_BASE}`)", "",
+            f"Gồm {', '.join(f'{n} {k.lower()}' for k, n in levels.items())}. Bảng giữ nguyên nội dung đã gửi để đối chiếu.", "",
+            table(["#", "Mức", "Vị trí", "TV4 viết", "Đối chiếu TV2", "Đề nghị"], history), "",
+            "## 5. Ngoài phạm vi lần đối chiếu này", "",
             "- Chỗ chèn của TV1, TV3 trong báo cáo và phần runner của TV4.",
-            f"- Dòng TV3 trong checklist nghiệm thu. Telemetry mới của TV3 (`tv3/g2-tv3-02`, `tv3/g2-tv3-03`) đã được kiểm ở mục 5 của `{D1_CHECK_DOC}`: {tv3_pr_summary()}.",
-            f"- Video demo dự phòng: {line_of(TV4_CHECKLIST, 'quay video dự phòng') or 'checklist TV4'} ghi còn chờ quay."]
+            f"- Dòng TV3 trong checklist nghiệm thu. Dữ liệu TV3 dùng cho D1 được kiểm ở mục 5 của `{D1_CHECK_DOC}`: Procmon, {tv3_pr_summary()}; x64dbg, {tv4_debugger_summary()}.",
+            f"- Video demo dự phòng: {at(TV4_CHECKLIST, 'quay video dự phòng') or 'checklist TV4'} ghi còn chờ quay."]
     write(TV4_DOCS_FILE, "\n".join(text))
+
+
+def d0_d1_section(data):
+    """Section 7 of the static report and the D1 demo rows: TV4's three per-sample tables, checked against TV2's own runs
+    (`official_split`) and TV2's in-memory D1 trial (`d1_check`), which must run first."""
+    g3 = tv4_g3()
+    found = list(tv4_g3_rows())
+    if not found:
+        return f"**Chưa lập được.** Chưa đọc được ba bảng `per-sample.csv` của TV4 ở {g3['label']}.", []
+    role = {r["sample_id"]: r["role"] for s in OFFICIAL_SPLITS for r in data.official_results[s]}
+    split_of = {r["sample_id"]: r["split"] for r in found}
+    by = {(r["mode"], r["sample_id"]): r for r in found}
+    ids = sorted(split_of, key=lambda sid: (OFFICIAL_SPLITS.index(split_of[sid]), role.get(sid, sid)))
+    outcome = lambda mode, sid: by.get((mode, sid), {}).get("outcome")
+    metric_rows = []
+    for split in OFFICIAL_SPLITS:
+        for mode, name in TV4_MODES:
+            part = [r for r in found if r["split"] == split and r["mode"] == mode]
+            c = confusion(part)
+            metric_rows.append((split, name, f"{sum(c.values())}/{len(part)}", c["TP"], c["TN"], c["FP"], c["FN"], *(rate_text(v) for v in rates(c))))
+
+    def cell(mode, sid):
+        r = by.get((mode, sid))
+        return "—" if not r else r["outcome"] if mode in ("d0", "static-only") else f"{r['outcome']} (`{r['predicted_status']}`)"
+
+    per = [(role.get(sid, sid), split_of[sid], by[("d0", sid)]["ground_truth_label"] if ("d0", sid) in by else "—", *(cell(m, sid) for m, _ in TV4_MODES)) for sid in ids]
+    agree, total, runs_ok, runs_total, _ = data.tv4_static_check
+    trial = getattr(data, "d1_trial", {})
+    d1_rows = {sid: r for (mode, sid), r in by.items() if mode == "d1"}
+    trial_same = sum(trial.get(sid, {}).get("status") == r["predicted_status"] for sid, r in d1_rows.items())
+    rep = TV4_G3_REPLAY
+    replay = (f"- Tái lập toàn bộ: ngày {rep['date']}, TV2 chạy `python scripts/run_week8_eval.py --g3 --out-root <thư mục tạm>` của TV4 (Python {rep['python']}) trong một worktree tách tại `{rep['rev']}`: "
+              f"{rep['rows'][0]}/{rep['rows'][1]} dòng theo mẫu và {rep['matrices'][0]}/{rep['matrices'][1]} ma trận nhầm lẫn (tập × chế độ) trùng bản TV4 đã commit. "
+              "So theo tập, chế độ, mẫu, SHA-256, nhãn, trạng thái, kết luận nhị phân và TP/TN/FP/FN; bỏ qua thời gian đo và đường dẫn đầu ra."
+              if rep["rev"] == g3["rev"] else f"- Tái lập toàn bộ: chưa chạy lại ở `{g3['rev']}` (lượt gần nhất ở `{rep['rev']}`, ngày {rep['date']}).")
+
+    def why(sid):
+        pred = getattr(data, "tv4_d1", {}).get(sid) or {}
+        static = sorted({e["signal"] for e in pred.get("evidence", []) if e.get("source") == "static"})
+        agg = pred.get("aggregation") or {}
+        return (f"nhánh static `{'`, `'.join(static) or 'không có'}`; dynamic {agg.get('valid_runs', '?')} lượt hợp lệ trong {agg.get('total_runs_considered', '?')} lượt Procmon và x64dbg; "
+                f"lý do D1 ghi: \"{pred.get('reason', '')}\"")
+
+    d0_d1 = [sid for sid in ids if outcome("d0", sid) != outcome("d1", sid)]
+    sr_d1 = sum(outcome("static-only", sid) == outcome("d1", sid) for sid in ids)
+    positives = [sid for sid in ids if by.get(("d0", sid), {}).get("ground_truth_label") == "positive"]
+    dyn_pos = {}
+    for sid in positives:
+        if ("dynamic-only", sid) in by:
+            dyn_pos.setdefault(by[("dynamic-only", sid)]["predicted_status"], []).append(role.get(sid, sid))
+    negatives_test = sorted(role.get(sid, sid) for sid in ids if split_of[sid] == "test" and by.get(("d0", sid), {}).get("ground_truth_label") == "negative")
+    dbg = tv4_debugger()
+    first_failed = getattr(data, "d1_first_failed", [])
+    freeze_text = tv4_text(TV4_G3_FREEZE)
+    timeline = json.loads(freeze_text).get("timeline") if freeze_text.strip() else None
+    confirm = (ROOT / "evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md").is_file()
+    preds = getattr(data, "tv4_d1", {})
+    d1_version = next(iter(preds.values()))["detector"]["version"] if preds else "?"
+    reading = [f"- D0 và D1 khác kết quả ở {len(d0_d1)}/{len(ids)} mẫu"
+               + (": " + "; ".join(f"{role.get(sid, sid)} ({split_of[sid]}): D0 {outcome('d0', sid)}, D1 {outcome('d1', sid)} ({why(sid)})" for sid in d0_d1) if d0_d1 else "") + ".",
+               f"- SR-R1 và D1 cùng kết quả ở {sr_d1}/{len(ids)} mẫu. Trên bộ này, thêm dữ liệu động không đổi F1 so với SR-R1.",
+               f"- Dynamic-only không có dự đoán dương trên {len(positives)} mẫu dương: "
+               + "; ".join(f"`{st}` ở {', '.join(sorted(rs))}" for st, rs in sorted(dyn_pos.items()))
+               + ". `dynamic_resolution_observed` chỉ cho biết có resolve lúc chạy, không phân biệt tìm theo hash hay theo tên, nên được chấm là âm.",
+               "- E1, E2 là TP của D0, SR-R1 và D1 vì cả ba dựa vào mã có trong binary; debugger không thấy resolve ở các lượt của hai mẫu này, nên dynamic-only trả `not_detected`."
+               if all(outcome(m, sid) == "TP" for m in ("d0", "static-only", "d1") for sid in ids if split_of[sid] == "diagnostic") else
+               "- Nhóm diagnostic: xem bảng từng mẫu."]
+    limits = [f"- Không phải lượt chấm mù. Freeze G3 ghi: \"{timeline}\" (mục 6.2 của `{D1_CHECK_DOC}`). Lock 1.0.1 của D0 và SR-R1 có trước lượt test (commit `1befa67`)." if timeline else
+              "- Lượt G3 chấm lại sau khi đã xem test.",
+              f"- Test chỉ có {len(negatives_test)} mẫu âm ({', '.join(negatives_test)}), và người viết rule biết source mẫu."]
+    if dbg["changed"]:
+        limits.append(f"- Bảng x64dbg do TV4 lập từ log của TV3; log nằm ngoài Git và TV2 không đọc. {len(dbg['changed'])}/{len(dbg['review'])} lượt được đổi trạng thái thu sau khi đối soát log. "
+                      f"Nếu giữ trạng thái ban đầu, D1 trả `analysis_failed` ở {len(first_failed)}/{len(trial) or len(ids)} mẫu"
+                      + (f" ({', '.join(first_failed)})" if first_failed else "") + f" (mục 5.4 của `{D1_CHECK_DOC}`)."
+                      + (" TV3 đã xác nhận các hiệu chỉnh này ở `evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md`." if confirm else ""))
+    if not g3["merged"]:
+        limits.append(f"- {g3['pr']} {g3['state']}. Các tệp cùng đường dẫn trong `TV2` hiện là lượt chấm cũ; bảng trên đọc theo `{g3['rev']}`.")
+    text = "\n".join([
+        f"Nguồn: ba bảng `per-sample.csv` của TV4 ở {g3['label']}, {g3['read']}: {tv4_ref(TV4_G3_TABLES['dev'])}, {tv4_ref(TV4_G3_TABLES['test'])}, {tv4_ref(TV4_G3_TABLES['diagnostic'])}. "
+        f"TV4 chấm D1 v{d1_version} (`{D1_CONFIG}`) trên đầu vào static `d1-input-*` của TV2, bảng Procmon 13 mẫu của TV3 và bảng x64dbg {tv4_ref(TV4_DEBUGGER)}. "
+        "Dòng D0 và SR-R1 là prediction của TV2 (cột `evidence_ref` trỏ về run ở mục 6). Chỉ evaluator của TV4 đọc nhãn.", "",
+        "### Metric", "",
+        table(["Tập", "Chế độ", "Chấm", "TP", "TN", "FP", "FN", "Precision", "Recall", "F1", "FPR"], metric_rows), "",
+        "TV2 tính lại các số trên từ cột `outcome` của ba bảng. Dấu — là mẫu số bằng 0. Nhóm `diagnostic` báo riêng, không cộng vào test.", "",
+        "### Từng mẫu", "",
+        table(["Mẫu", "Tập", "Nhãn TV4", "D0", "SR-R1", "D1", "Dynamic-only"], per), "",
+        "### Kiểm lại của TV2", "",
+        f"- D0, SR-R1: {agree}/{total} dòng trùng TP/TN/FP/FN với `per-sample.csv` của TV2; `evidence_ref` trỏ tới {runs_ok}/{runs_total} run chính thức (`{OFFICIAL_DOC}`, mục 5).",
+        f"- D1: TV2 gọi lại các hàm D1 của TV4 trong bộ nhớ trên cùng đầu vào: {trial_same}/{len(d1_rows)} mẫu cùng trạng thái với bảng TV4 (mục 5.4 của `{D1_CHECK_DOC}`).",
+        replay, "",
+        "### Đọc bảng", "", *reading, "",
+        "### Giới hạn của bảng", "", *limits])
+    demo = []
+    for name, label in (("TV2C-B5", "D1 không lặp lại FP của D0"), ("P1", "D1 trên chuỗi đầy đủ")):
+        sid = data.manifest[name]["sample_id"]
+        pred = getattr(data, "tv4_d1", {}).get(sid)
+        if not pred:
+            continue
+        runs_ = run_ids(pred, "runtime_resolve_and_indirect_call")
+        demo.append((label, f"{name}, `{data.manifest[name]['sha256']}`",
+                     f"{tv4_ref(f'{TV4_G3_DIRS[split_of[sid]]}/d1-out/d1/{sid}.json')} ({g3['pr']}); lượt x64dbg của TV3: {', '.join(f'`{r}`' for r in runs_) or 'không có'}",
+                     f"D1 `{pred['status']}`: {why(sid)}"))
+    return text, demo
 
 
 def static_report(data, gui=None):
@@ -1770,17 +2239,19 @@ def static_report(data, gui=None):
             a, b = by(role, "D0"), by(role, "STATIC-ONLY")
             compare.append((role, split, a["sha256"][:16] + "…", a["label"], f"{a['verdict']} ({a['outcome']})", f"{b['verdict']} ({b['outcome']})"))
     run_test, run_dev, run_diag, run_probe = data.official["test"].name, data.official["dev"].name, data.official["diagnostic"].name, data.runs["probe"].name
-    d1_preds = [load(path) for folder in (TV4_DEV_EVAL, *TV4_EVAL.values()) for path in (ROOT / folder / "d1-out" / "d1").glob("*.json")]
-    d1_failed = sum(pred["status"] == "analysis_failed" for pred in d1_preds)
+    g3 = tv4_g3()
+    d0_d1, d1_demo = d0_d1_section(data)
+    d1_demo_rows = "".join(f"| {' | '.join(row)} |\n" for row in d1_demo)
     p1, b5 = data.manifest["P1"], data.manifest["TV2C-B5"]
     lock = load(CFG / "locks" / "rule-lock-1.0.1.json")
     lock_commit = load(CFG / "locks" / "lock-commits.json")[VERSION]["commit"]
     gui = gui or {}
     gui_ok = bool(gui) and all(gui.values())
-    missing = "số liệu D1" if gui_ok else "ảnh GUI Ghidra và số liệu D1"
+    gaps = ([] if gui_ok else ["ảnh GUI Ghidra"]) + ([] if g3["merged"] else [f"{g3['pr']} của TV4, nguồn kết quả D1 ở mục 7 ({g3['state']})"])
+    status = f"Trạng thái: **bản thảo**. Còn chờ {'; '.join(gaps)}." if gaps else "Trạng thái: **đủ nội dung**, chờ nhóm review."
     p1_dir, b5_dir = "evidence/G1/TV2/G1-TV2-03", "evidence/G3/TV2/G3-TV2-01"
     figures = (f"""
-Ảnh GUI Ghidra có chú thích của hai ví dụ trên. Dải tối phía trên mỗi ảnh do script ghép sau khi chụp; cách tạo ảnh và điều TV2 đọc được trong từng ảnh ở `{p1_dir}/gui-images.md` và `{b5_dir}/gui-images.md`.
+Ảnh GUI Ghidra có chú thích của hai ví dụ đầu. Dải tối phía trên mỗi ảnh do script ghép sau khi chụp; cách tạo ảnh và điều TV2 đọc được trong từng ảnh ở `{p1_dir}/gui-images.md` và `{b5_dir}/gui-images.md`.
 
 ![P1: tên export được hash rồi so với giá trị đích](../../{p1_dir}/images/P1-2-export-hash-compare.png)
 
@@ -1788,7 +2259,7 @@ def static_report(data, gui=None):
 """ if gui_ok else "\nẢnh GUI Ghidra cho hai ví dụ này chưa đủ hoặc chưa được TV2 đọc lại.\n")
     text = f"""# Báo cáo phần static detector
 
-Trạng thái: **bản thảo**. Thiếu {missing}. Bộ binary và các mẫu `TV2C-*` do TV2 đề xuất, {TEAM_OK}. Kết quả chấm theo {OFFICIAL_OK}.
+{status} Bộ binary và các mẫu `TV2C-*` do TV2 đề xuất, {TEAM_OK}. Kết quả chấm theo {OFFICIAL_OK}.
 
 ## 1. Mục tiêu
 
@@ -1837,7 +2308,9 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `{data.rel_path(dat
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng {d1_failed}/{len(d1_preds)} mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện {tv3_pr_summary()}; chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+{d0_d1}
+
+Đầu vào static cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md); đối chiếu chi tiết ở `{D1_CHECK_DOC}`.
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
@@ -1845,7 +2318,7 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `{data.rel_path(dat
 |---|---|---|---|
 | Chuỗi đầy đủ | P1, `{p1['sha256']}` | `{run_dev}` | Cả D0 và static-only báo dương; chuỗi RVA ở `evidence/G1/TV2/G1-TV2-03/p1-evidence-chain.md` |
 | Báo động nhầm của D0 | TV2C-B5, `{b5['sha256']}` | `{run_test}` | D0 báo dương vì ba dấu hiệu cùng có mặt; static-only báo âm vì không có luồng tên export → hash |
-{figures}
+{d1_demo_rows}{figures}
 D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thức, D0 không có FN.
 
 ## 9. Giới hạn đã quan sát
@@ -1860,7 +2333,7 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thứ
 ## 10. Giới hạn chưa kiểm tra
 
 - Resolver tự tính địa chỉ qua AddressOfOrdinals và AddressOfFunctions, duyệt PEB, PE32, packer hoặc mã làm rối đều chưa có mẫu thử.
-- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện {tv3_pr_summary()}.
+- Dữ liệu lúc chạy chỉ có ở mức từng lượt: {tv4_debugger_summary()}. TV2 chưa đối chiếu từng API hay địa chỉ resolve lúc chạy với RVA trong chuỗi tĩnh, vì log x64dbg nằm ngoài Git.
 
 ## 11. Tái lập
 

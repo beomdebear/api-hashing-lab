@@ -27,6 +27,6 @@ Build dùng chung: `20261118-094956`. Rule lock hiện tại: `configs/tv2/locks
 
 ## Còn thiếu
 
-- Không thiếu phần của TV2. Ghi chú cho nhóm: nhánh static bên trong D1 khác SR-R1 ở hai điểm, và 7/11 hash trong freeze của TV4 không khớp nội dung đã commit (xem `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`).
+- Không thiếu phần của TV2. Ghi chú cho nhóm: nhánh static bên trong D1 khác SR-R1 ở hai điểm, freeze tuần 7 của TV4 khớp 12/12 tệp nhưng ghi `frozen_at_utc` ngày 16/12/2026, sau lượt test; freeze G3 ở PR #22 (`5db1504`) khớp 62/62 tệp và tự ghi là lượt chấm lại sau test (mục 6 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`).
 
 Chi tiết từng bước ở `tv2/TASK-TRACKER.md`.

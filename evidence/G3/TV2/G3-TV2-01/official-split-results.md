@@ -58,7 +58,7 @@ Cột "Trung vị ms" là trung vị thông thường của thời gian trích �
 
 - Features: 13/13 mẫu có phần `features` và `analysis` giống hệt lượt 1.0.1 ngày 18/11/2026 (`R-20261118T031326Z-dev-1.0.1`, `R-20261118T031327Z-test-1.0.1`). Chỉ run ID, analysis ID và thời gian khác.
 - Prediction: 26/26 cặp mẫu × detector giống kết luận và điều kiện.
-- Bảng của TV4 (`evidence/G2/TV4/G2-TV4-03/dev-eval/per-sample.csv`, `evidence/G3/TV4/G3-TV4-01/test-eval/per-sample.csv`, `evidence/G3/TV4/G3-TV4-01/diagnostic-eval/per-sample.csv`) chấm prediction ngày 18/11/2026 của TV2 theo cùng split: 26/26 kết quả TP/TN/FP/FN trùng.
+- Bảng của TV4 ở PR #22 (`codex/quyen-g3-final` ở `5db1504`, chưa vào `dev`), đọc tại `5db1504` bằng `git show` (`5db1504:evidence/G2/TV4/G2-TV4-03/dev-eval/per-sample.csv`, `5db1504:evidence/G3/TV4/G3-TV4-01/test-eval/per-sample.csv`, `5db1504:evidence/G3/TV4/G3-TV4-01/diagnostic-eval/per-sample.csv`) chấm prediction của TV2 theo cùng split: 26/26 kết quả TP/TN/FP/FN trùng. Cột `evidence_ref` của các dòng D0, static-only trỏ tới 3/3 run ở mục 6.
 - Lỗi duy nhất trên test chính thức vẫn là FP của D0 ở TV2C-B5. Phân tích vị trí và nguyên nhân ở `evidence/G3/TV2/G3-TV2-01/error-analysis.md`.
 
 ## 6. Dữ liệu gốc

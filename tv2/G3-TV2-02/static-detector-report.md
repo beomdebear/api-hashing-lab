@@ -1,6 +1,6 @@
 # Báo cáo phần static detector
 
-Trạng thái: **bản thảo**. Thiếu số liệu D1. Bộ binary và các mẫu `TV2C-*` do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Kết quả chấm theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`).
+Trạng thái: **bản thảo**. Còn chờ PR #22 của TV4, nguồn kết quả D1 ở mục 7 (chưa vào `dev`). Bộ binary và các mẫu `TV2C-*` do TV2 đề xuất, nhóm đồng ý ngày 07/12/2026 theo TV2 báo lại, chưa lưu tin gốc của TV3, TV4 (`evidence/TV2-shared/team/2026-12-07-nhom-dong-y.md`). Kết quả chấm theo nhãn và split chính thức do TV4 công bố ngày 11/12/2026 (`evaluation/ground-truth.csv`, `evaluation/split.json`).
 
 ## 1. Mục tiêu
 
@@ -65,7 +65,66 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3
 
 ## 7. Bảng D0/D1
 
-**Chưa lập được.** TV4 đã có D1 (`detectors/d1/d1_detector.py`) và đã chạy trên dev, test, diagnostic, nhưng 13/13 mẫu trả `analysis_failed`. Lý do ở lượt đó: bảng telemetry TV3 khi ấy không có SHA-256 nào trùng bộ chung; riêng test và diagnostic còn thiếu đầu vào static, vì trước lượt này TV2 mới giao bản ghi cho tập dev. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` và `TV2` ở `adc3261`; PR #8 đã vào `dev` và `TV2` ở `17882ae`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`); chạy thử D1 trên dữ liệu này vẫn ra `analysis_failed` (mục 5.3 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). `analysis_failed` là thiếu dữ liệu, không phải âm tính. Bảng trên so D0 với static-only và không thay thế bảng D0/D1. Chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`; đầu vào cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md).
+Nguồn: ba bảng `per-sample.csv` của TV4 ở PR #22 (`codex/quyen-g3-final` ở `5db1504`, chưa vào `dev`), đọc tại `5db1504` bằng `git show`: `5db1504:evidence/G2/TV4/G2-TV4-03/dev-eval/per-sample.csv`, `5db1504:evidence/G3/TV4/G3-TV4-01/test-eval/per-sample.csv`, `5db1504:evidence/G3/TV4/G3-TV4-01/diagnostic-eval/per-sample.csv`. TV4 chấm D1 v1.3.0 (`configs/tv4/d1-config.json`) trên đầu vào static `d1-input-*` của TV2, bảng Procmon 13 mẫu của TV3 và bảng x64dbg `5db1504:evidence/G3/TV4/G3-TV4-01/tv3-input/debugger.csv`. Dòng D0 và SR-R1 là prediction của TV2 (cột `evidence_ref` trỏ về run ở mục 6). Chỉ evaluator của TV4 đọc nhãn.
+
+### Metric
+
+| Tập | Chế độ | Chấm | TP | TN | FP | FN | Precision | Recall | F1 | FPR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dev | D0 | 5/5 | 1 | 4 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| dev | SR-R1 | 5/5 | 1 | 4 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| dev | D1 | 5/5 | 1 | 4 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| dev | Dynamic-only | 5/5 | 0 | 4 | 0 | 1 | — | 0.000 | 0.000 | 0.000 |
+| test | D0 | 6/6 | 4 | 1 | 1 | 0 | 0.800 | 1.000 | 0.889 | 0.500 |
+| test | SR-R1 | 6/6 | 4 | 2 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| test | D1 | 6/6 | 4 | 2 | 0 | 0 | 1.000 | 1.000 | 1.000 | 0.000 |
+| test | Dynamic-only | 6/6 | 0 | 2 | 0 | 4 | — | 0.000 | 0.000 | 0.000 |
+| diagnostic | D0 | 2/2 | 2 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 | — |
+| diagnostic | SR-R1 | 2/2 | 2 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 | — |
+| diagnostic | D1 | 2/2 | 2 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 | — |
+| diagnostic | Dynamic-only | 2/2 | 0 | 0 | 0 | 2 | — | 0.000 | 0.000 | — |
+
+TV2 tính lại các số trên từ cột `outcome` của ba bảng. Dấu — là mẫu số bằng 0. Nhóm `diagnostic` báo riêng, không cộng vào test.
+
+### Từng mẫu
+
+| Mẫu | Tập | Nhãn TV4 | D0 | SR-R1 | D1 | Dynamic-only |
+|---|---|---|---|---|---|---|
+| B1 | dev | negative | TN | TN | TN (`not_detected`) | TN (`not_detected`) |
+| B2 | dev | negative | TN | TN | TN (`dynamic_resolution_observed`) | TN (`dynamic_resolution_observed`) |
+| P1 | dev | positive | TP | TP | TP (`api_hashing_detected`) | FN (`dynamic_resolution_observed`) |
+| TV2C-B3 | dev | negative | TN | TN | TN (`dynamic_resolution_observed`) | TN (`dynamic_resolution_observed`) |
+| TV2C-B4 | dev | negative | TN | TN | TN (`not_detected`) | TN (`not_detected`) |
+| P2 | test | positive | TP | TP | TP (`api_hashing_detected`) | FN (`dynamic_resolution_observed`) |
+| P3 | test | positive | TP | TP | TP (`api_hashing_detected`) | FN (`dynamic_resolution_observed`) |
+| P4 | test | positive | TP | TP | TP (`api_hashing_detected`) | FN (`dynamic_resolution_observed`) |
+| P5 | test | positive | TP | TP | TP (`api_hashing_detected`) | FN (`dynamic_resolution_observed`) |
+| TV2C-B5 | test | negative | FP | TN | TN (`dynamic_resolution_observed`) | TN (`dynamic_resolution_observed`) |
+| TV2C-B6 | test | negative | TN | TN | TN (`dynamic_resolution_observed`) | TN (`dynamic_resolution_observed`) |
+| E1 | diagnostic | positive | TP | TP | TP (`api_hashing_detected`) | FN (`not_detected`) |
+| E2 | diagnostic | positive | TP | TP | TP (`api_hashing_detected`) | FN (`not_detected`) |
+
+### Kiểm lại của TV2
+
+- D0, SR-R1: 26/26 dòng trùng TP/TN/FP/FN với `per-sample.csv` của TV2; `evidence_ref` trỏ tới 3/3 run chính thức (`evidence/G3/TV2/G3-TV2-01/official-split-results.md`, mục 5).
+- D1: TV2 gọi lại các hàm D1 của TV4 trong bộ nhớ trên cùng đầu vào: 13/13 mẫu cùng trạng thái với bảng TV4 (mục 5.4 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`).
+- Tái lập toàn bộ: ngày 18/12/2026, TV2 chạy `python scripts/run_week8_eval.py --g3 --out-root <thư mục tạm>` của TV4 (Python 3.11.9) trong một worktree tách tại `5db1504`: 52/52 dòng theo mẫu và 12/12 ma trận nhầm lẫn (tập × chế độ) trùng bản TV4 đã commit. So theo tập, chế độ, mẫu, SHA-256, nhãn, trạng thái, kết luận nhị phân và TP/TN/FP/FN; bỏ qua thời gian đo và đường dẫn đầu ra.
+
+### Đọc bảng
+
+- D0 và D1 khác kết quả ở 1/13 mẫu: TV2C-B5 (test): D0 FP, D1 TN (nhánh static `get_proc_address_without_hash_chain`; dynamic 3 lượt hợp lệ trong 6 lượt Procmon và x64dbg; lý do D1 ghi: "Quan sát được phân giải API động nhưng không có đủ chuỗi bằng chứng API hashing.").
+- SR-R1 và D1 cùng kết quả ở 13/13 mẫu. Trên bộ này, thêm dữ liệu động không đổi F1 so với SR-R1.
+- Dynamic-only không có dự đoán dương trên 7 mẫu dương: `dynamic_resolution_observed` ở P1, P2, P3, P4, P5; `not_detected` ở E1, E2. `dynamic_resolution_observed` chỉ cho biết có resolve lúc chạy, không phân biệt tìm theo hash hay theo tên, nên được chấm là âm.
+- E1, E2 là TP của D0, SR-R1 và D1 vì cả ba dựa vào mã có trong binary; debugger không thấy resolve ở các lượt của hai mẫu này, nên dynamic-only trả `not_detected`.
+
+### Giới hạn của bảng
+
+- Không phải lượt chấm mù. Freeze G3 ghi: "First test 2026-12-11. D1 revised 2026-12-13 to 2026-12-15. G3 is a post-test replay." (mục 6.2 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). Lock 1.0.1 của D0 và SR-R1 có trước lượt test (commit `1befa67`).
+- Test chỉ có 2 mẫu âm (TV2C-B5, TV2C-B6), và người viết rule biết source mẫu.
+- Bảng x64dbg do TV4 lập từ log của TV3; log nằm ngoài Git và TV2 không đọc. 18/39 lượt được đổi trạng thái thu sau khi đối soát log. Nếu giữ trạng thái ban đầu, D1 trả `analysis_failed` ở 7/13 mẫu (E1, E2, P3, P5, TV2C-B3, TV2C-B4, TV2C-B5) (mục 5.4 của `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`). TV3 đã xác nhận các hiệu chỉnh này ở `evidence/G3/TV3/G3-TV3-01/runtime-full/operator-confirmation.md`.
+- PR #22 chưa vào `dev`. Các tệp cùng đường dẫn trong `TV2` hiện là lượt chấm cũ; bảng trên đọc theo `5db1504`.
+
+Đầu vào static cho D1 ở [D1-HANDOFF.md](../G2-TV2-03/D1-HANDOFF.md); đối chiếu chi tiết ở `evidence/G2/TV2/G2-TV2-03/d1-tv4-check.md`.
 
 ## 8. Ví dụ demo theo kết quả thực đo
 
@@ -73,8 +132,10 @@ Lý do và vị trí bằng chứng từng mẫu nằm trong `evidence/G3/TV2/G3
 |---|---|---|---|
 | Chuỗi đầy đủ | P1, `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787` | `R-20261211T135522Z-dev-1.0.1-tv4split` | Cả D0 và static-only báo dương; chuỗi RVA ở `evidence/G1/TV2/G1-TV2-03/p1-evidence-chain.md` |
 | Báo động nhầm của D0 | TV2C-B5, `EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38` | `R-20261211T135522Z-test-1.0.1-tv4split` | D0 báo dương vì ba dấu hiệu cùng có mặt; static-only báo âm vì không có luồng tên export → hash |
+| D1 không lặp lại FP của D0 | TV2C-B5, `EB8A4426E124E9660B8E7B73F8B6D52AE596AC015F14809D85AC12B747ADFA38` | `5db1504:evidence/G3/TV4/G3-TV4-01/test-eval/d1-out/d1/S-EB8A4426E1.json` (PR #22); lượt x64dbg của TV3: `B5_20261215-232226-082_0fa789f7`, `B5_20261215-232245-363_add7818b`, `B5_20261215-232339-121_f84a2208` | D1 `dynamic_resolution_observed`: nhánh static `get_proc_address_without_hash_chain`; dynamic 3 lượt hợp lệ trong 6 lượt Procmon và x64dbg; lý do D1 ghi: "Quan sát được phân giải API động nhưng không có đủ chuỗi bằng chứng API hashing." |
+| D1 trên chuỗi đầy đủ | P1, `0277D53B1124978B29154BFA4C11CA62E69CCCF4AF614199DA8D2A5401366787` | `5db1504:evidence/G2/TV4/G2-TV4-03/dev-eval/d1-out/d1/S-0277D53B11.json` (PR #22); lượt x64dbg của TV3: `P1_20261215-121351-772_f7a59a96`, `P1_20261215-121410-975_b7afb22b`, `P1_20261215-121643-520_5f688406` | D1 `api_hashing_detected`: nhánh static `full_api_hashing_chain`; dynamic 3 lượt hợp lệ trong 6 lượt Procmon và x64dbg; lý do D1 ghi: "Bằng chứng kép: static xác nhận chuỗi API hashing và runtime xác nhận resolve động." |
 
-Ảnh GUI Ghidra có chú thích của hai ví dụ trên. Dải tối phía trên mỗi ảnh do script ghép sau khi chụp; cách tạo ảnh và điều TV2 đọc được trong từng ảnh ở `evidence/G1/TV2/G1-TV2-03/gui-images.md` và `evidence/G3/TV2/G3-TV2-01/gui-images.md`.
+Ảnh GUI Ghidra có chú thích của hai ví dụ đầu. Dải tối phía trên mỗi ảnh do script ghép sau khi chụp; cách tạo ảnh và điều TV2 đọc được trong từng ảnh ở `evidence/G1/TV2/G1-TV2-03/gui-images.md` và `evidence/G3/TV2/G3-TV2-01/gui-images.md`.
 
 ![P1: tên export được hash rồi so với giá trị đích](../../evidence/G1/TV2/G1-TV2-03/images/P1-2-export-hash-compare.png)
 
@@ -94,7 +155,7 @@ D0 không bị chỉnh để bỏ sót mẫu nào. Trên tập test chính thứ
 ## 10. Giới hạn chưa kiểm tra
 
 - Resolver tự tính địa chỉ qua AddressOfOrdinals và AddressOfFunctions, duyệt PEB, PE32, packer hoặc mã làm rối đều chưa có mẫu thử.
-- Chưa có API trace của TV3 trên SHA-256 bộ chung, nên chưa đối chiếu được kết luận tĩnh với quan sát resolve lúc chạy. Hiện telemetry lifecycle của TV3 đã có trên 13/13 SHA-256 bộ chung (PR #7 đã vào `dev` và `TV2` ở `adc3261`; PR #8 đã vào `dev` và `TV2` ở `17882ae`), nhưng 39/39 lượt chưa đo API-resolution, gọi gián tiếp, module map và memory (`not_measured`).
+- Dữ liệu lúc chạy chỉ có ở mức từng lượt: bảng x64dbg 39 lượt TV4 dùng cho D1 (`5db1504:evidence/G3/TV4/G3-TV4-01/tv3-input/debugger.csv`; PR #22, chưa vào `dev`) trùng 13/13 SHA-256 bộ chung và đo API-resolution: `not_observed` 12, `observed` 27. TV2 chưa đối chiếu từng API hay địa chỉ resolve lúc chạy với RVA trong chuỗi tĩnh, vì log x64dbg nằm ngoài Git.
 
 ## 11. Tái lập
 
