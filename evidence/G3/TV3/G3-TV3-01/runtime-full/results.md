@@ -15,7 +15,7 @@ TV4 xác nhận 382/382 checksum nội bộ hợp lệ và 39/39 lượt runtime
 
 Diagnostic có TP=2. Cả hai mẫu ở chế độ `dynamic-only` là `not_detected` và ở D1 là `api_hashing_detected`. D1 ghi nhận 0/13 mẫu có `analysis_failed` trên cả ba split.
 
-SHA-256 ZIP cục bộ khớp digest TV4 chốt trong freeze cuối. Replay evaluator trên VMware đã đạt. Xác nhận operator và tái lập runtime trên VM sạch vẫn đang chờ. [Đối chiếu digest](README.md#đối-chiếu-zip-và-digest)
+SHA-256 ZIP cục bộ khớp digest TV4 chốt trong freeze cuối. Replay evaluator đã đạt trên VMware. [Phiên marker riêng](../../G3-TV3-02/vmware-marker-verification.md) đạt SHA 13/13 và B1/B2 2/2, ngoài phạm vi thu trace. Đã rà soát [18 hiệu chỉnh](operator-confirmation.md) và chờ operator xác nhận. Tái thu trace x64dbg vẫn đang chờ thống nhất phạm vi. [Đối chiếu digest](README.md#đối-chiếu-zip-và-digest)
 
 ## Độ đầy đủ theo split
 

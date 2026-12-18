@@ -18,6 +18,7 @@
 ## Chương 3. Phân tích tĩnh, quan sát lúc chạy và kiến trúc D1
 - `[TV2]` Chèn ảnh Ghidra decompile có chú thích cho `B1`, `B2`, `P1` và mô tả rule `D0` vs chuỗi 6 bước `SR-R1` từ `origin/TV2:evidence/G1/TV2/G1-TV2-03/`.
 - `[TV3]` Chèn sơ đồ collector, bảng ánh xạ `module + RVA` và nhận xét giới hạn Procmon/x64dbg từ `origin/tv3/g2-tv3-03`.
+  - G3-TV3-02 trên VMware tại `9b7ac87` đạt kiểm SHA trực tiếp 13/13 và marker B1/B2 2/2 (exit 0). Tái thu trace x64dbg thuộc phiên riêng. [Báo cáo kiểm chứng marker](../evidence/G3/TV3/G3-TV3-02/vmware-marker-verification.md)
 - **Kiến trúc tích hợp D1 (`detectors/d1/d1_detector.py`, `configs/tv4/d1-config.json`):**
   - Khớp nhánh tĩnh (JSON từng mẫu của TV2) và nhánh động/bộ nhớ (CSV của TV3) tuyệt đối theo `sha256`.
   - Xuất 4 trạng thái chuẩn (`api_hashing_detected`, `dynamic_resolution_observed`, `not_detected`, `analysis_failed`) kèm danh sách bằng chứng cụ thể; xử lý `null` là `analysis_failed`; gộp đa số `>= 2/3` lượt chạy; không đọc `ground-truth.csv`.

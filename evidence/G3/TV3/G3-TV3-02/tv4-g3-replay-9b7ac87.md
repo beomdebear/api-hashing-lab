@@ -32,4 +32,4 @@ Host chỉ đọc evidence và chạy Python evaluator.
 
 [ZIP evidence VMware](TV3-G3-reproduction.zip) được lưu nguyên byte, SHA-256 `19243af71fbbe667f1b67b564efb49a371bc9658744468b4a5ecbb2d3b6b8532`. Đã đọc đủ 56 mục và kiểm CRC toàn gói. `environment.txt` ghi snapshot, phiên bản và exit code. `vm-g3-replay.log` ghi stdout. `replay/` chứa đầu ra đối chiếu, dùng mốc chuẩn `9b7ac87` với trường thời gian đo, thời điểm tạo và đường dẫn tham chiếu đầu ra thay đổi theo phiên.
 
-Phiên VMware xác minh evaluator trên telemetry đã lưu. Kiểm byte của 13 binary và thực thi thật để thu trace mới thuộc phiên runtime riêng. 39 lượt x64dbg có sẵn đã được TV4 nghiệm thu kỹ thuật. Xác nhận operator cho 18 hiệu chỉnh và demo vẫn còn mở.
+Phiên VMware xác minh evaluator trên telemetry đã lưu. [Kiểm SHA 13 binary và chạy marker B1/B2](vmware-marker-verification.md) đã đạt trong phiên riêng. Tái thu trace x64dbg vẫn mở. 39 lượt x64dbg có sẵn đã được TV4 nghiệm thu kỹ thuật. Xác nhận operator cho 18 hiệu chỉnh và demo vẫn còn mở.
