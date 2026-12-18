@@ -1,6 +1,6 @@
 # G3-TV3-02 · Nhật ký tái lập trên Windows VM
 
-Sao chép mẫu cho mỗi phiên restore và điền theo thứ tự thực tế. Giữ cả bước lỗi và lần thử lại. `pending` là chưa thực hiện hoặc chưa xác minh, `missing` là trường dự kiến nhưng thiếu sau thu thập, `not_measured` là trường ngoài phạm vi phép đo của lượt.
+Sao chép mẫu cho mỗi phiên restore và điền theo thứ tự thực tế. [Phiên replay đã thực hiện trên VMware](tv4-g3-replay-9b7ac87.md#kết-quả-trên-vmware) có log và ZIP đầu ra riêng. Giữ cả bước lỗi và lần thử lại. `pending` là chưa thực hiện hoặc chưa xác minh, `missing` là trường dự kiến nhưng thiếu sau thu thập, `not_measured` là trường ngoài phạm vi phép đo của lượt.
 
 | Thông tin phiên | Giá trị |
 | --- | --- |
@@ -16,7 +16,7 @@ Sao chép mẫu cho mỗi phiên restore và điền theo thứ tự thực tế
 
 ## Phiên bản bàn giao TV4
 
-Mốc đối chiếu tích hợp là dev `27f74c5` sau PR #15 và #16. Tra cứu bản trước review tại commit `e6675234e102d45c9f0c34bca0523160958341e4` theo [checklist tái lập](reproducibility-checklist.md). Bảng dưới ghi bộ thực dùng cho phiên. Nếu thiếu README hoặc gói chính thức, ghi bước phụ thuộc là `blocked` và để giá trị chưa xác minh ở `pending`.
+Mốc tái lập là [PR #22 tại 9b7ac87](https://github.com/beomdebear/api-hashing-lab/commit/9b7ac87e96de95e440a8d5f7053c01468ac6707b). [Biên bản host và lệnh VMware](tv4-g3-replay-9b7ac87.md) ghi kết quả chuẩn. Bảng dưới ghi bộ thực dùng cho phiên VM. Nếu thiếu README hoặc gói chính thức, ghi bước phụ thuộc là `blocked` và để giá trị chưa xác minh ở `pending`.
 
 | Hạng mục | Path/URI và phiên bản/commit thực dùng | SHA-256 kỳ vọng / quan sát | Trạng thái, phụ thuộc và người phụ trách |
 | --- | --- | --- | --- |

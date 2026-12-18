@@ -1,17 +1,17 @@
 # TV3-auto-v2 · Tái lập quy trình thu runtime
 
-Phiên `batch-06-auto-20261215-120716-409-cb5724` có 13 mẫu × 3 lượt x64dbg. Kết quả gốc là 21 `success` và 18 `incomplete`. TV4 nghiệm thu kỹ thuật D1 trên gói review offline với 39/39 lượt hợp lệ và 382/382 checksum nội bộ hợp lệ. Nghiệm thu cuối của archive còn `blocked` và 18 hiệu chỉnh còn chờ xác nhận operator. [Báo cáo kết quả](results.md) và [giới hạn quan sát](observation-limits.md) dùng chung [chỉ mục 39 lượt](run-index.csv).
+Phiên `batch-06-auto-20261215-120716-409-cb5724` có 13 mẫu × 3 lượt x64dbg. Kết quả gốc là 21 `success` và 18 `incomplete`. TV4 nghiệm thu kỹ thuật D1 trên gói review offline với 39/39 lượt hợp lệ và 382/382 checksum nội bộ hợp lệ. TV3 đã đối chiếu SHA-256 ZIP với freeze G3 tại `9b7ac87`. 18 hiệu chỉnh còn chờ xác nhận operator. [Báo cáo kết quả](results.md) và [giới hạn quan sát](observation-limits.md) dùng chung [chỉ mục 39 lượt](run-index.csv).
 
 ## Đối chiếu ZIP và digest
 
-Hai ZIP và các file `.sha256` hiện có tại thư mục gốc checkout `D:\api-hashing-lab`, bên ngoài worktree PR #18. Đã băm trực tiếp byte của hai ZIP và kiểm CRC cùng toàn bộ danh mục `SHA256SUMS.txt`. Cả hai sidecar gốc khớp ZIP cục bộ. URI dùng chung cho hai gói full còn `pending`.
+Hai ZIP và các file `.sha256` hiện có tại thư mục gốc checkout `D:\api-hashing-lab`, bên ngoài worktree PR #18. Đã băm trực tiếp byte của hai ZIP và kiểm CRC cùng toàn bộ danh mục `SHA256SUMS.txt`. Cả hai sidecar gốc khớp ZIP cục bộ. ZIP review đã nghiệm thu nằm trong gói VMware. URI dùng chung của bản gốc còn `pending`.
 
 | Gói | SHA-256 cục bộ và sidecar gốc | Dữ liệu sử dụng | Checksum nội bộ | URI bàn giao dùng chung |
 | --- | --- | --- | --- | --- |
 | `handoff-export-20261215-233542-188-cf11b4.zip` | `94587e828772be3355e9dde771d1d99fa7b67b07d2b1d82a93bd735dd1634de0` | Bản bàn giao gốc, gồm raw log, metadata và bảng review gốc | 357/357 | `pending` |
-| `TV3-full-offline-review-proposed.zip` | `64458e8fe1514c13de5331d60dbb1fe4950794a4042196da69a1d22b5688441d` | Review đề xuất, bảng đối soát, review trước hiệu chỉnh và bản sao evidence | 382/382 | `pending` |
+| `TV3-full-offline-review-proposed.zip` | `64458e8fe1514c13de5331d60dbb1fe4950794a4042196da69a1d22b5688441d` | Review đề xuất, bảng đối soát, review trước hiệu chỉnh và bản sao evidence | 382/382 | Nằm trong gói VMware G3-TV3-02 |
 
-TV4 báo SHA-256 `7022c9dca0d4dbdc748af3089f5b8b5d34de19613a37fddf6f3d3a93e3ee6276` cho ZIP đã nhận. Các ZIP tìm được ở checkout, worktree và thư mục bàn giao pilot đều có digest khác giá trị này. `evidence/G3/TV3.zip` có digest `61eee89fef64b11aaf37a32b6961d7235fd4e7cc6811c269576e4017a890e440` và chứa bản đóng gói tài liệu. Cần byte ZIP phía TV4 để xác định nguyên nhân chênh lệch. Giữ hai sidecar gốc vì cả hai đã khớp với ZIP cục bộ.
+TV4 chốt ZIP review SHA-256 `64458e8fe1514c13de5331d60dbb1fe4950794a4042196da69a1d22b5688441d` trong `configs/tv4/experiment-freeze-g3-final.json`. TV3 băm lại ZIP cục bộ, xác minh 382/382 mục và đối chiếu đủ 39 dòng `debugger.csv` với đầu vào đã khóa. Giá trị `7022c9dc…` thuộc lần đối chiếu trước khi TV4 chốt digest. [Biên bản replay](../../G3-TV3-02/tv4-g3-replay-9b7ac87.md)
 
 1. Dùng `Get-FileHash -Algorithm SHA256` cho từng ZIP và so với bảng trên. Đọc mục `SHA256SUMS.txt` của mỗi gói, đối chiếu SHA-256 trên byte của từng thành viên. Nếu cần xem file ngoài ZIP, giải nén mỗi gói vào một thư mục mới riêng.
 2. Mở `run-index.csv`, tìm theo vai trò/slot hoặc `run_id`. Ghép `capture.json`, `process.json`, `debugger.csv` và log theo batch, run ID, SHA-256 và PID tiến trình mẫu. `debugger_pid` là PID của x64dbg. Join với manifest qua SHA-256 đầy đủ hoặc kiểm tra song song `manifest_sample_id`. `sample_id` trong `debugger.csv` chính là vai trò ngắn như B3.
@@ -20,12 +20,12 @@ TV4 báo SHA-256 `7022c9dca0d4dbdc748af3089f5b8b5d34de19613a37fddf6f3d3a93e3ee62
 
 ## Hồ sơ bàn giao trong PR #18
 
-Mốc đối chiếu tích hợp là dev `27f74c5` sau [PR #15](https://github.com/beomdebear/api-hashing-lab/pull/15) và [PR #16](https://github.com/beomdebear/api-hashing-lab/pull/16). Commit và checksum TV4 dùng khi nghiệm thu kỹ thuật full vẫn chờ TV4 cung cấp.
+PR #18 ghi hồ sơ TV3 tại `9c7eb86`. Freeze cuối và kết quả chấm chuẩn ở [PR #22 tại 9b7ac87](https://github.com/beomdebear/api-hashing-lab/commit/9b7ac87e96de95e440a8d5f7053c01468ac6707b).
 
 - [debugger.csv](debugger.csv) và [offline-review-reconciliation.csv](offline-review-reconciliation.csv) là bản sao nguyên byte từ ZIP review đề xuất. [review-history/](review-history/) giữ các bảng gốc, danh mục SHA-256 của bản gốc và digest ZIP nguồn. Danh sách `review-history/SHA256SUMS.txt` áp dụng cho gốc ZIP ban đầu.
-- Các đường dẫn trong bảng và chỉ mục được tính từ gốc ZIP tương ứng. Ví dụ, mở `runs/B1_20261215-120735-834_a3905ed0/x64dbg.log.txt` trong ZIP bàn giao để tìm log của B1 slot 1. Cây raw và 18 bản review JSON trước hiệu chỉnh nằm trong archive nguồn. URI dùng chung do TV4 và TV3 chốt sau khi đối chiếu digest.
+- Các đường dẫn trong bảng và chỉ mục được tính từ gốc ZIP tương ứng. Ví dụ, mở `runs/B1_20261215-120735-834_a3905ed0/x64dbg.log.txt` trong ZIP bàn giao để tìm log của B1 slot 1. Cây raw và 18 bản review JSON trước hiệu chỉnh nằm trong archive nguồn. Gói VMware chứa ZIP review đã xác minh.
 - Đối chiếu độc lập đã kiểm 39/39 đường dẫn log và SHA của từng log từ cả hai ZIP, 39 khóa run ID giữa hai bảng debugger, reconciliation, run-index và timing, 18 bản JSON trước hiệu chỉnh, cùng bản sao bốn tệp gốc trong `review-history/`. Phân bố lượt là dev 15, test 18, diagnostic 6.
-- TV4 cần cung cấp ZIP đã băm và URI bàn giao. So digest toàn ZIP trước, rồi đối chiếu tên mục và SHA-256 theo thành viên với ZIP đề xuất để xác định khác biệt ở nội dung hay cách đóng gói. Các file sidecar cục bộ giữ theo archive tương ứng.
+- Giữ các sidecar cục bộ theo archive tương ứng.
 
 ## Trình tự thu lại trên VM
 

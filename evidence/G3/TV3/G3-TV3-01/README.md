@@ -2,7 +2,7 @@
 
 README này và cả ba CSV bên dưới ghi **historical analysis** của 39 lượt capture cũ thuộc build chung TV2 `20261118-094956`. Mỗi batch có B1, B2, P1–P5, E1, E2 và TV2C-B3–B6. Collector lock của cả ba batch là `not_verified`. Preflight PMC cho đợt Procmon mới vẫn `pending`.
 
-**TV4 đã nghiệm thu kỹ thuật D1 cho đợt runtime x64dbg full.** G3-TV3-01 đã có [đợt runtime x64dbg mới](runtime-full/README.md) với 39 lượt và collector khóa trước test. Bản gốc có 21 success và 18 incomplete. TV4 xác nhận 39/39 lượt hợp lệ trên gói review offline. Nghiệm thu cuối của archive còn `blocked` do chưa có byte ZIP TV4 đã nhận để đối chiếu digest. Xác nhận operator cho 18 hiệu chỉnh vẫn `pending`. G3-TV3-02 chờ phiên tái lập trên VM sạch, còn G3-TV3-03 chờ thực hiện demo và lưu bằng chứng trình diễn. [Checklist theo nhiệm vụ](../acceptance-checklist.md)
+**TV4 đã nghiệm thu kỹ thuật D1 cho đợt runtime x64dbg full.** G3-TV3-01 đã có [đợt runtime x64dbg mới](runtime-full/README.md) với 39 lượt và collector khóa trước test. Bản gốc có 21 success và 18 incomplete. TV4 xác nhận 39/39 lượt hợp lệ trên gói review offline. TV3 đã xác minh ZIP cục bộ khớp SHA-256 trong freeze G3 tại `9b7ac87`. Xác nhận operator cho 18 hiệu chỉnh vẫn `pending`. G3-TV3-02 đã tái lập evaluator trên VMware và còn chờ phiên runtime dùng binary, còn G3-TV3-03 chờ thực hiện demo và lưu bằng chứng trình diễn. [Checklist theo nhiệm vụ](../acceptance-checklist.md)
 
 - [historical-runs.csv](historical-runs.csv) ghi 39 lượt với khóa batch/run ID/PID/SHA-256, hai khoảng thời gian và trạng thái riêng theo nguồn.
 - [historical-coverage.csv](historical-coverage.csv) ghi ba batch, số lượt có lifecycle, Exit Status, marker và các thống kê thời gian.

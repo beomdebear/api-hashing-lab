@@ -2,7 +2,7 @@
 
 Đã đối chiếu 39 lượt runtime x64dbg theo batch, run ID, SHA-256 trên VM và PID. Mỗi mẫu có đủ ba slot. Bản gốc có 21/39 `success` (53,8%) và 18/39 `incomplete`. TV4 nghiệm thu kỹ thuật D1 với 39/39 lượt runtime hợp lệ từ gói review offline. Bảng gốc và các trạng thái review offline được lưu theo từng lượt. Nguồn và checksum nằm trong [README](README.md), chi tiết từng lượt ở [run-index.csv](run-index.csv).
 
-Lần chạy lại evaluator chính thức trên dev với gói TV3 mới đang `blocked`, chờ TV4 chốt archive và runner. [Checklist evaluator](../../G3-TV3-02/reproducibility-checklist.md#mốc-tích-hợp-và-cổng-chạy-lại-evaluator).
+TV3 chạy lại evaluator tại `9b7ac87` và khớp 52/52 kết quả theo mẫu, 12/12 tổ hợp split/chế độ. [Biên bản replay](../../G3-TV3-02/tv4-g3-replay-9b7ac87.md)
 
 ## Nghiệm thu kỹ thuật D1 của TV4
 
@@ -15,7 +15,7 @@ TV4 xác nhận 382/382 checksum nội bộ hợp lệ và 39/39 lượt runtime
 
 Diagnostic có TP=2. Cả hai mẫu ở chế độ `dynamic-only` là `not_detected` và ở D1 là `api_hashing_detected`. D1 ghi nhận 0/13 mẫu có `analysis_failed` trên cả ba split.
 
-Nghiệm thu cuối của archive còn `blocked` do digest TV4 báo khác digest cục bộ và chưa có byte ZIP phía TV4 để đối chiếu. Xác nhận operator và tái lập trên VM sạch vẫn đang chờ. [Đối chiếu digest](README.md#đối-chiếu-zip-và-digest)
+SHA-256 ZIP cục bộ khớp digest TV4 chốt trong freeze cuối. Replay evaluator trên VMware đã đạt. Xác nhận operator và tái lập runtime trên VM sạch vẫn đang chờ. [Đối chiếu digest](README.md#đối-chiếu-zip-và-digest)
 
 ## Độ đầy đủ theo split
 
