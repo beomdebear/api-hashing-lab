@@ -54,3 +54,7 @@ Chỉ [evaluator](../evaluation/evaluate.py) đọc nhãn để chấm. `api_has
 ## 5. Giới hạn và kết luận
 
 FPR của D0 là 1/2 mẫu âm, còn SR-R1 và D1 là 0/2. Người viết quy tắc biết mã nguồn. Hai mẫu âm và một lần chấm lại sau khi hoàn thiện D1 chưa đủ để suy rộng kết quả. Trên [probe của TV2](../tv2/G3-TV2-02/static-detector-report.md), MSVC `/O2` vẫn xác minh được chuỗi ở P1, P3. Hai probe GCC `-O2` dừng ở `partial` do hết ngân sách. Kết quả tiếp theo cần được kiểm tra trên mẫu độc lập, với phiên bản bộ phát hiện cố định trước khi mở tập đánh giá.
+
+## 6. Kiểm chứng tái lập độc lập
+
+TV3 đã tái lập theo commit 9b7ac87 của PR #22 trên snapshot clean-api-hashing-lab. TV4 review evidence tại 8b30091 của PR #18, xác nhận 52/52 dòng kết quả và 12/12 tổ hợp split/mode khớp, bảng SHA binary 13/13, hai lượt B1/B2 exit 0 và marker khớp. [Biên bản VMware](https://github.com/beomdebear/api-hashing-lab/blob/8b300914783d5b8843cf0dc158270526f3535698/evidence/G3/TV3/G3-TV3-02/tv4-g3-replay-9b7ac87.md) và [kiểm chứng binary](https://github.com/beomdebear/api-hashing-lab/blob/8b300914783d5b8843cf0dc158270526f3535698/evidence/G3/TV3/G3-TV3-02/vmware-marker-verification.md) lưu minh chứng. G3-TV3-02 đủ điều kiện nghiệm thu trong phạm vi này. Demo runtime và video dự phòng còn mở.
