@@ -35,6 +35,10 @@ def normalize_sha(value: str | None) -> str:
     return (value or "").strip().upper()
 
 
+def is_valid_sha256(value: str) -> bool:
+    return len(value) == 64 and all(ch in "0123456789ABCDEF" for ch in value)
+
+
 def safe_div(numerator: int, denominator: int) -> float | None:
     if denominator == 0:
         return None
@@ -120,6 +124,30 @@ def evaluate_predictions(
     per_sample_rows: list[dict[str, Any]] = []
     mode_metrics: dict[str, Any] = {}
 
+    # Validate không trùng lặp trong split và khớp tuyệt đối SHA-256 giữa split.json, ground-truth.csv và manifest.csv
+    seen_sids: set[str] = set()
+    seen_shas: set[str] = set()
+    for entry in split_entries:
+        sid = entry["sample_id"].strip()
+        expected_sha = normalize_sha(entry.get("sha256"))
+        if not is_valid_sha256(expected_sha):
+            raise ValueError(f"split.json có SHA-256 không hợp lệ cho {sid}: '{expected_sha}'.")
+        if sid in seen_sids:
+            raise ValueError(f"split.json bị trùng sample_id '{sid}' trong tập '{split_name}'.")
+        if expected_sha in seen_shas:
+            raise ValueError(f"split.json bị trùng sha256 '{expected_sha}' trong tập '{split_name}'.")
+        seen_sids.add(sid)
+        seen_shas.add(expected_sha)
+
+        if sid not in ground_truth:
+            raise ValueError(f"sample_id '{sid}' trong split.json không tồn tại trong ground-truth.csv.")
+        if ground_truth[sid]["sha256"] != expected_sha:
+            raise ValueError(f"SHA-256 giữa split.json và ground-truth.csv lệch nhau cho {sid}.")
+        if sid not in manifest_roles:
+            raise ValueError(f"sample_id '{sid}' trong split.json không tồn tại trong manifest.csv.")
+        if manifest_roles[sid]["sha256"] != expected_sha:
+            raise ValueError(f"SHA-256 giữa split.json và manifest.csv lệch nhau cho {sid}.")
+
     for mode in modes:
         tp = tn = fp = fn = 0
         failed_count = 0
@@ -131,9 +159,7 @@ def evaluate_predictions(
             sid = entry["sample_id"].strip()
             expected_sha = normalize_sha(entry["sha256"])
             gt_row = ground_truth[sid]
-            if gt_row["sha256"] != expected_sha:
-                raise ValueError(f"SHA-256 giữa split.json và ground-truth.csv lệch nhau cho {sid}.")
-            mf_row = manifest_roles.get(sid, {})
+            mf_row = manifest_roles[sid]
             role = mf_row.get("role", entry.get("role", ""))
             variant = mf_row.get("variant", entry.get("variant", ""))
             true_label = gt_row["label"]
@@ -146,7 +172,7 @@ def evaluate_predictions(
                 pred_binary = None
                 analysis_ms = None
                 evidence_ref = ""
-            elif pred["sha256"] and pred["sha256"] != expected_sha:
+            elif not is_valid_sha256(pred["sha256"]) or pred["sha256"] != expected_sha:
                 sha_mismatch_count += 1
                 failed_count += 1
                 outcome = "sha256_mismatch"
@@ -202,10 +228,7 @@ def evaluate_predictions(
         scored_samples = tp + tn + fp + fn
         precision = safe_div(tp, tp + fp)
         recall = safe_div(tp, tp + fn)
-        if precision is not None and recall is not None and (precision + recall) > 0:
-            f1: float | None = round(2 * precision * recall / (precision + recall), 6)
-        else:
-            f1 = None
+        f1 = safe_div(2 * tp, 2 * tp + fp + fn)
         fpr = safe_div(fp, fp + tn)
         coverage = safe_div(scored_samples, total_samples)
         mean_ms = round(sum(latencies) / len(latencies), 3) if latencies else None
