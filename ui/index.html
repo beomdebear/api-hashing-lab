@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Hashing Lab · Đồ án D08</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">D08</div>
+        <div>
+          <h1>API Hashing Lab Dashboard</h1>
+          <p class="subtitle">Tái hiện &amp; phát hiện Dynamic API Resolution trên Windows</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-info" id="status-pill">Đang tải...</span>
+        <button class="btn-secondary" id="refresh-btn" type="button">Làm mới</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab">Tổng quan</button>
+      <button class="tab" data-tab="demo" role="tab">Detector Demo (Replay)</button>
+      <button class="tab" data-tab="samples" role="tab">13 Mẫu kiểm thử</button>
+      <button class="tab" data-tab="telemetry" role="tab">Telemetry TV3 (39 lượt)</button>
+      <button class="tab" data-tab="gallery" role="tab">Ảnh minh chứng</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>So sánh 4 chế độ phát hiện</h2>
+                <p class="muted">Chọn tập dữ liệu để đối chiếu độ chính xác và độ bao phủ</p>
+              </div>
+              <div class="segmented" id="split-selector">
+                <button class="seg active" data-split="test">Test (6)</button>
+                <button class="seg" data-split="dev">Dev (5)</button>
+                <button class="seg" data-split="diagnostic">Diagnostic (2)</button>
+              </div>
+            </div>
+            <div id="metrics-chart" class="chart-box"></div>
+            <div class="table-wrap">
+              <table class="data-table" id="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Chế độ</th>
+                    <th>Đạt / Tổng</th>
+                    <th>Lỗi</th>
+                    <th>TP / TN / FP / FN</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                    <th>FPR</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Điểm nổi bật &amp; Lối tắt demo</h2>
+                <p class="muted">Bấm nút bên dưới để nhảy thẳng tới hồ sơ mẫu liên quan</p>
+              </div>
+            </div>
+            <div class="quick-links">
+              <button class="btn-chip" data-jump-role="P1" type="button">Xem mẫu nền P1 (DJB2)</button>
+              <button class="btn-chip" data-jump-role="B5" type="button">Xem ca FP B5 của D0</button>
+              <button class="btn-chip" data-jump-role="P3" type="button">Xem biến thể P3 (CRC32)</button>
+              <button class="btn-chip" data-jump-role="E1" type="button">Xem mẫu lỗi E1</button>
+            </div>
+            <div class="insight-list">
+              <div class="insight insight-warn">
+                <div class="insight-title">D0 báo nhầm (FP) trên đối chứng <code>B5</code></div>
+                <p><code>D0</code> kiểm tra 3 dấu hiệu rời nên báo nhầm trên <code>B5</code>. <code>STATIC-ONLY</code> kiểm tra chuỗi quan hệ 6 bước nên giảm <code>FPR</code> từ <code>0.50</code> xuống <code>0.00</code>.</p>
+              </div>
+              <div class="insight insight-ok">
+                <div class="insight-title">Tổng quát hóa sang biến thể chưa thấy (<code>P2–P5</code>)</div>
+                <p>Chỉ xây rule trên <code>P1</code> (DJB2), nhưng <code>STATIC-ONLY</code> nhận diện đúng 4/4 biến thể <code>FNV-1a</code>, <code>CRC32</code>, đổi seed và đổi thứ tự.</p>
+              </div>
+              <div class="insight insight-info">
+                <div class="insight-title">Trạng thái <code>analysis_failed</code> ở D1 &amp; TV3</div>
+                <p>TV3 đã có <strong>39/39 lượt</strong> chạy vòng đời trên 13 mẫu, nhưng chưa đo <code>api_resolution_status</code> nên D1 báo riêng <code>analysis_failed</code> thay vì quy nhầm thành âm tính.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DETECTOR DEMO (REPLAY · PRESENTATION MODE) -->
+      <section class="tab-panel" id="tab-demo">
+        <div class="card demo-shell">
+          <div class="card-header">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2>Detector Demo · Trình diễn từng bước</h2>
+                <span class="pill pill-warn" id="demo-replay-badge">REPLAY · Dữ liệu đã lưu</span>
+              </div>
+              <p class="muted" id="demo-subtitle">Chọn mẫu B1, B2, P1 hoặc B5 để trình diễn luồng phát hiện</p>
+            </div>
+            <div class="segmented" id="demo-sample-selector">
+              <button class="seg" data-demo-role="B1" type="button">B1 (IAT)</button>
+              <button class="seg" data-demo-role="B2" type="button">B2 (Named)</button>
+              <button class="seg active" data-demo-role="P1" type="button">P1 (DJB2)</button>
+              <button class="seg" data-demo-role="B5" type="button">B5 (D0 FP vs Static)</button>
+            </div>
+          </div>
+
+          <!-- Compact 4-step visual stepper (no long text, no verdict leak) -->
+          <div class="stepper-bar" id="demo-stepper" role="tablist" aria-label="Các bước trình diễn"></div>
+
+          <!-- Focused Presentation Stage: shows ONLY current step content -->
+          <div class="demo-stage" id="demo-stage"></div>
+
+          <!-- Presentation Controls + On-Demand Evidence Toggle -->
+          <div class="demo-footer-bar">
+            <div class="demo-controls">
+              <button class="btn-secondary" id="demo-prev-btn" type="button">◀ Bước trước</button>
+              <button class="btn-primary" id="demo-next-btn" type="button">Bước tiếp theo ▶</button>
+              <button class="btn-secondary" id="demo-play-btn" type="button">▶ Tự chạy</button>
+              <span class="muted" id="demo-step-indicator">Bước 1 / 4</span>
+            </div>
+            <div class="demo-extra-actions">
+              <button class="btn-secondary" id="demo-evidence-btn" type="button" aria-expanded="false">Mở minh chứng (0 ảnh)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- On-Demand Evidence Drawer (hidden by default) -->
+        <div class="card demo-evidence-panel" id="demo-evidence-panel" hidden>
+          <div class="card-header">
+            <div>
+              <h2>Minh chứng ảnh &amp; hồ sơ liên quan</h2>
+              <p class="muted">Bấm vào ảnh để phóng to khi trình chiếu</p>
+            </div>
+            <button class="btn-secondary" id="demo-evidence-close-btn" type="button">Thu gọn</button>
+          </div>
+          <div id="demo-evidence-body"></div>
+        </div>
+
+        <!-- Technical Details (collapsed by default) -->
+        <details class="card demo-tech-details" id="demo-tech-details">
+          <summary class="demo-tech-summary">
+            <span>Chi tiết kỹ thuật (Technical Details)</span>
+            <span class="muted">SHA-256 · RVA · Rule ID · PID · Run ID · Bảng Telemetry TV3</span>
+          </summary>
+          <div class="demo-tech-body" id="demo-tech-body"></div>
+        </details>
+      </section>
+
+      <!-- TAB 3: SAMPLES & LOOKUP -->
+      <section class="tab-panel" id="tab-samples">
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="sample-search" class="search-input" placeholder="Tìm nhanh theo mã mẫu (P1, B5...), Sample ID, SHA-256 hoặc Run ID..." />
+            <div class="segmented" id="chip-split">
+              <button class="seg active" data-val="all" type="button">Tất cả (13)</button>
+              <button class="seg" data-val="dev" type="button">Dev (5)</button>
+              <button class="seg" data-val="test" type="button">Test (6)</button>
+              <button class="seg" data-val="diagnostic" type="button">Lỗi (2)</button>
+            </div>
+            <select id="filter-label" class="select-input">
+              <option value="all">Mọi nhãn</option>
+              <option value="positive">Positive (Có hashing)</option>
+              <option value="negative">Negative (Đối chứng)</option>
+            </select>
+            <button class="btn-secondary" id="clear-filters-btn" type="button">Đặt lại</button>
+          </div>
+          <div class="filter-meta" id="samples-count"></div>
+          <div class="samples-layout">
+            <div class="table-wrap">
+              <table class="data-table clickable" id="samples-table">
+                <thead>
+                  <tr>
+                    <th>Mẫu</th>
+                    <th>Sample ID</th>
+                    <th>Biến thể</th>
+                    <th>Tập</th>
+                    <th>Nhãn</th>
+                    <th>D0</th>
+                    <th>Static-Only</th>
+                    <th>TV3</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <aside class="detail-panel" id="sample-detail">
+              <div class="empty-state">Bấm vào một dòng bên trái để xem hồ sơ chi tiết của mẫu.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TV3 TELEMETRY -->
+      <section class="tab-panel" id="tab-telemetry">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Telemetry TV3 – 13 mẫu × 3 lượt chạy</h2>
+              <p class="muted">Nguồn: <code>dynamic-features-tv2-common-13.csv</code></p>
+            </div>
+            <div class="toolbar-inline">
+              <select id="tv3-filter-batch" class="select-input">
+                <option value="all">Tất cả batch</option>
+                <option value="batch-03">batch-03</option>
+                <option value="batch-04">batch-04</option>
+                <option value="batch-05">batch-05</option>
+              </select>
+              <input type="search" id="tv3-search" class="search-input" placeholder="Lọc theo mẫu, Run ID, PID..." />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tv3-table">
+              <thead>
+                <tr>
+                  <th>Batch</th>
+                  <th>Mẫu</th>
+                  <th>Run ID</th>
+                  <th>PID</th>
+                  <th>Thoát</th>
+                  <th>Marker</th>
+                  <th>Events</th>
+                  <th>Collector</th>
+                  <th>API Resolution</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 12px;">
+          <div class="card-header">
+            <div>
+              <h2>Tham chiếu Debugger x64dbg (<code>debug-reference.csv</code>)</h2>
+              <p class="muted">Các phiên x64dbg ghi nhận <code>GetProcAddress</code>, địa chỉ trả về và RVA</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="debug-table">
+              <thead>
+                <tr>
+                  <th>Mẫu</th>
+                  <th>PID</th>
+                  <th>API</th>
+                  <th>Module</th>
+                  <th>Module Base</th>
+                  <th>Returned Addr</th>
+                  <th>RVA</th>
+                  <th>VM SHA-256</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GALLERY -->
+      <section class="tab-panel" id="tab-gallery">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Thư viện ảnh minh chứng</h2>
+              <p class="muted">Bấm vào ảnh để phóng to khi trình chiếu</p>
+            </div>
+            <select id="gallery-filter-owner" class="select-input">
+              <option value="all">Tất cả thành viên</option>
+            </select>
+          </div>
+          <div class="gallery-grid" id="gallery-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="lightbox-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="lightbox-close"></div>
+    <div class="modal-content">
+      <div class="modal-bar">
+        <span id="lightbox-caption"></span>
+        <button class="btn-secondary" id="lightbox-close-btn" type="button">Đóng (Esc)</button>
+      </div>
+      <img id="lightbox-img" alt="Minh chứng" />
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
