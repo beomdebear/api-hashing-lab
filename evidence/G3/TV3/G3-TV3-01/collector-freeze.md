@@ -28,7 +28,7 @@ Các giá trị dưới đây đọc từ ZIP bàn giao gốc và khớp byte v�
 
 Config tạo lúc `2026-12-15T12:07:16.4496256-08:00`. Lượt dev cuối exit lúc `23:22:22.2096494-08:00`. Freeze ghi lúc `23:22:25.7663267-08:00`, trước mốc chuẩn bị test đầu tiên `23:22:26.1251981-08:00`. Đã đối chiếu 15 lượt dev trước freeze và 24 lượt test/diagnostic sau freeze. SHA debugger trước/sau trong metadata của 39 lượt khớp config. Hai lượt recovery ghi lần kiểm SHA sau muộn hơn exit gốc.
 
-`full-approval.json` lưu tham chiếu TV4 đã duyệt **pilot** `handoff-export-20261215-122350-816-e879b7` trên D1 v1.3.0. SHA-256 `a83882f8eca0ea340ab72c8ff0ce67531fb3d01b52300010f0f981f756031c32` khớp trường `approval_sha256` trong freeze. TV4 đã nghiệm thu kỹ thuật D1 cho gói full. `full-approval.json` ghi tham chiếu pilot. SHA-256 ZIP full khớp freeze G3 tại `9b7ac87`. Xác nhận operator cho 18 hiệu chỉnh còn `pending`. [Đối chiếu ZIP full](runtime-full/README.md#đối-chiếu-zip-và-digest)
+`full-approval.json` lưu tham chiếu TV4 đã duyệt **pilot** `handoff-export-20261215-122350-816-e879b7` trên D1 v1.3.0. SHA-256 `a83882f8eca0ea340ab72c8ff0ce67531fb3d01b52300010f0f981f756031c32` khớp trường `approval_sha256` trong freeze. TV4 đã nghiệm thu kỹ thuật D1 cho gói full. `full-approval.json` ghi tham chiếu pilot. SHA-256 ZIP full khớp freeze G3 tại `9b7ac87`. Operator TV3 đã xác nhận 18/18 hiệu chỉnh. [Đối chiếu ZIP full](runtime-full/README.md#đối-chiếu-zip-và-digest)
 
 ID snapshot, log adapter độc lập và bộ byte EXE để băm trực tiếp chưa có trong các ZIP full. Hai driver cục bộ khớp SHA trong hồ sơ. Giá trị timeout mặc định của full driver là 60 s. Giá trị truyền thực tế cho từng lượt chưa được lưu trong capture metadata.
 

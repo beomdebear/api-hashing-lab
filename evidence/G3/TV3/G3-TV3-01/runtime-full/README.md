@@ -1,6 +1,6 @@
 # TV3-auto-v2 · Tái lập quy trình thu runtime
 
-Phiên `batch-06-auto-20261215-120716-409-cb5724` có 13 mẫu × 3 lượt x64dbg. Kết quả gốc là 21 `success` và 18 `incomplete`. TV4 nghiệm thu kỹ thuật D1 trên gói review offline với 39/39 lượt hợp lệ và 382/382 checksum nội bộ hợp lệ. TV3 đã đối chiếu SHA-256 ZIP với freeze G3 tại `9b7ac87`. 18 hiệu chỉnh còn chờ xác nhận operator. [Báo cáo kết quả](results.md) và [giới hạn quan sát](observation-limits.md) dùng chung [chỉ mục 39 lượt](run-index.csv).
+Phiên `batch-06-auto-20261215-120716-409-cb5724` có 13 mẫu × 3 lượt x64dbg. Kết quả gốc là 21 `success` và 18 `incomplete`. TV4 nghiệm thu kỹ thuật D1 trên gói review offline với 39/39 lượt hợp lệ và 382/382 checksum nội bộ hợp lệ. TV3 đã đối chiếu SHA-256 ZIP với freeze G3 tại `9b7ac87`. Operator TV3 đã xác nhận 18/18 hiệu chỉnh. [Báo cáo kết quả](results.md) và [giới hạn quan sát](observation-limits.md) dùng chung [chỉ mục 39 lượt](run-index.csv).
 
 ## Đối chiếu ZIP và digest
 
