@@ -64,8 +64,27 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(demo["available_roles"], ["B1", "B2", "P1", "B5"])
         self.assertEqual(demo["scenarios"]["B5"]["verdicts"]["d0"]["outcome"], "FP")
         self.assertEqual(demo["scenarios"]["B5"]["verdicts"]["static_only"]["outcome"], "TN")
-        self.assertEqual(demo["scenarios"]["P1"]["verdicts"]["d1"]["status"], "analysis_failed")
+        self.assertEqual(demo["scenarios"]["P1"]["verdicts"]["d1"]["status"], "api_hashing_detected")
         self.assertEqual(len(demo["scenarios"]["P1"]["pipeline_steps"]), 4)
+
+    def test_all_official_metrics_and_runtime(self):
+        payload = build_dashboard_payload()
+        self.assertEqual(payload["summary"]["tv3_api_res_measured"], 39)
+        self.assertEqual(payload["summary"]["tv3_debugger_runs"], 39)
+        for split, size in (("dev", 5), ("test", 6), ("diagnostic", 2)):
+            for mode in ("d0", "static_only", "d1", "dynamic_only"):
+                m = payload["metrics"][split][mode]
+                self.assertEqual(m["scored"], size)
+                self.assertEqual(m["failed"], 0)
+        self.assertEqual(payload["metrics"]["test"]["dynamic_only"]["f1"], 0)
+        self.assertIsNone(payload["metrics"]["test"]["dynamic_only"]["precision"])
+        self.assertIsNone(payload["metrics"]["diagnostic"]["d1"]["fpr"])
+        self.assertEqual(payload["metrics"]["test"]["d1"]["tp"], 4)
+        self.assertEqual(payload["metrics"]["test"]["d1"]["tn"], 2)
+        for role, scenario in payload["detector_demo"]["scenarios"].items():
+            self.assertEqual(len(scenario["runtime_evidence"]["tv3_runs"]), 3)
+            self.assertNotIn("analysis_failed", scenario["why_conclusion"])
+        self.assertEqual(payload["detector_demo"]["scenarios"]["B5"]["verdicts"]["d1"]["outcome"], "TN")
 
     def test_presentation_mode_html_structure(self) -> None:
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as resp:

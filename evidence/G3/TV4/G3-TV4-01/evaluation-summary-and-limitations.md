@@ -47,3 +47,5 @@ Dữ liệu chi tiết cho TV2 nằm ở [dev](../../../G2/TV4/G2-TV4-03/dev-eva
 - TV2 xác minh được chuỗi ở P1 và P3 trên MSVC `/O2`. Hai probe GCC `-O2` trả `partial` do hết ngân sách phân tích. Xem [mục 9 báo cáo TV2](../../../../tv2/G3-TV2-02/static-detector-report.md). Các probe ở ngoài 13 mẫu.
 - Mỗi mẫu có ba lượt x64dbg hợp lệ. 39 lượt Procmon chỉ ghi nhận vòng đời. Thu được một liên kết lúc chạy chưa chứng minh có hashing. Diagnostic được báo riêng vì E1/E2 dừng trước hành vi đích.
 - `mean_analysis_ms` trong JSON của TV2 và thời gian áp dụng quy tắc D1 trên dữ liệu có sẵn đo các công đoạn khác nhau. Không dùng để so sánh tốc độ toàn quy trình hay suy rộng sang phần mềm ngoài lab.
+
+D1 chấm đủ 13/13 mẫu sau khi 18 lượt x64dbg được hiệu chỉnh trạng thái qua đối soát raw log và được operator TV3 xác nhận. Nếu giữ bảng review ban đầu (21 success, 18 incomplete), D1 trả analysis_failed ở 7/13 mẫu. Đây là hiệu chỉnh cách diễn giải evidence đã có, không phải 18 lượt chạy mới. Các bản review gốc vẫn nằm trong review-history để truy vết.

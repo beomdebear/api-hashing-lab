@@ -69,9 +69,9 @@
         sub: `Static-Only FPR ${fmt(testStatic.fpr)} · D0 F1 ${fmt(testD0.f1)} (1 FP: B5)`,
       },
       {
-        label: "TV3 Runtime PR #8 (Bộ chung)",
+        label: "TV3 Runtime G3 (Bộ chung)",
         value: `${s.tv3_collector_success} / ${s.tv3_common_runs} runs`,
-        sub: `13 mẫu × 3 lượt · API-res measured: ${s.tv3_api_res_measured}/39`,
+        sub: `39 lượt Procmon và 39 x64dbg · API-res: ${s.tv3_api_res_measured}/39`,
       },
     ];
     document.getElementById("kpi-grid").innerHTML = cards
@@ -90,7 +90,7 @@
     const m = data.metrics[split];
     const rows = [
       { key: "d0", label: "D0 (Baseline rời)" },
-      { key: "static_only", label: "STATIC-ONLY (Chuỗi 6 bước)" },
+      { key: "static_only", label: "STATIC-ONLY (SR-R1, 5 quan hệ)" },
       { key: "d1", label: "D1 (Static + Dynamic)" },
       { key: "dynamic_only", label: "DYNAMIC-ONLY (TV3)" },
     ];
@@ -172,17 +172,17 @@
       variant: "Gọi trực tiếp qua IAT",
       step1: "Đưa binary đối chứng B1 (gọi API qua IAT chuẩn) vào pipeline. Detector chỉ phân tích file PE, không đọc nhãn ground truth.",
       step2: "Phân tích tĩnh không thấy duyệt Export Table, không có vòng hash và không dùng GetProcAddress. Cả 5 mắt xích API hashing đều vắng mặt.",
-      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng chưa đo phép đo API-resolution. Vì vậy nhánh D1 chưa đủ dữ liệu động để kết luận.",
-      step4: "Cả D0 và STATIC-ONLY đều loại trừ đúng (âm tính) vì B1 chỉ gọi API tĩnh qua IAT. D1 giữ nguyên trạng thái analysis_failed do thiếu phép đo động.",
+      step3: "Ba lượt x64dbg cùng SHA-256 đã có phép đo phân giải API, dùng kết quả review đã đối soát log gốc.",
+      step4: "Đối chiếu kết quả G3 chính thức từ bảng theo mẫu của evaluator.",
       d0Short: "Không thấy dấu hiệu API hashing.",
       stShort: "Không có chuỗi duyệt export hay hash.",
     },
     B2: {
       variant: "GetProcAddress theo tên rõ",
       step1: "Đưa binary đối chứng B2 (tìm API động bằng chuỗi tên rõ) vào pipeline. Mục tiêu kiểm tra detector có nhầm Dynamic API thường với API hashing không.",
-      step2: "Có gọi GetProcAddress và gọi gián tiếp, nhưng chuỗi tên API nằm rõ và không có vòng lặp hash. Chuỗi 6 bước API hashing bị đứt ngay từ đầu.",
-      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng phép đo API-resolution trên bộ chung ở trạng thái chưa đo.",
-      step4: "Cả D0 và STATIC-ONLY đều loại trừ đúng (âm tính); STATIC-ONLY phân loại rõ đây chỉ là tìm API động bằng tên. D1 giữ analysis_failed vì thiếu dữ liệu động.",
+      step2: "Có gọi GetProcAddress và gọi gián tiếp, nhưng chuỗi tên API nằm rõ và không có vòng lặp hash. Chuỗi API hashing bị đứt ngay từ đầu.",
+      step3: "Ba lượt x64dbg cùng SHA-256 đã có phép đo phân giải API, dùng kết quả review đã đối soát log gốc.",
+      step4: "Đối chiếu kết quả G3 chính thức từ bảng theo mẫu của evaluator.",
       d0Short: "Có GetProcAddress nhưng không có vòng hash.",
       stShort: "Chỉ là dynamic resolution bằng tên rõ.",
     },
@@ -190,17 +190,17 @@
       variant: "API Hashing (DJB2)",
       step1: "Đưa mẫu dương tính nền P1 (giấu tên API bằng thuật toán DJB2) vào pipeline. Detector kiểm tra từ cấu trúc tĩnh đến đối chiếu runtime.",
       step2: "Phân tích tĩnh khớp trọn vẹn chuỗi: duyệt Export Table → trộn hash DJB2 → so khớp hằng số → chọn tên → gọi GetProcAddress và con trỏ hàm.",
-      step3: "TV3 xác nhận 3/3 lượt thực thi tạo marker bình thường, nhưng chưa đo API-resolution. D1 tắt fallback tĩnh để báo trung thực tình trạng thiếu telemetry.",
-      step4: "D0 và STATIC-ONLY đều phát hiện đúng (TP) với đầy đủ mắt xích chuỗi. D1 giữ trạng thái analysis_failed thay vì ngụy trang kết quả tĩnh.",
+      step3: "Ba lượt x64dbg cùng SHA-256 đã có phép đo phân giải API, dùng kết quả review đã đối soát log gốc.",
+      step4: "Đối chiếu kết quả G3 chính thức từ bảng theo mẫu của evaluator.",
       d0Short: "Đủ 3 dấu hiệu rời của API hashing.",
-      stShort: "Khớp đầy đủ chuỗi quan hệ 6 bước.",
+      stShort: "Khớp đầy đủ chuỗi SR-R1 gồm 5 quan hệ.",
     },
     B5: {
       variant: "Đối chứng khó (Hash dữ liệu + Resolve tách biệt)",
       step1: "Đưa mẫu đối chứng khó B5 vào pipeline để thử thách giới hạn của rule rời. Mẫu này có vòng hash dữ liệu cục bộ nhưng tách biệt hoàn toàn với gọi API.",
       step2: "D0 thấy đủ 3 dấu hiệu rời (GetProcAddress, vòng hash, gọi gián tiếp) nên dễ báo nhầm. Ngược lại, STATIC-ONLY thấy vòng hash không nối với Export Table hay tên API.",
-      step3: "TV3 ghi nhận 3/3 lượt chạy vòng đời thành công, nhưng chưa có phép đo API-resolution cho nhánh động.",
-      step4: "D0 báo nhầm (FP) do chỉ đếm dấu hiệu rời; STATIC-ONLY loại trừ đúng (TN) nhờ kiểm tra luồng dữ liệu 6 bước. D1 giữ analysis_failed vì thiếu phép đo động.",
+      step3: "Ba lượt x64dbg cùng SHA-256 đã có phép đo phân giải API, dùng kết quả review đã đối soát log gốc.",
+      step4: "Đối chiếu kết quả G3 chính thức từ bảng theo mẫu của evaluator.",
       d0Short: "Báo nhầm (FP) do đếm 3 dấu hiệu rời.",
       stShort: "Loại trừ đúng (TN): hash không nối với API.",
     },
@@ -245,7 +245,7 @@
 
     const titles = {
       d0: "D0 · Baseline rời",
-      static_only: "STATIC-ONLY · Chuỗi 6 bước",
+      static_only: "STATIC-ONLY · SR-R1",
       d1: "D1 · Static + Dynamic",
     };
 
@@ -367,15 +367,15 @@
       return `
         <div class="stage-head">
           <div class="stage-title">${STEP_ICONS[3]}<span>Bước 3 · Đối chiếu Runtime (Telemetry TV3)</span></div>
-          <span class="pill pill-warn">API-resolution: not_measured</span>
+          <span class="pill pill-warn">API-resolution: có phép đo</span>
         </div>
         <div class="runtime-status-grid">
           <div class="rt-card rt-ok">
             <div class="rt-icon state-ok">✓</div>
             <div>
-              <div class="rt-title">Vòng đời tiến trình (Procmon · TV3)</div>
+              <div class="rt-title">Thu thập bằng debugger (x64dbg · TV3)</div>
               <div class="rt-metric">${okRuns} / ${totalRuns} lượt thành công</div>
-              <div class="rt-sub">Khớp đúng bản build chung và tạo file marker an toàn.</div>
+              <div class="rt-sub">Khớp SHA-256, PID và run ID của từng lượt.</div>
             </div>
           </div>
           <div class="rt-card rt-warn">
@@ -383,7 +383,7 @@
             <div>
               <div class="rt-title">Phép đo API-Resolution (cho D1)</div>
               <div class="rt-metric">${measuredRuns} / ${totalRuns} lượt có phép đo</div>
-              <div class="rt-sub">Trạng thái <code>not_measured</code> · D1 không đoán thay bằng kết quả tĩnh.</div>
+              <div class="rt-sub">Ba lượt đo đã được đối soát. Trường không quan sát được được ghi riêng.</div>
             </div>
           </div>
         </div>
@@ -401,9 +401,9 @@
       <div class="verdict-grid">
         ${verdictVisual("d0", v.d0, short.d0Short)}
         ${verdictVisual("static_only", v.static_only, short.stShort)}
-        ${verdictVisual("d1", v.d1, "Giữ analysis_failed vì thiếu phép đo động.")}
+        ${verdictVisual("d1", v.d1, "Kết luận từ bằng chứng tĩnh và runtime đã đối soát.")}
       </div>
-      <p class="stage-summary">${esc(short.step4)}</p>
+      <p class="stage-summary">${esc(sc.why_conclusion)}</p>
     `;
   }
 
@@ -619,7 +619,7 @@
       return;
     }
 
-    let chainHtml = '<p class="muted">Mẫu thuộc tập test/diagnostic (chưa xuất d1-input-dev).</p>';
+    let chainHtml = '<p class="muted">Chưa có dữ liệu tĩnh cho mẫu.</p>';
     if (s.static_chain && s.static_chain.values) {
       const keys = [
         "export_names_enumerated",
@@ -678,7 +678,7 @@
         </div>
       </div>
       <div class="detail-section">
-        <h3>Chuỗi quan hệ 6 bước (Static Dev)</h3>
+        <h3>Nhánh static D1 gồm 6 trường (tách khỏi SR-R1)</h3>
         ${chainHtml}
       </div>
       <div class="detail-section">

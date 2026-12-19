@@ -17,3 +17,5 @@ Các đường dẫn `runs/...` tính từ gốc ZIP. ZIP và log gốc nằm ng
 ## Cách kiểm tra
 
 Từ gốc repo chạy `python scripts/run_week8_eval.py --g3`. Mỗi thư mục `*-eval` chứa `predictions-<split>.csv` cho bốn chế độ, `metrics.json`, `per-sample.csv` và các JSON của D1 tại `d1-out/`. Kết quả tĩnh SR-R1 chính thức lấy từ TV2. [Hướng dẫn tái lập](../../../../README.md) có lệnh chạy đối chứng chỉ dùng Procmon.
+
+D1 chấm đủ 13/13 mẫu sau khi 18 lượt x64dbg được hiệu chỉnh trạng thái qua đối soát raw log và được operator TV3 xác nhận. Nếu giữ bảng review ban đầu (21 success, 18 incomplete), D1 trả analysis_failed ở 7/13 mẫu. Đây là hiệu chỉnh cách diễn giải evidence đã có, không phải 18 lượt chạy mới. Các bản review gốc vẫn nằm trong review-history để truy vết.

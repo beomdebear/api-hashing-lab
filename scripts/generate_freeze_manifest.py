@@ -49,6 +49,13 @@ def sha256_canonical_lf(path: Path) -> str:
     return hashlib.sha256(raw).hexdigest().upper()
 
 
+def artifact_digest(path: Path) -> str:
+    """ZIP evidence uses raw bytes, while text uses the canonical LF policy."""
+    if path.suffix.lower() == ".zip":
+        return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+    return sha256_canonical_lf(path)
+
+
 def frozen_paths() -> list[str]:
     paths = list(FROZEN_FILES)
     runs = json.loads((G3 / "inputs.json").read_text(encoding="utf-8"))["tv2_runs"]
@@ -81,12 +88,16 @@ def handover_list(freeze: dict) -> str:
         "evidence/G3/TV4/G3-TV4-03/README.md",
         "evidence/G3/TV4/G3-TV4-03/acceptance-checklist.md",
     ])
+    paths.update(p.as_posix() for p in Path("ui").glob("*")
+                 if p.is_file() and p.suffix in {".py", ".js", ".html", ".css", ".md"})
+    paths.update(p.as_posix() for p in Path("evidence/G3/TV3").rglob("*")
+                 if p.is_file() and p.suffix in {".md", ".csv", ".json", ".zip", ".sha256", ".txt", ".gitattributes"})
     for folder in (DEV, G3):
         paths.update(p.as_posix() for p in folder.rglob("*")
                      if p.is_file() and p != FINAL_LIST and p.suffix in {".json", ".md", ".csv", ".svg"})
-    lines = ["# G3 TV4 - canonical_lf_git_bytes", ""]
+    lines = ["# G3 TV4 - text canonical_lf_git_bytes; ZIP raw bytes", ""]
     for rel in sorted(paths):
-        lines.append(f"{sha256_canonical_lf(Path(rel))}  {rel}")
+        lines.append(f"{artifact_digest(Path(rel))}  {rel}")
     lines.extend(["", "# Shared binaries (reference hashes from manifest, not checked on disk)", ""])
     for role, info in freeze["shared_binaries_sha256"].items():
         lines.append(f"{info['sha256']}  {role} ({info['sample_id']}) {info['binary_path']}")
@@ -110,7 +121,7 @@ def verify_freeze() -> int:
         print("HANDOVER VERIFY FAILED:", sorted(set(wanted) ^ set(actual)) or "line order")
         return 1
     total = sum(bool(line) and not line.startswith("#") for line in wanted) - len(shared_binaries())
-    print(f"G3 FREEZE OK: {len(expected)}/{len(expected)}. Handover OK: {total} files + 13 binary references.")
+    print(f"G3 FREEZE OK: {len(expected)}/{len(expected)}. Handover OK: {total} files (ZIP raw, text LF) + 13 binary references.")
     return 0
 
 
@@ -126,6 +137,10 @@ def main() -> int:
             "schema": "tv4-experiment-freeze/g3-final",
             "evaluation_date": "2026-12-17",
             "base_commit": "27f74c5bf529f4a211961092485b0a52f52abd13",
+            "integrated_dev_commit": "44a8f5d005ffb8e7ef2d1ab571e06901de929f01",
+            "tv3_review_commit": "8b300914783d5b8843cf0dc158270526f3535698",
+            "tv2_cross_review_commit": "ca2c7bd",
+            "runtime_review_policy": "39 valid after 18 offline corrections; original review yields 7 analysis_failed samples",
             "newline_policy": "canonical_lf_git_bytes",
             "shared_build_id": inputs["build_id"],
             "tv2_lock_ref": "1befa67:configs/tv2/locks/rule-lock-1.0.1.json",
