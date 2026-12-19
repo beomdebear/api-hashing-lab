@@ -25,3 +25,7 @@ Mở trình duyệt tại `http://127.0.0.1:8080` (hoặc đổi cổng bằng `
 python -m unittest discover -s ui -p "test_*.py" -v
 ```
 
+
+## Dữ liệu G3 hiện tại
+
+Dashboard đọc metrics.json và per-sample.csv chính thức trên ba tập, giữ SR-R1 riêng với nhánh tĩnh D1. Runtime hiển thị 39 Procmon và 39 x64dbg đã đối soát. Kết quả D1 đủ 13/13 phụ thuộc 18 hiệu chỉnh review offline. Giữ review ban đầu thì có 7 mẫu analysis_failed. Dữ liệu này là replay từ minh chứng đã lưu.

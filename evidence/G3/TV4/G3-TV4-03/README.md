@@ -1,15 +1,5 @@
-# G3-TV4-03 – Chốt gói bàn giao, checklist nghiệm thu và dàn ý slide
+# G3-TV4-03 · Kiểm tra phiên bản và minh chứng
 
-- **Người làm:** TV4
-- **Tuần:** 10 (`G3-TV4-03`)
-- **Người kiểm tra chéo:** TV3 (và review PR toàn nhóm TV1–TV3)
-- **Trạng thái:** Đã hoàn thành checklist nghiệm thu, biên bản chốt gói bàn giao TV4, dàn ý 12 slide thuyết trình và danh sách SHA-256 cuối kỳ; sẵn sàng mở PR để nhóm review và hợp nhất.
+Đối chiếu [checklist](acceptance-checklist.md), [freeze G3](../../../../configs/tv4/experiment-freeze-g3-final.json), [SHA-256](final-sha256-list.txt) và [dàn ý 12 slide](../../../../docs/presentation-slides-outline.md).
 
-## Đường dẫn minh chứng
-
-- Checklist nghiệm thu: `evidence/G3/TV4/G3-TV4-03/acceptance-checklist.md`
-- Biên bản chốt gói bàn giao: `evidence/G3/TV4/G3-TV4-03/handover-minutes.md`
-- Danh sách SHA-256 cuối kỳ: `evidence/G3/TV4/G3-TV4-03/final-sha256-list.txt`
-- Dàn ý slide thuyết trình: `docs/presentation-slides-outline.md`
-- Danh mục minh chứng tổng hợp: `evidence/evidence-index.csv`
-
+Từ gốc repo chạy `python scripts/generate_freeze_manifest.py --verify`. Lệnh kiểm tra tệp văn bản theo LF và đối chiếu 13 tham chiếu binary trong manifest. Việc kiểm tra trực tiếp 13 tệp thực thi, tái lập VM và video được ghi riêng trong checklist.

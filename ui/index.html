@@ -84,15 +84,14 @@
             <div class="insight-list">
               <div class="insight insight-warn">
                 <div class="insight-title">D0 báo nhầm (FP) trên đối chứng <code>B5</code></div>
-                <p><code>D0</code> kiểm tra 3 dấu hiệu rời nên báo nhầm trên <code>B5</code>. <code>STATIC-ONLY</code> kiểm tra chuỗi quan hệ 6 bước nên giảm <code>FPR</code> từ <code>0.50</code> xuống <code>0.00</code>.</p>
+                <p><code>D0</code> kiểm tra 3 dấu hiệu rời nên báo nhầm trên <code>B5</code>. <code>STATIC-ONLY</code> kiểm tra 5 quan hệ bắt buộc SR-R1 nên giảm <code>FPR</code> từ <code>1/2</code> xuống <code>0/2</code> mẫu âm.</p>
               </div>
               <div class="insight insight-ok">
                 <div class="insight-title">Tổng quát hóa sang biến thể chưa thấy (<code>P2–P5</code>)</div>
                 <p>Chỉ xây rule trên <code>P1</code> (DJB2), nhưng <code>STATIC-ONLY</code> nhận diện đúng 4/4 biến thể <code>FNV-1a</code>, <code>CRC32</code>, đổi seed và đổi thứ tự.</p>
               </div>
               <div class="insight insight-info">
-                <div class="insight-title">Trạng thái <code>analysis_failed</code> ở D1 &amp; TV3</div>
-                <p>TV3 đã có <strong>39/39 lượt</strong> chạy vòng đời trên 13 mẫu, nhưng chưa đo <code>api_resolution_status</code> nên D1 báo riêng <code>analysis_failed</code> thay vì quy nhầm thành âm tính.</p>
+                <div class="insight-title">D1 với runtime đã đối soát</div><p>D1 chấm đủ 13/13 mẫu sau khi 18 lượt x64dbg được hiệu chỉnh qua raw log. Với trạng thái review ban đầu, D1 thiếu lượt hợp lệ ở 7/13 mẫu. Procmon có 39 lượt vòng đời riêng.</p>
               </div>
             </div>
           </div>

@@ -1,0 +1,11 @@
+{
+  "build_id": "20261118-094956",
+  "procmon": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv",
+  "debugger_csv": "evidence/G3/TV4/G3-TV4-01/tv3-input/debugger.csv",
+  "debugger_csv_sha256_lf": "b1dedf645c6a433e64b86b102984435fbb64b332c8266be212c9ab62eff60517",
+  "tv2_runs": {
+    "dev": "evidence/G2/TV2/G2-TV2-01/runs/R-20261211T135522Z-dev-1.0.1-tv4split",
+    "test": "evidence/G3/TV2/G3-TV2-01/runs/R-20261211T135522Z-test-1.0.1-tv4split",
+    "diagnostic": "evidence/G3/TV2/G3-TV2-01/runs/R-20261211T135524Z-diagnostic-1.0.1-tv4split"
+  }
+}

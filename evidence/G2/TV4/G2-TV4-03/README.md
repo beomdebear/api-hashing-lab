@@ -1,5 +1,7 @@
 # G2-TV4-03 – Tổng hợp FP/FN tập dev và khóa cấu hình cuối Tuần 7
 
+> Cập nhật G3 ngày 17/12/2026. Thư mục `dev-eval/` đã được chấm lại cùng test và diagnostic với dữ liệu x64dbg. Các thông tin tuần 7 và file freeze bên dưới là mốc lịch sử. Xem [bản G3](../../../G3/TV4/G3-TV4-01/README.md) để tái lập kết quả hiện tại.
+
 - **Người làm:** TV4
 - **Tuần:** 7 (`G2-TV4-03`)
 - **Công cụ / phiên bản:** Python `3.12.6` (standard library)

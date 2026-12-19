@@ -1,6 +1,6 @@
 {
   "schema": "tv4-evaluation-metrics/1.0",
-  "generated_at_utc": "2026-12-11T07:34:42.084067+00:00",
+  "generated_at_utc": "2026-12-17T14:35:11.461118+00:00",
   "split": "test",
   "modes": {
     "d0": {
@@ -20,26 +20,26 @@
       "recall": 1.0,
       "f1": 0.888889,
       "fpr": 0.5,
-      "mean_analysis_ms": 100.133
+      "mean_analysis_ms": 109.45
     },
     "d1": {
       "total_samples": 6,
-      "scored_samples": 0,
-      "analysis_failed_count": 6,
+      "scored_samples": 6,
+      "analysis_failed_count": 0,
       "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
-        "TP": 0,
-        "TN": 0,
+        "TP": 4,
+        "TN": 2,
         "FP": 0,
         "FN": 0
       },
-      "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": 0.013
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 0.204
     },
     "static-only": {
       "total_samples": 6,
@@ -58,26 +58,26 @@
       "recall": 1.0,
       "f1": 1.0,
       "fpr": 0.0,
-      "mean_analysis_ms": 100.133
+      "mean_analysis_ms": 109.45
     },
     "dynamic-only": {
       "total_samples": 6,
-      "scored_samples": 0,
-      "analysis_failed_count": 6,
+      "scored_samples": 6,
+      "analysis_failed_count": 0,
       "missing_prediction_count": 0,
       "sha256_mismatch_count": 0,
-      "coverage": 0.0,
+      "coverage": 1.0,
       "confusion_matrix": {
         "TP": 0,
-        "TN": 0,
+        "TN": 2,
         "FP": 0,
-        "FN": 0
+        "FN": 4
       },
       "precision": null,
-      "recall": null,
-      "f1": null,
-      "fpr": null,
-      "mean_analysis_ms": 0.005
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "mean_analysis_ms": 0.206
     }
   },
   "scoring_policy": {

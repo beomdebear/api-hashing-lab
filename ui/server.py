@@ -134,12 +134,9 @@ def build_detector_demo_scenarios(
                 {"step": "2. Hash loop trên tên API", "status": "absent", "detail": "Không có vòng lặp hash (hash_like_loops = 0)."},
                 {"step": "3. So sánh hash mục tiêu", "status": "absent", "detail": "Không có phép so sánh hash (0.0)."},
                 {"step": "4. Gọi GetProcAddress", "status": "absent", "detail": "Không import/gọi GetProcAddress (0)."},
-                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static: 0 lời gọi gián tiếp ngoài IAT. Runtime TV3: 3/3 lượt Procmon lifecycle ok, api_resolution_status=not_measured."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "matched", "detail": "Ba lượt x64dbg cùng SHA-256 có phép đo đã đối soát."},
             ],
-            "why_conclusion": (
-                "Cả D0 và STATIC-ONLY đều trả âm tính đúng (TN / not_detected) vì B1 gọi API ghi marker trực tiếp qua IAT, "
-                "không import GetProcAddress và không có vòng lặp hash. D1 giữ trạng thái analysis_failed do nhánh TV3 chưa đo api_resolution_status."
-            ),
+            "why_conclusion": "",
         },
         "B2": {
             "title": "B2 · Tìm API động bằng tên rõ (GetProcAddress)",
@@ -156,12 +153,9 @@ def build_detector_demo_scenarios(
                 {"step": "2. Hash loop trên tên API", "status": "absent", "detail": "Không có vòng lặp hash (hash_like_loops = 0)."},
                 {"step": "3. So sánh hash mục tiêu", "status": "absent", "detail": "Không có phép so sánh hash (0.0)."},
                 {"step": "4. Gọi GetProcAddress", "status": "partial", "detail": "Có GetProcAddress theo tên rõ (dynamic_name_calls = 3) -> chỉ là dynamic_resolution_observed."},
-                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static có 3 indirect call. TV3 bộ chung: api_resolution_status=not_measured (có tham chiếu x64dbg lịch sử)."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "matched", "detail": "Ba lượt x64dbg cùng SHA-256 có phép đo đã đối soát."},
             ],
-            "why_conclusion": (
-                "Chỉ thấy GetProcAddress và indirect call CHƯA ĐỦ kết luận API hashing. D0 và STATIC-ONLY đều loại trừ đúng (TN): "
-                "STATIC-ONLY phân loại tinh hơn là dynamic_resolution_observed (âm tính với API hashing). D1 giữ analysis_failed vì thiếu phép đo API-resolution ở TV3."
-            ),
+            "why_conclusion": "",
         },
         "P1": {
             "title": "P1 · PoC API Hashing dùng thuật toán DJB2",
@@ -178,12 +172,9 @@ def build_detector_demo_scenarios(
                 {"step": "2. Hash loop trên tên API", "status": "matched", "detail": "Vòng trộn byte (imul 0x21 + add) nhận dữ liệu từ tên export (export_name_to_hash = 1.0)."},
                 {"step": "3. So sánh hash mục tiêu", "status": "matched", "detail": "So khớp giá trị hash với hằng số mục tiêu (hash_to_compare = 1.0)."},
                 {"step": "4. Chọn tên & GetProcAddress", "status": "matched", "detail": "Tên khớp hash được truyền vào GetProcAddress (selection_to_resolve = 1.0)."},
-                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "Static xác nhận dùng con trỏ hàm (resolve_to_pointer_use = 1.0). TV3 bộ chung: 3/3 Procmon ok nhưng api_resolution_status=not_measured -> D1 báo analysis_failed."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "matched", "detail": "Ba lượt x64dbg cùng SHA-256 có phép đo đã đối soát."},
             ],
-            "why_conclusion": (
-                "D0 và STATIC-ONLY đều phát hiện đúng (TP / api_hashing_detected) với đầy đủ bằng chứng RVA trên Ghidra/Capstone. "
-                "Tuy nhiên D1 (ghép static + dynamic) giữ trạng thái analysis_failed vì cấu hình khóa tắt fallback static-only khi TV3 chưa đo api_resolution_status trên bộ chung."
-            ),
+            "why_conclusion": "",
         },
         "B5": {
             "title": "B5 · Đối chứng khó (Hash dữ liệu + Resolve tên tách biệt)",
@@ -200,12 +191,9 @@ def build_detector_demo_scenarios(
                 {"step": "2. Hash loop (rời rạc)", "status": "partial", "detail": "D0-C2 kích hoạt vì thấy vòng hash, nhưng SR-C2 trượt vì đầu vào là dữ liệu cục bộ, không phải tên export."},
                 {"step": "3. So sánh hash -> chọn tên", "status": "absent", "detail": "SR-C3/SR-C4 trượt: kết quả hash không điều khiển lựa chọn tên API."},
                 {"step": "4. Gọi GetProcAddress", "status": "partial", "detail": "D0-C1 kích hoạt vì có import GetProcAddress (dùng tên rõ)."},
-                {"step": "5. Gọi gián tiếp & Runtime", "status": "missing_telemetry", "detail": "D0-C3 kích hoạt (RVA 0x1046) -> D0 báo nhầm FP! STATIC-ONLY trượt cả SR-C1..C5 -> TN. D1 giữ analysis_failed."},
+                {"step": "5. Gọi gián tiếp & Runtime", "status": "matched", "detail": "Ba lượt x64dbg cùng SHA-256 có phép đo đã đối soát."},
             ],
-            "why_conclusion": (
-                "Đây là ca chứng minh giới hạn của rule rời rạc: D0 chỉ đếm sự tồn tại độc lập của (GetProcAddress + vòng hash + indirect call) nên báo nhầm FP trên B5. "
-                "STATIC-ONLY kiểm tra quan hệ luồng dữ liệu 6 bước (SR-C1..SR-C5) nên phát hiện vòng hash không nối với Export Table/GetProcAddress và trả đúng TN (giảm FPR tập test từ 0.50 xuống 0.00)."
-            ),
+            "why_conclusion": "",
         },
     }
 
@@ -224,6 +212,13 @@ def build_detector_demo_scenarios(
         d0 = sample.get("d0") or {}
         st = sample.get("static_only") or {}
 
+        conclusion = {
+            "B1": "D0, SR-R1 và D1 đều loại trừ đúng B1 (TN).",
+            "B2": "SR-R1 loại trừ API hashing. D1 xác nhận phân giải động theo tên và chấm TN.",
+            "P1": "D0, SR-R1 và D1 cùng phát hiện P1 (TP).",
+            "B5": "D0 báo nhầm B5 (FP). SR-R1 và D1 đều chấm TN.",
+        }[role]
+        cfg["why_conclusion"] = conclusion
         scenarios[role] = {
             "role": role,
             "sample_id": sample["sample_id"],
@@ -246,17 +241,13 @@ def build_detector_demo_scenarios(
                 "static_only": {
                     "status": "api_hashing_detected"
                     if st.get("verdict") == "positive"
-                    else ("dynamic_resolution_observed" if role == "B2" else "not_detected"),
+                    else "not_detected",
                     "outcome": st.get("outcome", "N/A"),
                     "reason": st.get("reason", ""),
                     "evidence": st.get("evidence", ""),
                     "analysis_ms": st.get("analysis_ms"),
                 },
-                "d1": {
-                    "status": "analysis_failed",
-                    "outcome": "excluded_failed",
-                    "reason": f"Thiếu phép đo api_resolution_status trên bộ chung ({sample['tv3_valid_api_res_runs']}/{len(sample['tv3_runs'])} lượt hợp lệ); D1 tắt fallback static-only để không ngụy trang kết quả.",
-                },
+                "d1": sample["d1"],
             },
             "pipeline_steps": [
                 {
@@ -274,13 +265,13 @@ def build_detector_demo_scenarios(
                 {
                     "step": 3,
                     "name": "Đối chiếu Telemetry Runtime (TV3)",
-                    "badge": f"{len(sample['tv3_runs'])}/3 lượt Procmon · API-res: not_measured",
-                    "detail": f"TV3 đã thu {len(sample['tv3_runs'])} lượt trên đúng SHA-256 (collector_status=success), nhưng api_resolution_status=not_measured. Phiên x64dbg tham chiếu lịch sử: {len(role_debug)} dòng (tách riêng provenance).",
+                    "badge": f"{len(sample['debugger_runs'])}/3 lượt x64dbg có phép đo",
+                    "detail": "Ba lượt Procmon ghi vòng đời và ba lượt x64dbg đo phân giải API, có định danh riêng. Kết quả dùng review đã hiệu chỉnh từ log gốc.",
                 },
                 {
                     "step": 4,
                     "name": "Kết luận (Verdict)",
-                    "badge": f"D0: {d0.get('outcome','N/A')} · Static: {st.get('outcome','N/A')} · D1: analysis_failed",
+                    "badge": f"D0: {d0.get('outcome','N/A')} · Static: {st.get('outcome','N/A')} · D1: {sample['d1']['outcome']}",
                     "detail": cfg["why_conclusion"],
                 },
             ],
@@ -294,7 +285,8 @@ def build_detector_demo_scenarios(
                 "static_chain": (sample.get("static_chain") or {}).get("values"),
             },
             "runtime_evidence": {
-                "tv3_runs": sample["tv3_runs"],
+                "tv3_runs": sample["debugger_runs"],
+                "procmon_runs": sample["tv3_runs"],
                 "debug_refs": role_debug,
             },
             "related_images": sample["related_images"],
@@ -338,40 +330,35 @@ def build_dashboard_payload() -> dict[str, Any]:
     }
 
     # TV1 correctness (27/27)
-    tv1_csv = REPO_ROOT / "evidence/G2/TV1/G2-TV1-03/correctness/20261209-091442-620/correctness-summary.csv"
+    tv1_csv = REPO_ROOT / "evidence/G2/TV1/G2-TV1-03/correctness/20261211-203259-830/correctness-summary.csv"
     tv1_by_role: dict[str, list[dict[str, str]]] = {}
     for row in read_csv_rows(tv1_csv):
         role = (row.get("sample_id") or row.get("role") or "").strip()
         if role:
             tv1_by_role.setdefault(role, []).append(row)
 
-    # TV2 dev & test per-sample predictions
-    tv2_preds: dict[tuple[str, str], dict[str, Any]] = {}
-    tv2_sources = [
-        REPO_ROOT / "evidence/G2/TV2/G2-TV2-01/runs/R-20261118T031326Z-dev-1.0.1/per-sample.csv",
-        REPO_ROOT / "evidence/G3/TV2/G3-TV2-01/runs/R-20261118T031327Z-test-1.0.1/per-sample.csv",
-    ]
-    for src in tv2_sources:
-        for row in read_csv_rows(src):
-            det = row["detector"].strip().upper()
-            sid = row["sample_id"].strip()
-            raw_ms = (row.get("analysis_ms") or "").strip()
-            tv2_preds[(det, sid)] = {
-                "run_id": row.get("run_id", ""),
-                "detector": det,
-                "verdict": row.get("verdict", ""),
-                "outcome": row.get("outcome", ""),
-                "analysis_status": row.get("analysis_status", ""),
-                "analysis_ms": float(raw_ms) if raw_ms else None,
-                "reason": row.get("reason", ""),
-                "evidence": row.get("evidence", ""),
-            }
+    eval_dirs = {
+        "dev": REPO_ROOT / "evidence/G2/TV4/G2-TV4-03/dev-eval",
+        "test": REPO_ROOT / "evidence/G3/TV4/G3-TV4-01/test-eval",
+        "diagnostic": REPO_ROOT / "evidence/G3/TV4/G3-TV4-01/diagnostic-eval",
+    }
+    official = {}
+    for split, folder in eval_dirs.items():
+        for row in read_csv_rows(folder / "per-sample.csv"):
+            row["status"] = row["predicted_status"]
+            row["verdict"] = row["predicted_binary"]
+            row["analysis_status"] = "ok" if row["outcome"] in {"TP", "TN", "FP", "FN"} else "failed"
+            row["analysis_ms"] = float(row["analysis_ms"]) if row["analysis_ms"] else None
+            pred = read_json_safe(REPO_ROOT / row["evidence_ref"]) or {}
+            row["reason"] = pred.get("reason", "")
+            row["evidence"] = row["evidence_ref"]
+            official[(row["mode"], row["sample_id"])] = row
 
     # TV2 static 6-step chain (d1-input-dev)
     static_chain_by_id: dict[str, dict[str, Any]] = {}
     d1_dev_dir = REPO_ROOT / "evidence/G2/TV2/G2-TV2-03/d1-input-dev"
     if d1_dev_dir.exists():
-        for jf in sorted(d1_dev_dir.glob("*.json")):
+        for jf in sorted(d1_dev_dir.parent.glob("d1-input-*/*.json")):
             data = read_json_safe(jf)
             if data:
                 static_chain_by_id[jf.stem] = data
@@ -386,6 +373,10 @@ def build_dashboard_payload() -> dict[str, Any]:
         if sha:
             tv3_by_sha.setdefault(sha, []).append(row)
 
+    debugger = read_csv_rows(REPO_ROOT / "evidence/G3/TV4/G3-TV4-01/tv3-input/debugger.csv")
+    for row in debugger:
+        row["api_resolution_status"] = row["resolution_status"]
+        row["pid"] = row["debug_pid"]
     debug_refs = read_csv_rows(REPO_ROOT / "evidence/G2/TV3/G2-TV3-03/debug-reference.csv")
     gallery = collect_gallery_images()
 
@@ -399,9 +390,10 @@ def build_dashboard_payload() -> dict[str, Any]:
         tv3_runs = tv3_by_sha.get(sha, [])
         tv1_runs = tv1_by_role.get(role, [])
 
+        debugger_runs = [r for r in debugger if r["sha256"].upper() == sha]
         measured_api_runs = sum(
             1
-            for r in tv3_runs
+            for r in debugger_runs
             if (r.get("api_resolution_status") or "").strip().lower() in {"observed", "not_observed"}
         )
 
@@ -424,13 +416,16 @@ def build_dashboard_payload() -> dict[str, Any]:
                 "sha256": sha,
                 "binary_path": row.get("binary_path", "").strip(),
                 "handoff_path": row.get("handoff_path", "").strip(),
-                "d0": tv2_preds.get(("D0", sid)),
-                "static_only": tv2_preds.get(("STATIC-ONLY", sid)),
+                "d0": official.get(("d0", sid)),
+                "static_only": official.get(("static-only", sid)),
                 "static_chain": static_chain_by_id.get(sid),
                 "tv1_correctness_runs": len(tv1_runs),
                 "tv3_runs": tv3_runs,
                 "tv3_valid_api_res_runs": measured_api_runs,
-                "d1_status": "analysis_failed" if measured_api_runs < 2 else "ready",
+                "d1_status": official[("d1", sid)]["status"],
+                "d1": official[("d1", sid)],
+                "dynamic_only": official[("dynamic-only", sid)],
+                "debugger_runs": debugger_runs,
                 "related_images": related_images,
             }
         )
@@ -440,46 +435,24 @@ def build_dashboard_payload() -> dict[str, Any]:
     diag_samples = [s for s in samples if s["split"] == "diagnostic"]
 
     def make_split_metrics(subset: list[dict[str, Any]]) -> dict[str, Any]:
-        return {
-            "d0": compute_binary_metrics(subset, "d0"),
-            "static_only": compute_binary_metrics(subset, "static_only"),
-            "d1": {
-                "total": len(subset),
-                "scored": 0,
-                "failed": len(subset),
-                "coverage": 0.0,
-                "tp": 0,
-                "tn": 0,
-                "fp": 0,
-                "fn": 0,
-                "precision": None,
-                "recall": None,
-                "f1": None,
-                "fpr": None,
-                "note": "Thiếu phép đo api_resolution_status (0/3 lượt hợp lệ trên bộ chung).",
-            },
-            "dynamic_only": {
-                "total": len(subset),
-                "scored": 0,
-                "failed": len(subset),
-                "coverage": 0.0,
-                "tp": 0,
-                "tn": 0,
-                "fp": 0,
-                "fn": 0,
-                "precision": None,
-                "recall": None,
-                "f1": None,
-                "fpr": None,
-                "note": "Procmon 39/39 lượt mới đo vòng đời, chưa đo api_resolution_status.",
-            },
-        }
+        split = subset[0]["split"]
+        metrics = read_json_safe(eval_dirs[split] / "metrics.json")["modes"]
+        result = {}
+        for mode, m in metrics.items():
+            result[mode.replace("-", "_")] = {
+                "total": m["total_samples"], "scored": m["scored_samples"],
+                "failed": m["analysis_failed_count"] + m["missing_prediction_count"],
+                "coverage": m["coverage"], **{k.lower(): v for k, v in m["confusion_matrix"].items()},
+                **{k: m[k] for k in ("precision", "recall", "f1", "fpr")},
+                "mean_ms": m["mean_analysis_ms"],
+            }
+        return result
 
     return {
         "project": {
             "name": "API Hashing Lab (Đồ án D08)",
             "shared_build_id": "20261118-094956",
-            "branch_base": "dev (post-PR #8)",
+            "branch_base": "G3 replay with accepted TV3 evidence",
             "safety_notice": "API hashing là kỹ thuật che giấu tên API, không đồng nghĩa kết luận mã độc. Mọi mẫu PoC vô hại (chỉ ghi D08 LAB MARKER) và chỉ chạy trong Windows VM cô lập.",
         },
         "summary": {
@@ -492,11 +465,8 @@ def build_dashboard_payload() -> dict[str, Any]:
             "tv3_collector_success": sum(
                 1 for r in tv3_common_rows if (r.get("collector_status") or "").lower() == "success"
             ),
-            "tv3_api_res_measured": sum(
-                1
-                for r in tv3_common_rows
-                if (r.get("api_resolution_status") or "").lower() in {"observed", "not_observed"}
-            ),
+            "tv3_api_res_measured": sum(r["resolution_status"] in {"observed", "not_observed"} for r in debugger),
+            "tv3_debugger_runs": len(debugger),
             "gallery_count": len(gallery),
         },
         "metrics": {

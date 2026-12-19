@@ -8,37 +8,61 @@
   "mode": "dynamic-only",
   "sample_id": "S-1B52E1BC5C",
   "sha256": "1B52E1BC5C2CA66B7388DFD6AE2E15A5D296541487D9DAB2BC9345B2D87636D8",
-  "status": "analysis_failed",
-  "binary_verdict": "excluded_failed",
-  "reason": "Chỉ có 0/3 lượt dynamic độc lập hợp lệ (yêu cầu tối thiểu 2).",
+  "status": "not_detected",
+  "binary_verdict": "negative",
+  "reason": "Gộp đa số 3/3 lượt dynamic hợp lệ -> not_detected.",
   "evidence": [
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B1_20261211-053202-885 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B1_20261211-054705-801 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
     },
     {
       "source": "dynamic",
       "signal": "api_resolution_not_measured_or_invalid",
       "detail": "run_id=B1_20261211-054910-339 api_resolution_status=not_measured",
-      "ref": "origin/tv3/g2-tv3-03@9bb7bdc:evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+      "ref": "evidence/G2/TV3/G2-TV3-03/dynamic-features-tv2-common-13.csv"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=B1_20261215-120735-834_a3905ed0 api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/B1_20261215-120735-834_a3905ed0/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=B1_20261215-120752-587_44c8df2a api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/B1_20261215-120752-587_44c8df2a/x64dbg.log.txt"
+    },
+    {
+      "source": "dynamic",
+      "signal": "measured_no_runtime_dynamic_resolution",
+      "detail": "run_id=B1_20261215-120809-892_eb126061 api_resolution=not_observed, indirect_call=not_observed",
+      "ref": "runs/B1_20261215-120809-892_eb126061/x64dbg.log.txt"
+    },
+    {
+      "source": "aggregator",
+      "signal": "majority_vote_passed",
+      "detail": "status=not_detected (3/3 valid deduplicated runs)",
+      "ref": null
     }
   ],
   "aggregation": {
-    "raw_records_considered": 3,
-    "total_runs_considered": 3,
+    "raw_records_considered": 6,
+    "total_runs_considered": 6,
     "invalid_run_id_records": 0,
-    "valid_runs": 0,
+    "valid_runs": 3,
     "min_valid_runs_required": 2,
     "rule": "dedup_by_run_id_then_majority>=2"
   },
-  "analysis_ms": 0.029,
-  "generated_at_utc": "2026-12-14T17:13:49.398570+00:00"
+  "analysis_ms": 0.067,
+  "generated_at_utc": "2026-12-17T14:35:11.026595+00:00"
 }
